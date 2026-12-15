@@ -3,7 +3,17 @@ import { ProviderError } from "./errors";
 /** The only websites this server may contact. Users can never supply their own address. */
 const ALLOWED_HOSTS = new Set(["www.wikidata.org", "query.wikidata.org", "api.worldbank.org"]);
 
-const USER_AGENT = "MarketMind-MCP/0.1 (business research prototype)";
+/**
+ * Tells each service which app is calling. Wikidata allows about 10 requests a minute
+ * without a contact, and 200 with one, so it is given the project's public page.
+ */
+function userAgentFor(host: string): string {
+  const contact = host.endsWith(".wikidata.org")
+    ? "https://github.com/sohaampatil/Marketmind"
+    : "business research prototype";
+  return `MarketMind-MCP-bot/0.1 (${contact})`;
+}
+
 const DEFAULT_TIMEOUT_MS = 15_000;
 const DEFAULT_MAX_BYTES = 1_000_000;
 
@@ -49,7 +59,7 @@ export async function fetchJson(url: URL, options: FetchJsonOptions): Promise<un
   try {
     const response = await fetch(url, {
       ...init,
-      headers: { Accept: "application/json", "User-Agent": USER_AGENT, ...init?.headers },
+      headers: { Accept: "application/json", "User-Agent": userAgentFor(url.hostname),...init?.headers },
       // A redirect could lead to an unapproved host, so redirects are not followed.
       redirect: "manual",
       signal: AbortSignal.timeout(timeoutMs),

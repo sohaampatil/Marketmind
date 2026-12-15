@@ -144,6 +144,20 @@ describe("safety helpers", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  it("gives Wikidata the project page as a contact, and no email address", async () => {
+    fetchMock.mockImplementation(async () => json({}));
+    const agentFor = async (url: string) => {
+      await fetchJson(new URL(url), { provider: "Test" });
+      return new Headers(fetchMock.mock.lastCall?.[1]?.headers).get("User-Agent");
+    };
+    for (const url of ["https://www.wikidata.org/", "https://query.wikidata.org/"]) {
+      const agent = await agentFor(url);
+      expect(agent).toContain("https://github.com/sohaampatil/Marketmind");
+      expect(agent).not.toContain("@");
+    }
+    expect(await agentFor("https://api.worldbank.org/")).not.toContain("github.com");
+  });
+
   it("rejects bad company names", () => {
     for (const name of ["", "   ", "!!!", "a".repeat(151)]) {
       expect(companyNameSchema.safeParse(name).success).toBe(false);

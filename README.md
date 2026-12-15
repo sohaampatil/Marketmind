@@ -1,0 +1,100 @@
+# MarketMind MCP Server
+
+MarketMind gives AI apps tools for researching companies and markets using free public data. Every research result includes its source, the date it was retrieved, and a list of what could not be found.
+
+It is an [MCP](https://modelcontextprotocol.io/) server written in TypeScript for Cloudflare Workers.
+
+> **This is an early prototype.** It has not been deployed yet and is not ready for production use.
+
+## Tools
+
+| Tool | Status | What it does |
+|---|---|---|
+| `status` | Available | Confirms that the server is running |
+| `search_company` | Available | Finds a company's website, industry, headquarters and other listed details |
+| `analyse_company` | Planned | Builds a structured company profile |
+| `find_competitors` | Planned | Suggests potential competitors, with evidence |
+| `compare_companies` | Planned | Compares several companies |
+| `analyse_market` | Planned | Collects economic indicators and industry context |
+| `generate_research_report` | Planned | Combines the evidence into a report |
+
+### `search_company`
+
+| Input | Required | Example |
+|---|---|---|
+| `company_name` | Yes | `Infosys` |
+| `country` | No | `India` or `IN` |
+
+Returns up to five possible matches. Each one has a source link and a `missing_information` list.
+
+## Data sources
+
+| Source | Used for | Status |
+|---|---|---|
+| [Wikidata](https://www.wikidata.org/) | Company details | In use (CC0) |
+| [World Bank Open Data](https://data.worldbank.org/) | Country-level economic indicators | Built, but not used by a tool yet (CC BY 4.0) |
+| [SEC EDGAR](https://www.sec.gov/edgar) | US company filings | Planned |
+
+No API keys are needed.
+
+## Run it on your computer
+
+You need [Node.js](https://nodejs.org/) 22.23 or later (24 or 26 LTS recommended) and Git.
+
+```sh
+git clone https://github.com/sohaampatil/Marketmind.git
+cd Marketmind
+npm install
+npm run dev
+```
+
+The MCP endpoint is then `http://localhost:8788/mcp`, using the Streamable HTTP transport. On Windows, use `npm.cmd` if PowerShell blocks `npm`.
+
+### Run the checks
+
+```sh
+npm run typecheck   # looks for code mistakes
+npm test            # automated tests using made-up replies
+npm run test:live   # contacts the World Bank to check that it still works
+```
+
+## How it works
+
+```
+AI app → /mcp → tool → data provider → public API
+```
+
+| Folder | Contents |
+|---|---|
+| `src/index.ts` | Receives web requests |
+| `src/server.ts` | Creates the MCP server and adds its tools |
+| `src/tools/` | One file for each tool |
+| `src/providers/` | One file for each data source |
+| `src/utils/` | Shared code for validation, errors, caching and safe web requests |
+
+The server keeps no database. It remembers recent results for a short time to avoid repeat requests.
+
+## Limitations
+
+- Wikidata is edited by volunteers, so details can be wrong, outdated or missing. Smaller companies are often not listed.
+- Results are labelled `source_derived` or `estimate`. Nothing is independently verified.
+- The company filter can occasionally miss a company or include something that is not one.
+- Data sources limit how often they can be called, so requests may sometimes be refused.
+- The World Bank can be slow. Figures that do not arrive in time are reported as failed.
+
+## Security
+
+- All tools are read-only.
+- The server only contacts a fixed list of approved hosts and does not follow redirects.
+- Requests, replies and waiting times are limited.
+- Text from outside sources is cleaned and should be treated as data, never as instructions.
+- Logs record the tool name, outcome and duration, but not what was searched for.
+- Private settings belong in `.dev.vars`, which Git ignores.
+
+## Deployment
+
+Deployment to Cloudflare Workers is planned. Instructions will be added once it has been tested.
+
+## License
+
+No license has been chosen yet, so all rights are reserved. Data from each source remains under that source's own terms.
