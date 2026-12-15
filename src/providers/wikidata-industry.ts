@@ -9,6 +9,8 @@ const API_URL = "https://www.wikidata.org/w/api.php";
 const QUERY_URL = "https://query.wikidata.org/sparql";
 // The most that Wikidata returns in one search.
 const MAX_COMPANIES_CHECKED = 500;
+// Only the best known of those are described, because describing hundreds is slow.
+const MAX_COMPANIES_DESCRIBED = 100;
 const MAX_ROWS = 2000;
 const HOUR_MS = 60 * 60 * 1000;
 const ORGANISATION_TYPE = /\b(company|companies|business|enterprise|institution|organi[sz]ation|firm|stores?)\b/i;
@@ -154,6 +156,8 @@ export async function searchCompanies(filter: CompanyFilter): Promise<IndustryCo
       ? [`-haswbstatement:${excludeIds.flatMap((id) => [`P749=${id}`, `P127=${id}`]).join("|")}`]
       : []),
   ].join(" ");
+  const cached = companiesCache.get(statements);
+  if (cached) return cached;
   const { query } = await searchItems(statements, MAX_COMPANIES_CHECKED);
   const companyIds = query.search.map(({ title }) => title).filter((id) => !excludeIds.includes(id));
   const excluded = query.search.length - companyIds.length;
@@ -164,6 +168,7 @@ export async function searchCompanies(filter: CompanyFilter): Promise<IndustryCo
     result.companies = described.companies;
     result.partiallyRanked = described.truncated || result.totalListed > companyIds.length;
   }
+  companiesCache.set(statements, result);
   return result;
 }
 
@@ -193,10 +198,15 @@ export async function findIndustryCompanies(industry: string, countryCode: strin
 async function describeCompanies(companyIds: string[], industryIds: string[], typeIds: string[]) {
   const list = (ids: string[]) => ids.map((id) => `wd:${id}`).join(" ");
   const query = `SELECT ?item ?itemLabel ?itemDescription ?prop ?industry ?industryLabel ?links WHERE {
-  VALUES ?item { ${list(companyIds)} }
+  {
+    SELECT ?item ?links WHERE {
+      VALUES ?item { ${list(companyIds)} }
+      ?item wikibase:sitelinks ?links .
+    } ORDER BY DESC(?links) LIMIT ${MAX_COMPANIES_DESCRIBED}
+  }
   VALUES ?industry { ${list([...new Set([...industryIds, ...typeIds])])} }
   VALUES ?prop { wdt:P452 wdt:P31 }
-  ?item ?prop ?industry ; wikibase:sitelinks ?links .
+  ?item ?prop ?industry .
   SERVICE wikibase:label { bd:serviceParam wikibase:language "en,mul" }
 } LIMIT ${MAX_ROWS}`;
   const data = await fetchJson(new URL(QUERY_URL), {

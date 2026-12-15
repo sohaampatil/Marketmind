@@ -94,6 +94,14 @@ describe("find_competitors", () => {
     }
   });
 
+  it("sends nothing to Wikidata when the same search is repeated", async () => {
+    mockWikidata(ACME, [listed("Q2", "Famous", "airline", 90)]);
+    const first = await findCompetitors({ company_name: "Acme" });
+    const requests = fetchMock.mock.calls.length;
+    expect(await findCompetitors({ company_name: "Acme" })).toEqual(first);
+    expect(fetchMock).toHaveBeenCalledTimes(requests);
+  });
+
   it("ignores generic types, and leaves out companies it owns", async () => {
     mockWikidata(ACME);
     const result = await findCompetitors({ company_name: "Acme" });

@@ -73,10 +73,12 @@ const factsSchema = z.object({
 });
 
 const cache = new TtlCache<WikidataSearch>(60 * 60 * 1000, 200);
+const factsCache = new TtlCache<WikidataEntity[]>(60 * 60 * 1000, 100);
 const detailsCache = new TtlCache<CompanyDetails>(60 * 60 * 1000, 200);
 
 export function clearWikidataCache(): void {
   cache.clear();
+  factsCache.clear();
   detailsCache.clear();
 }
 
@@ -134,11 +136,16 @@ export async function searchWikidata(name: string): Promise<WikidataSearch> {
 
 /** Adds facts to entries found another way, such as through an industry search. */
 export async function loadFacts(entries: Pick<WikidataEntity, "id" | "name" | "description">[]): Promise<WikidataEntity[]> {
+  const key = entries.map(({ id }) => id).join();
+  const cached = factsCache.get(key);
+  if (cached) return cached;
   const entities = new Map(
     entries.map((entry): [string, WikidataEntity] => [entry.id, { ...entry, facts: {}, links: {}, countryCodes: [], linkedPages: 0 }]),
   );
   if (entities.size > 0) for (const row of await fetchFacts([...entities.keys()])) addFact(entities, row);
-  return [...entities.values()];
+  const loaded = [...entities.values()];
+  factsCache.set(key, loaded);
+  return loaded;
 }
 
 /** Leaves out facts that Wikidata marks as over (P582), such as a past stock exchange listing. */
