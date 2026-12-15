@@ -17,9 +17,17 @@ export class ProviderError extends Error {
   }
 }
 
+/** The request itself needs correcting. The message is safe to show users. */
+export class InputError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "InputError";
+  }
+}
+
 /** Never reveals details of unexpected errors, because they could contain internal information. */
 export function toSafeMessage(error: unknown): string {
-  return error instanceof ProviderError
+  return error instanceof ProviderError || error instanceof InputError
     ? error.message
     : "An unexpected internal error occurred. No data was returned.";
 }

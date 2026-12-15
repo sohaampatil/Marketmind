@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { TtlCache } from "../utils/cache";
-import { ProviderError } from "../utils/errors";
 import { fetchJson } from "../utils/http";
+import { parseReply } from "../utils/parse-reply";
 import { cleanText } from "../utils/validation";
 
 const PROVIDER = "Wikidata";
@@ -71,13 +71,7 @@ export function clearWikidataCache(): void {
   cache.clear();
 }
 
-function parse<T>(schema: z.ZodType<T>, data: unknown): T {
-  const result = schema.safeParse(data);
-  if (!result.success) {
-    throw new ProviderError(PROVIDER, "invalid_response", `${PROVIDER} returned data in an unexpected format.`);
-  }
-  return result.data;
-}
+const parse = <T>(schema: z.ZodType<T>, data: unknown): T => parseReply(PROVIDER, schema, data);
 
 /** Finds entries matching a name, then collects the main business facts for each one. */
 export async function searchWikidata(name: string): Promise<WikidataSearch> {

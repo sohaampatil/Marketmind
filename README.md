@@ -12,10 +12,10 @@ It is an [MCP](https://modelcontextprotocol.io/) server written in TypeScript fo
 |---|---|---|
 | `status` | Available | Confirms that the server is running |
 | `search_company` | Available | Finds a company's website, industry, headquarters and other listed details |
+| `analyse_market` | Available | Collects economic indicators for a country and lists companies in an industry |
 | `analyse_company` | Planned | Builds a structured company profile |
 | `find_competitors` | Planned | Suggests potential competitors, with evidence |
 | `compare_companies` | Planned | Compares several companies |
-| `analyse_market` | Planned | Collects economic indicators and industry context |
 | `generate_research_report` | Planned | Combines the evidence into a report |
 
 ### `search_company`
@@ -27,12 +27,22 @@ It is an [MCP](https://modelcontextprotocol.io/) server written in TypeScript fo
 
 Returns up to five possible matches. Each one has a source link and a `missing_information` list.
 
+### `analyse_market`
+
+| Input | Required | Example |
+|---|---|---|
+| `industry` | Yes | `airline` |
+| `country` | Yes | `Germany` or `DE` |
+| `research_question` | No | Kept alongside the evidence, but not answered |
+
+Returns up to eight World Bank indicators and up to ten companies listed in Wikidata, most widely known first. It does not provide market size, trends or opportunities, and says so in the result.
+
 ## Data sources
 
 | Source | Used for | Status |
 |---|---|---|
-| [Wikidata](https://www.wikidata.org/) | Company details | In use (CC0) |
-| [World Bank Open Data](https://data.worldbank.org/) | Country-level economic indicators | Built, but not used by a tool yet (CC BY 4.0) |
+| [Wikidata](https://www.wikidata.org/) | Company details and industry lists | In use (CC0) |
+| [World Bank Open Data](https://data.worldbank.org/) | Country-level economic indicators | In use (CC BY 4.0) |
 | [SEC EDGAR](https://www.sec.gov/edgar) | US company filings | Planned |
 
 No API keys are needed.
@@ -78,6 +88,7 @@ The server keeps no database. It remembers recent results for a short time to av
 
 - Wikidata is edited by volunteers, so details can be wrong, outdated or missing. Smaller companies are often not listed.
 - Results are labelled `source_derived` or `estimate`. Nothing is independently verified.
+- Industry lists depend on how Wikidata classifies each company, so major companies can be missing. They are ordered by how widely known a company is, not by size.
 - The company filter can occasionally miss a company or include something that is not one.
 - Data sources limit how often they can be called, so requests may sometimes be refused.
 - The World Bank can be slow. Figures that do not arrive in time are reported as failed.

@@ -16,6 +16,13 @@ export const countrySchema = z
   .max(80, "Country must be 80 characters or fewer.")
   .regex(hasLetterOrNumber, "Country must contain a letter or number.");
 
+export const industrySchema = z
+  .string()
+  .trim()
+  .min(2, "Enter an industry.")
+  .max(100, "Industry must be 100 characters or fewer.")
+  .regex(hasLetterOrNumber, "Industry must contain a letter or number.");
+
 /** Outside text is untrusted: remove hidden control characters and limit its length. */
 export function cleanText(value: string, maxLength = 300): string {
   const cleaned = value.replace(/[\p{Cc}\p{Cf}]/gu, " ").replace(/\s+/g, " ").trim();

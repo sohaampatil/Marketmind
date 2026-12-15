@@ -16,7 +16,7 @@ export function registerStatus(server: McpServer, info: { name: string; version:
         version: info.version,
         stage: "prototype",
         checked_at: new Date().toISOString(),
-        configured_data_sources: ["Wikidata"],
+        configured_data_sources: ["Wikidata", "World Bank"],
       })),
   );
 }
