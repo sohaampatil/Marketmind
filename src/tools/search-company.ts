@@ -2,6 +2,7 @@ import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import { searchWikidata, type WikidataEntity } from "../providers/wikidata";
 import type { Citation } from "../utils/citations";
+import { resolveCountryCode } from "../utils/country";
 import { runTool } from "../utils/tool-result";
 import { companyNameSchema, countrySchema } from "../utils/validation";
 
@@ -31,35 +32,14 @@ export function looksLikeCompany({ facts }: WikidataEntity): boolean {
   );
 }
 
-const COUNTRY_ALIASES: Record<string, string> = {
-  usa: "US",
-  america: "US",
-  "united states of america": "US",
-  uk: "GB",
-  britain: "GB",
-  "great britain": "GB",
-  uae: "AE",
-  holland: "NL",
-};
-
-const regionNames = new Intl.DisplayNames(["en"], { type: "region" });
-
-function regionName(code: string): string {
-  try {
-    return regionNames.of(code)?.toLowerCase() ?? "";
-  } catch {
-    return "";
-  }
-}
-
 export function matchCountry(entity: WikidataEntity, country: string): "match" | "mismatch" | "unknown" {
   const countries = entity.facts.countries ?? [];
   if (countries.length === 0) return "unknown";
   const wanted = country.toLowerCase();
-  const wantedCode = COUNTRY_ALIASES[wanted] ?? country.toUpperCase();
+  const wantedCode = resolveCountryCode(country);
   const matches =
     countries.some((name) => name.toLowerCase() === wanted) ||
-    entity.countryCodes.some((code) => code === wantedCode || regionName(code) === wanted);
+    (wantedCode !== null && entity.countryCodes.includes(wantedCode));
   return matches ? "match" : "mismatch";
 }
 

@@ -12,4 +12,6 @@ export interface Citation {
   retrieved_at: string;
   data_type: string;
   evidence_status: EvidenceStatus;
+  /** Credit line required by the source's licence, where there is one. */
+  attribution?: string;
 }

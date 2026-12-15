@@ -8,6 +8,7 @@
     "dev": "wrangler dev",
     "typecheck": "wrangler types && tsc --noEmit",
     "test": "vitest run",
+    "test:live": "vitest run --config vitest.live.config.ts",
     "deploy": "wrangler deploy"
   },
   "dependencies": {

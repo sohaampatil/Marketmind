@@ -1,7 +1,7 @@
 import { ProviderError } from "./errors";
 
 /** The only websites this server may contact. Users can never supply their own address. */
-const ALLOWED_HOSTS = new Set(["www.wikidata.org", "query.wikidata.org"]);
+const ALLOWED_HOSTS = new Set(["www.wikidata.org", "query.wikidata.org", "api.worldbank.org"]);
 
 const USER_AGENT = "MarketMind-MCP/0.1 (business research prototype)";
 const DEFAULT_TIMEOUT_MS = 15_000;
