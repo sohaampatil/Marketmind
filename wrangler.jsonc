@@ -1,0 +1,12 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // The server's name on Cloudflare. It becomes part of the public URL.
+  "name": "marketmind-mcp",
+  // The file that receives web requests.
+  "main": "src/index.ts",
+  // Locks Cloudflare's runtime behaviour to this date, so it cannot change unexpectedly.
+  "compatibility_date": "2026-12-01",
+  // Makes Node.js built-in features available to libraries that need them.
+  "compatibility_flags": ["nodejs_compat"],
+  "dev": { "port": 8788 }
+}
