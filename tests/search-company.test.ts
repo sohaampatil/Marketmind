@@ -84,6 +84,21 @@ describe("search_company", () => {
     expect(results[1]?.notes.join()).toContain("could not be checked");
   });
 
+  it("puts the best-known company first, with a boost for an exact name", async () => {
+    const order = async (entries: [string, string, number][]) => {
+      clearWikidataCache();
+      mockWikidata(
+        entries.map(([id, label]) => ({ id, label })),
+        entries.map(([id, , pages]) => ({ ...row(id, "P31", "business"), pages: { value: String(pages) } })),
+      );
+      return (await searchCompany({ company_name: "Dell" })).results.map((r) => r.company_name);
+    };
+    expect(await order([["Q1", "Dell Publishing", 12], ["Q2", "Dell Inc.", 81]])).toEqual(["Dell Inc.", "Dell Publishing"]);
+    // An exact name wins when the other company is only somewhat better known, but not when it is famous.
+    expect(await order([["Q1", "Dell Books", 12], ["Q2", "Dell", 3]])).toEqual(["Dell", "Dell Books"]);
+    expect(await order([["Q1", "Dell", 0], ["Q2", "Dell Platforms", 90]])).toEqual(["Dell Platforms", "Dell"]);
+  });
+
   it("asks Wikidata to leave out facts that have ended", async () => {
     mockWikidata(SEARCH, ROWS);
     await searchCompany({ company_name: "Acme" });
@@ -186,7 +201,7 @@ describe("safety helpers", () => {
   });
 
   it("understands common country names and codes", () => {
-    const us = { id: "Q3", name: "", description: null, facts: { countries: ["United States"] }, links: {}, countryCodes: ["US"] };
+    const us = { id: "Q3", name: "", description: null, facts: { countries: ["United States"] }, links: {}, countryCodes: ["US"], linkedPages: 0 };
     for (const name of ["US", "us", "USA", "United States", "united states of america"]) {
       expect(matchCountry(us, name)).toBe("match");
     }

@@ -3,6 +3,7 @@ import { z } from "zod";
 import { loadFacts, searchWikidata, type WikidataEntity } from "../providers/wikidata";
 import { findCountryIds, findIndustryIds, type IndustryCompany, searchCompanies } from "../providers/wikidata-industry";
 import type { Citation } from "../utils/citations";
+import { baseName } from "../utils/company-name";
 import { resolveCountryCode } from "../utils/country";
 import { InputError } from "../utils/errors";
 import { runTool } from "../utils/tool-result";
@@ -27,11 +28,9 @@ type Input = z.infer<typeof inputSchema>;
 const GENERIC_TYPE =
   /^((public|private|listed|limited|joint-stock|stock|holding|parent|state-owned|family|multinational|publicly traded|privately held|government-owned) )*(business|enterprise|company|corporation|organi[sz]ation|legal person|juridical person|subsidiary|conglomerate|brand|startup company|startup|unicorn|aktiengesellschaft|kabushiki gaisha|concern|business group|corporate group|division|trademark|employer|website|web portal|online service|online platform|mobile app|application software|brick and mortar)$/i;
 
-const LEGAL_SUFFIX = /[\s,]+(limited|ltd|inc|incorporated|plc|corporation|corp|company|co|llc|ag|gmbh|se|sa|nv)\.?$/i;
-
 /** "Lufthansa Cargo" is almost certainly part of Lufthansa, even where Wikidata does not say so. */
 function sharesName(candidate: string, company: string): boolean {
-  const base = company.replace(LEGAL_SUFFIX, "").toLowerCase();
+  const base = baseName(company);
   const name = candidate.toLowerCase();
   return name === base || name.startsWith(`${base} `);
 }

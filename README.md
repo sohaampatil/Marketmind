@@ -15,7 +15,7 @@ It is an [MCP](https://modelcontextprotocol.io/) server written in TypeScript fo
 | `analyse_market` | Available | Collects economic indicators for a country and lists companies in an industry |
 | `analyse_company` | Available | Builds a structured company profile, with unknown details clearly marked |
 | `find_competitors` | Available | Suggests potential competitors, with a reason, confidence level and source for each |
-| `compare_companies` | Planned | Compares several companies |
+| `compare_companies` | Available | Puts two to five companies side by side |
 | `generate_research_report` | Planned | Combines the evidence into a report |
 
 ### `search_company`
@@ -36,6 +36,15 @@ Returns up to five possible matches. Each one has a source link and a `missing_i
 | `country` | No | `India` or `IN` |
 
 Returns an overview, products, locations, group structure, employees and revenue. Each section links to the exact Wikidata statements behind it. Business model and target customers are always `unknown`, because no connected source covers them.
+
+### `compare_companies`
+
+| Input | Required | Example |
+|---|---|---|
+| `company_names` | Yes | `["Infosys", "Wipro"]`, from two to five names |
+| `comparison_criteria` | No | `["employees", "revenue"]`. Everything is compared if this is left out |
+
+The criteria are `overview`, `products_and_services`, `target_markets`, `geographic_presence`, `group_structure`, `employees`, `revenue`, `positioning`, `pricing` and `strengths_and_weaknesses`. Target markets, pricing, and strengths and weaknesses are always `unknown`, because no connected source covers them. The result warns when figures are from different years or currencies, and never names a winner.
 
 ### `analyse_market`
 

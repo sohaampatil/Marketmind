@@ -38,7 +38,7 @@ function mockWikidata(facts: object[], companies: object[] = [], found = ["Q1", 
   fetchMock.mockImplementation(async (input, init) => {
     const url = new URL(String(input));
     if (url.hostname === "query.wikidata.org") {
-      const isCompanyList = new URLSearchParams(String(init?.body)).get("query")?.includes("sitelinks");
+      const isCompanyList = new URLSearchParams(String(init?.body)).get("query")?.includes("?itemDescription");
       return json({ results: { bindings: isCompanyList ? companies : facts } });
     }
     if (url.searchParams.get("action") === "wbsearchentities") {

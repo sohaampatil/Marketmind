@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { TtlCache } from "../utils/cache";
+import { baseName } from "../utils/company-name";
 import { fetchJson } from "../utils/http";
 import { parseReply } from "../utils/parse-reply";
 import { cleanText } from "../utils/validation";
@@ -9,6 +10,7 @@ const SEARCH_URL = "https://www.wikidata.org/w/api.php";
 const QUERY_URL = "https://query.wikidata.org/sparql";
 const MAX_CANDIDATES = 10;
 const MAX_ROWS = 1000;
+const EXACT_NAME_BOOST = 10;
 
 /** Wikidata gives every type of fact a "P" number. These are the ones we ask for. */
 const PROPERTIES = {
@@ -40,6 +42,8 @@ export interface WikidataEntity {
   links: Partial<Record<FactName, { id: string; label: string }[]>>;
   /** Two-letter codes for the countries listed in `facts.countries`. */
   countryCodes: string[];
+  /** Number of linked Wikipedia and sister-site pages: a rough sign of how widely known it is. */
+  linkedPages: number;
 }
 
 export interface WikidataSearch {
@@ -63,7 +67,7 @@ const cell = z.object({ value: z.string() });
 const factsSchema = z.object({
   results: z.object({
     bindings: z.array(
-      z.object({ item: cell, prop: cell, value: cell, valueLabel: cell, iso: cell.optional() }),
+      z.object({ item: cell, prop: cell, value: cell, valueLabel: cell, iso: cell.optional(), pages: cell.optional() }),
     ),
   }),
 });
@@ -106,6 +110,7 @@ export async function searchWikidata(name: string): Promise<WikidataSearch> {
       facts: {},
       links: {},
       countryCodes: [],
+      linkedPages: 0,
     });
   }
 
@@ -116,7 +121,13 @@ export async function searchWikidata(name: string): Promise<WikidataSearch> {
     for (const row of rows) addFact(entities, row);
   }
 
-  const result = { entities: [...entities.values()], retrievedAt: new Date().toISOString(), truncated };
+  // Wikidata's own order is not by importance: "Dell" returns Dell Publishing before Dell Inc.
+  // An exact name counts for a lot, but not enough to put a tiny company above a famous one.
+  const score = (entity: WikidataEntity) =>
+    (entity.linkedPages + 1) * (baseName(entity.name) === baseName(name) ? EXACT_NAME_BOOST : 1);
+  const ordered = [...entities.values()].sort((a, b) => score(b) - score(a));
+
+  const result = { entities: ordered, retrievedAt: new Date().toISOString(), truncated };
   cache.set(key, result);
   return result;
 }
@@ -124,7 +135,7 @@ export async function searchWikidata(name: string): Promise<WikidataSearch> {
 /** Adds facts to entries found another way, such as through an industry search. */
 export async function loadFacts(entries: Pick<WikidataEntity, "id" | "name" | "description">[]): Promise<WikidataEntity[]> {
   const entities = new Map(
-    entries.map((entry): [string, WikidataEntity] => [entry.id, { ...entry, facts: {}, links: {}, countryCodes: [] }]),
+    entries.map((entry): [string, WikidataEntity] => [entry.id, { ...entry, facts: {}, links: {}, countryCodes: [], linkedPages: 0 }]),
   );
   if (entities.size > 0) for (const row of await fetchFacts([...entities.keys()])) addFact(entities, row);
   return [...entities.values()];
@@ -135,11 +146,11 @@ const NOT_ENDED = "FILTER NOT EXISTS { ?statement pq:P582 ?end . FILTER(?end < N
 
 /** The ids were already checked against /^Q\d+$/, so user text never enters this query. */
 function fetchFacts(ids: string[]) {
-  const query = `SELECT ?item ?prop ?value ?valueLabel ?iso WHERE {
+  const query = `SELECT ?item ?prop ?value ?valueLabel ?iso ?pages WHERE {
   VALUES ?item { ${ids.map((id) => `wd:${id}`).join(" ")} }
   VALUES ?property { ${Object.keys(PROPERTIES).map((id) => `wd:${id}`).join(" ")} }
   ?property wikibase:directClaim ?prop ; wikibase:claim ?claim ; wikibase:statementProperty ?main .
-  ?item ?claim ?statement .
+  ?item ?claim ?statement ; wikibase:sitelinks ?pages .
   ?statement ?main ?value ; a wikibase:BestRank .
   ${NOT_ENDED}
   OPTIONAL { ?value wdt:P297 ?iso }
@@ -259,6 +270,7 @@ function addFact(entities: Map<string, WikidataEntity>, row: FactRow): void {
   const propertyId = row.prop.value.split("/").pop() ?? "";
   if (!entity || !Object.hasOwn(PROPERTIES, propertyId)) return;
 
+  entity.linkedPages = Number(row.pages?.value) || 0;
   const fact = PROPERTIES[propertyId as PropertyId];
   const value = cleanText(row.valueLabel.value);
   // A bare "Q123" means there is no English name, which would not help the reader.
