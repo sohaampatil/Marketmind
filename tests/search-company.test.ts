@@ -1,0 +1,167 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { clearWikidataCache } from "../src/providers/wikidata";
+import { matchCountry, pickWebsite, searchCompany } from "../src/tools/search-company";
+import { fetchJson } from "../src/utils/http";
+import { runTool } from "../src/utils/tool-result";
+import { cleanText, companyNameSchema } from "../src/utils/validation";
+
+// These tests use made-up replies, so they are fast and never contact Wikidata.
+const fetchMock = vi.fn<typeof fetch>();
+
+const json = (data: unknown) => new Response(JSON.stringify(data));
+const row = (id: string, prop: string, value: string, iso?: string) => ({
+  item: { value: `http://www.wikidata.org/entity/${id}` },
+  prop: { value: `http://www.wikidata.org/prop/direct/${prop}` },
+  valueLabel: { value },
+  ...(iso ? { iso: { value: iso } } : {}),
+});
+
+function mockWikidata(search: object[], rows: object[]) {
+  fetchMock.mockResolvedValueOnce(json({ search }));
+  fetchMock.mockResolvedValueOnce(json({ results: { bindings: rows } }));
+}
+
+const SEARCH = [
+  { id: "Q1", label: "Acme Prize", description: "award" },
+  { id: "Q2", label: "Acme Ltd", description: "Indian company" },
+  { id: "Q3", label: "Acme Inc", description: "American company" },
+  { id: "Q4", label: "Acme Unknown" },
+];
+const ROWS = [
+  row("Q1", "P31", "award"),
+  row("Q2", "P31", "business"),
+  row("Q2", "P17", "India", "IN"),
+  row("Q2", "P856", "https://acme.example/in/"),
+  row("Q2", "P856", "https://acme.example"),
+  row("Q2", "P571", "1981-07-02T00:00:00Z"),
+  row("Q2", "P452", "Q999"),
+  row("Q3", "P31", "public company"),
+  row("Q3", "P17", "United States", "US"),
+  row("Q4", "P1454", "private limited company"),
+];
+
+beforeEach(() => {
+  clearWikidataCache();
+  fetchMock.mockReset();
+  vi.stubGlobal("fetch", fetchMock);
+  vi.spyOn(console, "log").mockImplementation(() => {});
+  vi.spyOn(console, "error").mockImplementation(() => {});
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
+
+describe("search_company", () => {
+  it("returns companies, leaves out other things and reports missing details", async () => {
+    mockWikidata(SEARCH, ROWS);
+    const result = await searchCompany({ company_name: "Acme" });
+    expect(result.status).toBe("found");
+    expect(result.results.map((r) => r.company_name)).toEqual(["Acme Ltd", "Acme Inc", "Acme Unknown"]);
+    expect(result.results[0]).toMatchObject({ website: "https://acme.example", founded_year: "1981", industry: [] });
+    expect(result.results[0]?.missing_information).toContain("industry");
+  });
+
+  it("gives every result a complete citation", async () => {
+    mockWikidata(SEARCH, ROWS);
+    const { results } = await searchCompany({ company_name: "Acme" });
+    expect(results.length).toBeGreaterThan(0);
+    for (const { source, identifiers } of results) {
+      expect(source.source_name).toBe("Wikidata");
+      expect(source.source_url).toBe(`https://www.wikidata.org/wiki/${identifiers.wikidata}`);
+      expect(Number.isNaN(Date.parse(source.retrieved_at))).toBe(false);
+      expect(source.data_type).not.toBe("");
+      expect(source.evidence_status).toBe("source_derived");
+    }
+  });
+
+  it("filters by country and ranks confirmed matches above unknown ones", async () => {
+    mockWikidata([...SEARCH].reverse(), ROWS);
+    const { results } = await searchCompany({ company_name: "Acme", country: "India" });
+    expect(results.map((r) => r.company_name)).toEqual(["Acme Ltd", "Acme Unknown"]);
+    expect(results[1]?.notes.join()).toContain("could not be checked");
+  });
+
+  it("says not_found when nothing matches, without a second request", async () => {
+    fetchMock.mockResolvedValueOnce(json({ search: [] }));
+    const result = await searchCompany({ company_name: "Nope" });
+    expect(result).toMatchObject({ status: "not_found", results: [] });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("reuses a recent result instead of asking Wikidata again", async () => {
+    mockWikidata(SEARCH, ROWS);
+    await searchCompany({ company_name: "Acme" });
+    await searchCompany({ company_name: "ACME" });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("failures", () => {
+  const failure = () => searchCompany({ company_name: "Acme" });
+
+  it("reports rate limits with the waiting time", async () => {
+    fetchMock.mockResolvedValueOnce(new Response("", { status: 429, headers: { "Retry-After": "30" } }));
+    await expect(failure()).rejects.toMatchObject({ kind: "rate_limited", message: expect.stringContaining("30 seconds") });
+  });
+
+  it("reports API errors, redirects, lost connections and timeouts", async () => {
+    fetchMock.mockResolvedValueOnce(new Response("", { status: 503 }));
+    await expect(failure()).rejects.toMatchObject({ kind: "unavailable" });
+    fetchMock.mockResolvedValueOnce(new Response("", { status: 302, headers: { Location: "http://127.0.0.1" } }));
+    await expect(failure()).rejects.toMatchObject({ kind: "unavailable" });
+    fetchMock.mockRejectedValueOnce(new TypeError("network"));
+    await expect(failure()).rejects.toMatchObject({ kind: "unavailable" });
+    fetchMock.mockRejectedValueOnce(new DOMException("slow", "TimeoutError"));
+    await expect(failure()).rejects.toMatchObject({ kind: "timeout" });
+  });
+
+  it("rejects malformed, unexpected and oversized replies", async () => {
+    fetchMock.mockResolvedValueOnce(new Response("<html>"));
+    await expect(failure()).rejects.toMatchObject({ kind: "invalid_response" });
+    fetchMock.mockResolvedValueOnce(json({ surprise: true }));
+    await expect(failure()).rejects.toMatchObject({ kind: "invalid_response" });
+    fetchMock.mockResolvedValueOnce(new Response("x".repeat(1_000_001)));
+    await expect(failure()).rejects.toMatchObject({ kind: "too_large" });
+  });
+
+  it("does not leak internal error details or search text", async () => {
+    const result = await runTool("test", () => {
+      throw new Error("token=super-secret");
+    });
+    expect(result.isError).toBe(true);
+    expect(JSON.stringify(result)).not.toContain("super-secret");
+    expect(JSON.stringify(vi.mocked(console.error).mock.calls)).not.toContain("super-secret");
+  });
+});
+
+describe("safety helpers", () => {
+  it("refuses to contact unapproved or unencrypted addresses", async () => {
+    for (const url of ["http://127.0.0.1/", "https://169.254.169.254/", "https://example.com/", "http://www.wikidata.org/"]) {
+      await expect(fetchJson(new URL(url), { provider: "Test" })).rejects.toThrow("Blocked");
+    }
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("rejects bad company names", () => {
+    for (const name of ["", "   ", "!!!", "a".repeat(151)]) {
+      expect(companyNameSchema.safeParse(name).success).toBe(false);
+    }
+    expect(companyNameSchema.parse("  3M ")).toBe("3M");
+  });
+
+  it("cleans outside text and ignores unsafe website addresses", () => {
+    expect(cleanText("a\u0000b​\n c")).toBe("a b c");
+    expect(cleanText("x".repeat(400))).toHaveLength(300);
+    expect(pickWebsite(["javascript:alert(1)", "not a url"])).toBeNull();
+  });
+
+  it("understands common country names and codes", () => {
+    const us = { id: "Q3", name: "", description: null, facts: { countries: ["United States"] }, countryCodes: ["US"] };
+    for (const name of ["US", "us", "USA", "United States", "united states of america"]) {
+      expect(matchCountry(us, name)).toBe("match");
+    }
+    expect(matchCountry(us, "India")).toBe("mismatch");
+  });
+});

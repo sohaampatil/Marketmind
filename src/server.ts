@@ -1,12 +1,16 @@
 import { McpServer } from "@modelcontextprotocol/server";
+import { registerSearchCompany } from "./tools/search-company";
+import { registerStatus } from "./tools/status";
 
-export const SERVER_NAME = "marketmind-mcp";
-export const SERVER_VERSION = "0.1.0";
+const SERVER_INFO = { name: "marketmind-mcp", version: "0.1.0" };
 
 /**
  * Builds a new MCP server. This runs for every request, so nothing is shared
- * between different users. Tools will be registered here.
+ * between different users. Each tool lives in its own file and is added here.
  */
 export function createServer(): McpServer {
-  return new McpServer({ name: SERVER_NAME, version: SERVER_VERSION });
+  const server = new McpServer(SERVER_INFO);
+  registerStatus(server, SERVER_INFO);
+  registerSearchCompany(server);
+  return server;
 }

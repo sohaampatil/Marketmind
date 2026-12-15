@@ -1,0 +1,86 @@
+import { ProviderError } from "./errors";
+
+/** The only websites this server may contact. Users can never supply their own address. */
+const ALLOWED_HOSTS = new Set(["www.wikidata.org", "query.wikidata.org"]);
+
+const USER_AGENT = "MarketMind-MCP/0.1 (business research prototype)";
+const DEFAULT_TIMEOUT_MS = 15_000;
+const DEFAULT_MAX_BYTES = 1_000_000;
+
+export class BodyTooLargeError extends Error {}
+
+/** Reads text, but stops as soon as it passes the size limit. */
+export async function readLimitedText(
+  body: ReadableStream<Uint8Array> | null,
+  maxBytes: number,
+): Promise<string> {
+  if (!body) return "";
+  const reader = body.getReader();
+  const decoder = new TextDecoder();
+  let size = 0;
+  let text = "";
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) return text + decoder.decode();
+    size += value.byteLength;
+    if (size > maxBytes) {
+      await reader.cancel();
+      throw new BodyTooLargeError();
+    }
+    text += decoder.decode(value, { stream: true });
+  }
+}
+
+export interface FetchJsonOptions {
+  provider: string;
+  init?: { method?: string; headers?: Record<string, string>; body?: string };
+  timeoutMs?: number;
+  maxBytes?: number;
+}
+
+/** Fetches JSON from an approved source, with a time limit, a size limit and clear errors. */
+export async function fetchJson(url: URL, options: FetchJsonOptions): Promise<unknown> {
+  const { provider, init, timeoutMs = DEFAULT_TIMEOUT_MS, maxBytes = DEFAULT_MAX_BYTES } = options;
+
+  if (url.protocol !== "https:" || !ALLOWED_HOSTS.has(url.hostname)) {
+    throw new Error(`Blocked request to unapproved host: ${url.hostname}`);
+  }
+
+  try {
+    const response = await fetch(url, {
+      ...init,
+      headers: { Accept: "application/json", "User-Agent": USER_AGENT, ...init?.headers },
+      // A redirect could lead to an unapproved host, so redirects are not followed.
+      redirect: "manual",
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+
+    if (!response.ok) {
+      await response.body?.cancel();
+      if (response.status === 429) {
+        const wait = response.headers.get("Retry-After");
+        const hint = wait && /^\d+$/.test(wait) ? ` Try again in ${wait} seconds.` : " Try again later.";
+        throw new ProviderError(provider, "rate_limited", `${provider} is limiting requests.${hint}`);
+      }
+      throw new ProviderError(
+        provider,
+        "unavailable",
+        `${provider} could not complete the request (HTTP ${response.status}).`,
+      );
+    }
+
+    return JSON.parse(await readLimitedText(response.body, maxBytes));
+  } catch (error) {
+    if (error instanceof ProviderError) throw error;
+    if (error instanceof BodyTooLargeError) {
+      throw new ProviderError(provider, "too_large", `${provider} returned more data than this server accepts.`);
+    }
+    if (error instanceof SyntaxError) {
+      throw new ProviderError(provider, "invalid_response", `${provider} returned a response that could not be read.`);
+    }
+    if (error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError")) {
+      throw new ProviderError(provider, "timeout", `${provider} did not respond in time. Try again later.`);
+    }
+    throw new ProviderError(provider, "unavailable", `${provider} could not be reached. Try again later.`);
+  }
+}
