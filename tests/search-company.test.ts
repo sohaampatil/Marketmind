@@ -47,6 +47,7 @@ beforeEach(() => {
   vi.stubGlobal("fetch", fetchMock);
   vi.spyOn(console, "log").mockImplementation(() => {});
   vi.spyOn(console, "error").mockImplementation(() => {});
+  vi.spyOn(console, "warn").mockImplementation(() => {});
 });
 
 afterEach(() => {
@@ -138,6 +139,22 @@ describe("failures", () => {
     await expect(failure()).rejects.toMatchObject({ kind: "unavailable" });
     fetchMock.mockRejectedValueOnce(new DOMException("slow", "TimeoutError"));
     await expect(failure()).rejects.toMatchObject({ kind: "timeout" });
+  });
+
+  it("tries once more after a brief failure, but not after a rate limit or timeout", async () => {
+    fetchMock.mockRejectedValueOnce(new TypeError("network")).mockResolvedValueOnce(json({ search: [] }));
+    expect((await failure()).status).toBe("not_found");
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+
+    for (const reply of [async () => new Response("", { status: 429 }), async () => Promise.reject(new DOMException("slow", "TimeoutError"))]) {
+      clearWikidataCache();
+      fetchMock.mockReset();
+      fetchMock.mockImplementation(reply);
+      await expect(failure()).rejects.toThrow();
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+    }
+    // The log must not reveal what was searched for.
+    expect(JSON.stringify(vi.mocked(console.warn).mock.calls)).not.toContain("Acme");
   });
 
   it("rejects malformed, unexpected and oversized replies", async () => {

@@ -16,6 +16,10 @@ function userAgentFor(host: string): string {
 
 const DEFAULT_TIMEOUT_MS = 15_000;
 const DEFAULT_MAX_BYTES = 1_000_000;
+const RETRY_DELAY_MS = 500;
+
+/** A failure that is often gone a moment later, such as a dropped connection. */
+class TemporaryError extends ProviderError {}
 
 export class BodyTooLargeError extends Error {}
 
@@ -48,8 +52,34 @@ export interface FetchJsonOptions {
   maxBytes?: number;
 }
 
-/** Fetches JSON from an approved source, with a time limit, a size limit and clear errors. */
+/**
+ * Fetches JSON from an approved source, with a time limit, a size limit and clear errors.
+ * Tries once more after a dropped connection or server error, but not after a timeout or rate limit.
+ */
 export async function fetchJson(url: URL, options: FetchJsonOptions): Promise<unknown> {
+  try {
+    return await fetchOnce(url, options);
+  } catch (error) {
+    logFailure(error);
+    if (!(error instanceof TemporaryError)) throw error;
+  }
+  await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS));
+  try {
+    return await fetchOnce(url, options);
+  } catch (error) {
+    logFailure(error);
+    throw error;
+  }
+}
+
+/** Logs the source and type of failure, but never the address, because it can contain the search. */
+function logFailure(error: unknown): void {
+  if (error instanceof ProviderError) {
+    console.warn(JSON.stringify({ provider: error.provider, failure: error.kind, message: error.message }));
+  }
+}
+
+async function fetchOnce(url: URL, options: FetchJsonOptions): Promise<unknown> {
   const { provider, init, timeoutMs = DEFAULT_TIMEOUT_MS, maxBytes = DEFAULT_MAX_BYTES } = options;
 
   if (url.protocol !== "https:" || !ALLOWED_HOSTS.has(url.hostname)) {
@@ -72,7 +102,8 @@ export async function fetchJson(url: URL, options: FetchJsonOptions): Promise<un
         const hint = wait && /^\d+$/.test(wait) ? ` Try again in ${wait} seconds.` : " Try again later.";
         throw new ProviderError(provider, "rate_limited", `${provider} is limiting requests.${hint}`);
       }
-      throw new ProviderError(
+      const Failure = response.status >= 500 ? TemporaryError : ProviderError;
+      throw new Failure(
         provider,
         "unavailable",
         `${provider} could not complete the request (HTTP ${response.status}).`,
@@ -91,6 +122,6 @@ export async function fetchJson(url: URL, options: FetchJsonOptions): Promise<un
     if (error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError")) {
       throw new ProviderError(provider, "timeout", `${provider} did not respond in time. Try again later.`);
     }
-    throw new ProviderError(provider, "unavailable", `${provider} could not be reached. Try again later.`);
+    throw new TemporaryError(provider, "unavailable", `${provider} could not be reached. Try again later.`);
   }
 }
