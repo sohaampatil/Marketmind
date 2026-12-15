@@ -12,6 +12,7 @@ const json = (data: unknown) => new Response(JSON.stringify(data));
 const row = (id: string, prop: string, value: string, iso?: string) => ({
   item: { value: `http://www.wikidata.org/entity/${id}` },
   prop: { value: `http://www.wikidata.org/prop/direct/${prop}` },
+  value: { value },
   valueLabel: { value },
   ...(iso ? { iso: { value: iso } } : {}),
 });
@@ -171,8 +172,14 @@ describe("safety helpers", () => {
     expect(pickWebsite(["javascript:alert(1)", "not a url"])).toBeNull();
   });
 
+  it("prefers an international or home-country website over a foreign one", () => {
+    expect(pickWebsite(["https://shop.ru", "https://www.shop-online.com"], ["GB"])).toBe("https://www.shop-online.com");
+    expect(pickWebsite(["https://shop.ie", "https://www.shop.co.uk"], ["GB"])).toBe("https://www.shop.co.uk");
+    expect(pickWebsite(["https://shop.ru"], ["GB"])).toBe("https://shop.ru");
+  });
+
   it("understands common country names and codes", () => {
-    const us = { id: "Q3", name: "", description: null, facts: { countries: ["United States"] }, countryCodes: ["US"] };
+    const us = { id: "Q3", name: "", description: null, facts: { countries: ["United States"] }, links: {}, countryCodes: ["US"] };
     for (const name of ["US", "us", "USA", "United States", "united states of america"]) {
       expect(matchCountry(us, name)).toBe("match");
     }

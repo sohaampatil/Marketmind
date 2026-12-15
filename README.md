@@ -13,8 +13,8 @@ It is an [MCP](https://modelcontextprotocol.io/) server written in TypeScript fo
 | `status` | Available | Confirms that the server is running |
 | `search_company` | Available | Finds a company's website, industry, headquarters and other listed details |
 | `analyse_market` | Available | Collects economic indicators for a country and lists companies in an industry |
+| `find_competitors` | Available | Suggests potential competitors, with a reason, confidence level and source for each |
 | `analyse_company` | Planned | Builds a structured company profile |
-| `find_competitors` | Planned | Suggests potential competitors, with evidence |
 | `compare_companies` | Planned | Compares several companies |
 | `generate_research_report` | Planned | Combines the evidence into a report |
 
@@ -36,6 +36,21 @@ Returns up to five possible matches. Each one has a source link and a `missing_i
 | `research_question` | No | Kept alongside the evidence, but not answered |
 
 Returns up to eight World Bank indicators and up to ten companies listed in Wikidata, most widely known first. It does not provide market size, trends or opportunities, and says so in the result.
+
+### `find_competitors`
+
+| Input | Required | Example |
+|---|---|---|
+| `company_name` | Yes | `Tesco` |
+| `industry` | No | `food delivery`. Needed when Wikidata lists no industry for the company |
+| `country` | No | `India`. The company's own country is used if this is left out |
+
+Returns up to ten companies that Wikidata lists under the same industry or business type. They are leads to check, not confirmed competitors, so confidence is only ever `low` or `medium`:
+
+- `medium`: the same type of business, at least two shared categories, and the same country
+- `low`: anything else
+
+Companies recorded as part of the same group are left out.
 
 ## Data sources
 

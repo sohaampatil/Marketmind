@@ -10,6 +10,8 @@ const json = (data: unknown) => new Response(JSON.stringify(data));
 const row = (id: string, name: string, industry: string, links: string) => ({
   item: { value: `http://www.wikidata.org/entity/${id}` },
   itemLabel: { value: name },
+  prop: { value: "http://www.wikidata.org/prop/direct/P452" },
+  industry: { value: "http://www.wikidata.org/entity/Q10" },
   industryLabel: { value: industry },
   links: { value: links },
 });

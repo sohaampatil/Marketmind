@@ -43,8 +43,13 @@ export function matchCountry(entity: WikidataEntity, country: string): "match" |
   return matches ? "match" : "mismatch";
 }
 
-/** Large companies list many regional sites. The shortest address is normally the main one. */
-export function pickWebsite(urls: string[] = []): string | null {
+/**
+ * Large companies list many regional sites. Prefers an international address or one from the company's
+ * own country, then the shortest, which is normally the main one.
+ */
+export function pickWebsite(urls: string[] = [], countryCodes: string[] = []): string | null {
+  const endings = ["com", "org", "net", ...countryCodes.map((code) => (code === "GB" ? "uk" : code.toLowerCase()))];
+  const isForeign = (url: string) => Number(!endings.includes(new URL(url).hostname.split(".").pop() ?? ""));
   const valid = urls.filter((url) => {
     try {
       return ["http:", "https:"].includes(new URL(url).protocol);
@@ -52,7 +57,7 @@ export function pickWebsite(urls: string[] = []): string | null {
       return false;
     }
   });
-  return valid.sort((a, b) => a.length - b.length || a.localeCompare(b))[0] ?? null;
+  return valid.sort((a, b) => isForeign(a) - isForeign(b) || a.length - b.length || a.localeCompare(b))[0] ?? null;
 }
 
 const year = (date?: string) => date?.match(/^\d{4}/)?.[0] ?? null;
@@ -68,7 +73,7 @@ function toResult(entity: WikidataEntity, retrievedAt: string, country?: string)
     evidence_status: "source_derived",
   };
   const details = {
-    website: pickWebsite(facts.websites),
+    website: pickWebsite(facts.websites, entity.countryCodes),
     industry: list(facts.industries),
     headquarters: list(facts.headquarters),
     country: list(facts.countries),
@@ -84,7 +89,7 @@ function toResult(entity: WikidataEntity, retrievedAt: string, country?: string)
 
   const notes: string[] = [];
   if ((facts.websites?.length ?? 0) > 1) {
-    notes.push(`Wikidata lists ${facts.websites?.length} websites; the shortest address is shown.`);
+    notes.push(`Wikidata lists ${facts.websites?.length} websites; the most likely main one is shown.`);
   }
   if ((facts.products?.length ?? 0) > MAX_LIST_ITEMS) {
     notes.push(`Showing ${MAX_LIST_ITEMS} of ${facts.products?.length} listed products.`);

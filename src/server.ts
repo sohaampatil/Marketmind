@@ -1,5 +1,6 @@
 import { McpServer } from "@modelcontextprotocol/server";
 import { registerAnalyseMarket } from "./tools/analyse-market";
+import { registerFindCompetitors } from "./tools/find-competitors";
 import { registerSearchCompany } from "./tools/search-company";
 import { registerStatus } from "./tools/status";
 
@@ -14,5 +15,6 @@ export function createServer(): McpServer {
   registerStatus(server, SERVER_INFO);
   registerSearchCompany(server);
   registerAnalyseMarket(server);
+  registerFindCompetitors(server);
   return server;
 }

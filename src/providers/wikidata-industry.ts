@@ -7,7 +7,9 @@ import { cleanText } from "../utils/validation";
 const PROVIDER = "Wikidata";
 const API_URL = "https://www.wikidata.org/w/api.php";
 const QUERY_URL = "https://query.wikidata.org/sparql";
-const MAX_COMPANIES_CHECKED = 200;
+// The most that Wikidata returns in one search.
+const MAX_COMPANIES_CHECKED = 500;
+const MAX_ROWS = 2000;
 const HOUR_MS = 60 * 60 * 1000;
 const ORGANISATION_TYPE = /\b(company|companies|business|enterprise|institution|organi[sz]ation|firm|stores?)\b/i;
 
@@ -16,6 +18,8 @@ export interface IndustryCompany {
   name: string;
   description: string | null;
   matchedIndustries: string[];
+  /** True if it is the same type of organisation, such as "airline", and not only in the same industry. */
+  sharesType: boolean;
   /** Number of linked Wikipedia and sister-site pages: a rough sign of how widely known it is. */
   linkedPages: number;
 }
@@ -47,6 +51,8 @@ const rowsSchema = z.object({
         item: cell,
         itemLabel: cell,
         itemDescription: cell.optional(),
+        prop: cell,
+        industry: cell,
         industryLabel: cell,
         links: cell,
       }),
@@ -93,13 +99,72 @@ function searchItems(query: string, limit: number) {
   });
 }
 
-async function findCountryIds(countryCode: string): Promise<string[]> {
+export async function findCountryIds(countryCode: string): Promise<string[]> {
   const cached = countryCache.get(countryCode);
   if (cached) return cached;
   const { query } = await searchItems(`haswbstatement:P297=${countryCode}`, 3);
   const ids = query.search.map(({ title }) => title);
   countryCache.set(countryCode, ids);
   return ids;
+}
+
+/** Finds the Wikidata entries for an industry name. Uses three search requests. */
+export async function findIndustryIds(industry: string): Promise<{ industryIds: string[]; typeIds: string[] }> {
+  const base = industry.replace(/\s+(industry|company|companies)$/i, "");
+  const industryIds = new Set<string>();
+  const typeIds = new Set<string>();
+  for (const term of [base, `${base} industry`, `${base} company`]) {
+    for (const { id, description } of await findTerms(term)) {
+      industryIds.add(id);
+      // Without this check, "software" would also return software products.
+      if (ORGANISATION_TYPE.test(description ?? "")) typeIds.add(id);
+    }
+  }
+  return { industryIds: [...industryIds], typeIds: [...typeIds] };
+}
+
+export interface CompanyFilter {
+  industryIds: string[];
+  typeIds: string[];
+  /** Leave empty to search every country. */
+  countryIds: string[];
+  /** Leave out these companies, and any that they own. */
+  excludeIds?: string[];
+}
+
+/** Lists companies matching any of the industries or types. Uses one search request and one small query. */
+export async function searchCompanies(filter: CompanyFilter): Promise<IndustryCompanies> {
+  const { industryIds, typeIds, countryIds, excludeIds = [] } = filter;
+  const result: IndustryCompanies = {
+    totalListed: 0,
+    companies: [],
+    partiallyRanked: false,
+    searchUrl: null,
+    retrievedAt: new Date().toISOString(),
+  };
+  const kinds = [...industryIds.map((id) => `P452=${id}`), ...typeIds.map((id) => `P31=${id}`)];
+  if (kinds.length === 0) return result;
+
+  // P576 is the date an organisation closed, P749 its parent and P127 its owner.
+  const statements = [
+    `haswbstatement:${kinds.join("|")}`,
+    ...(countryIds.length > 0 ? [`haswbstatement:${countryIds.map((id) => `P17=${id}`).join("|")}`] : []),
+    "-haswbstatement:P576",
+    ...(excludeIds.length > 0
+      ? [`-haswbstatement:${excludeIds.flatMap((id) => [`P749=${id}`, `P127=${id}`]).join("|")}`]
+      : []),
+  ].join(" ");
+  const { query } = await searchItems(statements, MAX_COMPANIES_CHECKED);
+  const companyIds = query.search.map(({ title }) => title).filter((id) => !excludeIds.includes(id));
+  const excluded = query.search.length - companyIds.length;
+  result.totalListed = query.searchinfo.totalhits - excluded;
+  result.searchUrl = `https://www.wikidata.org/w/index.php?${new URLSearchParams({ search: statements, ns0: "1" })}`;
+  if (companyIds.length > 0) {
+    const described = await describeCompanies(companyIds, industryIds, typeIds);
+    result.companies = described.companies;
+    result.partiallyRanked = described.truncated || result.totalListed > companyIds.length;
+  }
+  return result;
 }
 
 /**
@@ -113,57 +178,27 @@ export async function findIndustryCompanies(industry: string, countryCode: strin
   const cached = companiesCache.get(key);
   if (cached) return cached;
 
-  const base = industry.replace(/\s+(industry|company|companies)$/i, "");
-  const industryIds = new Set<string>();
-  const typeIds = new Set<string>();
-  for (const term of [base, `${base} industry`, `${base} company`]) {
-    for (const { id, description } of await findTerms(term)) {
-      industryIds.add(id);
-      // Without this check, "software" would also return software products.
-      if (ORGANISATION_TYPE.test(description ?? "")) typeIds.add(id);
-    }
-  }
+  const { industryIds, typeIds } = await findIndustryIds(industry);
   const countryIds = await findCountryIds(countryCode);
-
-  const result: IndustryCompanies = {
-    totalListed: 0,
-    companies: [],
-    partiallyRanked: false,
-    searchUrl: null,
-    retrievedAt: new Date().toISOString(),
-  };
-
-  if (industryIds.size > 0 && countryIds.length > 0) {
-    // Unrelated matches for the term do little harm: companies must list one as their industry or type.
-    // P576 is the date an organisation closed, so closed companies are left out.
-    const kinds = [...[...industryIds].map((id) => `P452=${id}`), ...[...typeIds].map((id) => `P31=${id}`)];
-    const statements = [
-      `haswbstatement:${kinds.join("|")}`,
-      `haswbstatement:${countryIds.map((id) => `P17=${id}`).join("|")}`,
-      "-haswbstatement:P576",
-    ].join(" ");
-    const { query } = await searchItems(statements, MAX_COMPANIES_CHECKED);
-    result.totalListed = query.searchinfo.totalhits;
-    result.partiallyRanked = result.totalListed > query.search.length;
-    result.searchUrl = `https://www.wikidata.org/w/index.php?${new URLSearchParams({ search: statements, ns0: "1" })}`;
-    const companyIds = query.search.map(({ title }) => title);
-    if (companyIds.length > 0) result.companies = await describeCompanies(companyIds, [...industryIds]);
-  }
+  // An unknown country must not turn into a worldwide search.
+  const result = await searchCompanies(
+    countryIds.length > 0 ? { industryIds, typeIds, countryIds } : { industryIds: [], typeIds: [], countryIds: [] },
+  );
 
   companiesCache.set(key, result);
   return result;
 }
 
 /** Every id was checked against /^Q\d+$/, so user text never enters this query. */
-async function describeCompanies(companyIds: string[], industryIds: string[]): Promise<IndustryCompany[]> {
+async function describeCompanies(companyIds: string[], industryIds: string[], typeIds: string[]) {
   const list = (ids: string[]) => ids.map((id) => `wd:${id}`).join(" ");
-  const query = `SELECT ?item ?itemLabel ?itemDescription ?industryLabel ?links WHERE {
+  const query = `SELECT ?item ?itemLabel ?itemDescription ?prop ?industry ?industryLabel ?links WHERE {
   VALUES ?item { ${list(companyIds)} }
-  VALUES ?industry { ${list(industryIds)} }
+  VALUES ?industry { ${list([...new Set([...industryIds, ...typeIds])])} }
   VALUES ?prop { wdt:P452 wdt:P31 }
   ?item ?prop ?industry ; wikibase:sitelinks ?links .
   SERVICE wikibase:label { bd:serviceParam wikibase:language "en,mul" }
-} LIMIT 1000`;
+} LIMIT ${MAX_ROWS}`;
   const data = await fetchJson(new URL(QUERY_URL), {
     provider: PROVIDER,
     init: {
@@ -176,22 +211,30 @@ async function describeCompanies(companyIds: string[], industryIds: string[]): P
     },
   });
 
+  const rows = parse(rowsSchema, data).results.bindings;
+  const wanted = new Set(companyIds);
   const companies = new Map<string, IndustryCompany>();
-  for (const row of parse(rowsSchema, data).results.bindings) {
+  for (const row of rows) {
     const id = row.item.value.split("/").pop() ?? "";
     const name = cleanText(row.itemLabel.value);
     // A bare "Q123" means there is no English name, which would not help the reader.
-    if (!companyIds.includes(id) || !name || /^Q\d+$/.test(name)) continue;
+    if (!wanted.has(id) || !name || /^Q\d+$/.test(name)) continue;
     const company = companies.get(id) ?? {
       id,
       name,
       description: row.itemDescription ? cleanText(row.itemDescription.value) : null,
       matchedIndustries: [],
+      sharesType: false,
       linkedPages: Number(row.links.value) || 0,
     };
     const industry = cleanText(row.industryLabel.value);
     if (!company.matchedIndustries.includes(industry)) company.matchedIndustries.push(industry);
+    const industryId = row.industry.value.split("/").pop() ?? "";
+    if (row.prop.value.endsWith("/P31") && typeIds.includes(industryId)) company.sharesType = true;
     companies.set(id, company);
   }
-  return [...companies.values()].sort((a, b) => b.linkedPages - a.linkedPages || a.name.localeCompare(b.name));
+  return {
+    companies: [...companies.values()].sort((a, b) => b.linkedPages - a.linkedPages || a.name.localeCompare(b.name)),
+    truncated: rows.length >= MAX_ROWS,
+  };
 }

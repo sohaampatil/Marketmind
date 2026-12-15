@@ -22,6 +22,7 @@ const PROPERTIES = {
   P1454: "legal_forms",
   P414: "stock_exchanges",
   P749: "parent_organisations",
+  P355: "subsidiaries",
   P1056: "products",
   P5531: "sec_cik",
   P1278: "lei",
@@ -35,6 +36,8 @@ export interface WikidataEntity {
   name: string;
   description: string | null;
   facts: Partial<Record<FactName, string[]>>;
+  /** The same facts as `facts`, for values that have their own Wikidata entry. */
+  links: Partial<Record<FactName, { id: string; label: string }[]>>;
   /** Two-letter codes for the countries listed in `facts.countries`. */
   countryCodes: string[];
 }
@@ -60,7 +63,7 @@ const cell = z.object({ value: z.string() });
 const factsSchema = z.object({
   results: z.object({
     bindings: z.array(
-      z.object({ item: cell, prop: cell, valueLabel: cell, iso: cell.optional() }),
+      z.object({ item: cell, prop: cell, value: cell, valueLabel: cell, iso: cell.optional() }),
     ),
   }),
 });
@@ -99,6 +102,7 @@ export async function searchWikidata(name: string): Promise<WikidataSearch> {
       name: cleanText(label ?? id),
       description: description ? cleanText(description) : null,
       facts: {},
+      links: {},
       countryCodes: [],
     });
   }
@@ -115,9 +119,18 @@ export async function searchWikidata(name: string): Promise<WikidataSearch> {
   return result;
 }
 
+/** Adds facts to entries found another way, such as through an industry search. */
+export async function loadFacts(entries: Pick<WikidataEntity, "id" | "name" | "description">[]): Promise<WikidataEntity[]> {
+  const entities = new Map(
+    entries.map((entry): [string, WikidataEntity] => [entry.id, { ...entry, facts: {}, links: {}, countryCodes: [] }]),
+  );
+  if (entities.size > 0) for (const row of await fetchFacts([...entities.keys()])) addFact(entities, row);
+  return [...entities.values()];
+}
+
 /** The ids were already checked against /^Q\d+$/, so user text never enters this query. */
 async function fetchFacts(ids: string[]) {
-  const query = `SELECT ?item ?prop ?valueLabel ?iso WHERE {
+  const query = `SELECT ?item ?prop ?value ?valueLabel ?iso WHERE {
   VALUES ?item { ${ids.map((id) => `wd:${id}`).join(" ")} }
   VALUES ?prop { ${Object.keys(PROPERTIES).map((id) => `wdt:${id}`).join(" ")} }
   ?item ?prop ?value .
@@ -153,6 +166,11 @@ function addFact(entities: Map<string, WikidataEntity>, row: FactRow): void {
 
   const values = (entity.facts[fact] ??= []);
   if (!values.includes(value)) values.push(value);
+  const linkedId = row.value.value.match(/\/entity\/(Q\d+)$/)?.[1];
+  if (linkedId) {
+    const links = (entity.links[fact] ??= []);
+    if (!links.some(({ id }) => id === linkedId)) links.push({ id: linkedId, label: value });
+  }
   if (fact === "countries" && row.iso && !entity.countryCodes.includes(row.iso.value)) {
     entity.countryCodes.push(row.iso.value);
   }
