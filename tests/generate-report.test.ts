@@ -116,6 +116,7 @@ describe("generate_research_report", () => {
       expect.stringContaining("Potential competitors"),
     ]);
     const market = await generate({ research_topic: "software industry", country: "IN" });
+    expect(market.report.executive_summary.warning).toBeNull();
     expect(market.title).toBe("Research report: Software industry in India");
     expect(market.report.executive_summary.statements[0]?.text).toContain("Best-known listed companies");
   });
@@ -154,7 +155,9 @@ describe("generate_research_report", () => {
 
   it("keeps the rest of the report when one source fails", async () => {
     mockServices({ worldBank: true, industrySearch: true });
-    const { report } = await generate({ research_topic: "Acme" });
+    const result = await generate({ research_topic: "Acme" });
+    const { report } = result;
+    expect(toMarkdown(result)).toContain("This report is incomplete. Nothing could be shown for: Competitor analysis, Market observations.");
     expect(report.overview.status).toBe("included");
     expect(report.market_observations).toMatchObject({ status: "not_available", note: expect.stringContaining("World Bank") });
     expect(report.competitor_analysis).toMatchObject({ status: "not_available", note: expect.stringContaining("limiting") });

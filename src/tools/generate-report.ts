@@ -334,6 +334,13 @@ export async function generateReport(input: Input) {
     };
   }
 
+  const gaps = [
+    ["Overview", draft.overview],
+    [reportType === "company" ? "Competitor analysis" : "Companies in this industry", draft.competitors],
+    ["Market observations", draft.market],
+  ] as const;
+  const missing = gaps.filter(([, { status }]) => status === "not_available").map(([name]) => name);
+
   return {
     query,
     status: "generated" as const,
@@ -342,6 +349,10 @@ export async function generateReport(input: Input) {
     method: "Assembled from public data by fixed rules. No AI model was used, and no interpretation was added.",
     report: {
       executive_summary: {
+        warning:
+          missing.length > 0
+            ? `This report is incomplete. Nothing could be shown for: ${missing.join(", ")}. Each section gives the reason.`
+            : null,
         statements: draft.summary,
         not_established: draft.notEstablished,
       },
@@ -390,6 +401,7 @@ export function toMarkdown(result: Report): string {
     `# ${escape(result.title)}`,
     `*${result.method} Generated ${result.generated_at.slice(0, 10)} (UTC). Unless marked as an estimate, statements come from the numbered sources and have not been independently verified.*`,
     "## 1. Executive summary",
+    ...(report.executive_summary.warning ? [`**${escape(report.executive_summary.warning)}**`] : []),
     report.executive_summary.statements.map(line).join("\n") || "No findings.",
     `**Not established:** ${escape(report.executive_summary.not_established.join(", "))}.`,
     "## 2. Research question",
