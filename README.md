@@ -13,8 +13,8 @@ It is an [MCP](https://modelcontextprotocol.io/) server written in TypeScript fo
 | `status` | Available | Confirms that the server is running |
 | `search_company` | Available | Finds a company's website, industry, headquarters and other listed details |
 | `analyse_market` | Available | Collects economic indicators for a country and lists companies in an industry |
+| `analyse_company` | Available | Builds a structured company profile, with unknown details clearly marked |
 | `find_competitors` | Available | Suggests potential competitors, with a reason, confidence level and source for each |
-| `analyse_company` | Planned | Builds a structured company profile |
 | `compare_companies` | Planned | Compares several companies |
 | `generate_research_report` | Planned | Combines the evidence into a report |
 
@@ -26,6 +26,16 @@ It is an [MCP](https://modelcontextprotocol.io/) server written in TypeScript fo
 | `country` | No | `India` or `IN` |
 
 Returns up to five possible matches. Each one has a source link and a `missing_information` list.
+
+### `analyse_company`
+
+| Input | Required | Example |
+|---|---|---|
+| `company_name` | Yes | `Infosys` |
+| `website` | No | `infosys.com`. Only used to pick the right company, and never opened |
+| `country` | No | `India` or `IN` |
+
+Returns an overview, products, locations, group structure, employees and revenue. Each section links to the exact Wikidata statements behind it. Business model and target customers are always `unknown`, because no connected source covers them.
 
 ### `analyse_market`
 
@@ -103,6 +113,7 @@ The server keeps no database. It remembers recent results for a short time to av
 
 - Wikidata is edited by volunteers, so details can be wrong, outdated or missing. Smaller companies are often not listed.
 - Results are labelled `source_derived` or `estimate`. Nothing is independently verified.
+- Past facts, such as a subsidiary that has been sold, are only left out where Wikidata records an end date.
 - Industry lists depend on how Wikidata classifies each company, so major companies can be missing. They are ordered by how widely known a company is, not by size.
 - The company filter can occasionally miss a company or include something that is not one.
 - Data sources limit how often they can be called, so requests may sometimes be refused.

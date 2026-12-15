@@ -23,6 +23,23 @@ export const industrySchema = z
   .max(100, "Industry must be 100 characters or fewer.")
   .regex(hasLetterOrNumber, "Industry must contain a letter or number.");
 
+/** Returns the site name, such as "tcs.com", or null if the text is not a normal public web address. */
+export function websiteHost(website: string): string | null {
+  try {
+    const url = new URL(/^[a-z][a-z0-9+.-]*:/i.test(website) ? website : `https://${website}`);
+    const host = url.hostname.toLowerCase().replace(/^www\./, "");
+    return /^https?:$/.test(url.protocol) && /^([a-z0-9-]+\.)+[a-z][a-z0-9-]+$/.test(host) ? host : null;
+  } catch {
+    return null;
+  }
+}
+
+export const websiteSchema = z
+  .string()
+  .trim()
+  .max(300, "Website must be 300 characters or fewer.")
+  .refine((value) => websiteHost(value) !== null, "Enter a public website, such as tcs.com.");
+
 /** Outside text is untrusted: remove hidden control characters and limit its length. */
 export function cleanText(value: string, maxLength = 300): string {
   const cleaned = value.replace(/[\p{Cc}\p{Cf}]/gu, " ").replace(/\s+/g, " ").trim();

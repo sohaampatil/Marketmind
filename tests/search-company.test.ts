@@ -84,6 +84,13 @@ describe("search_company", () => {
     expect(results[1]?.notes.join()).toContain("could not be checked");
   });
 
+  it("asks Wikidata to leave out facts that have ended", async () => {
+    mockWikidata(SEARCH, ROWS);
+    await searchCompany({ company_name: "Acme" });
+    const query = new URLSearchParams(String(fetchMock.mock.lastCall?.[1]?.body)).get("query");
+    expect(query).toContain("FILTER NOT EXISTS { ?statement pq:P582 ?end");
+  });
+
   it("says not_found when nothing matches, without a second request", async () => {
     fetchMock.mockResolvedValueOnce(json({ search: [] }));
     const result = await searchCompany({ company_name: "Nope" });

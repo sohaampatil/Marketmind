@@ -69,9 +69,11 @@ const factsSchema = z.object({
 });
 
 const cache = new TtlCache<WikidataSearch>(60 * 60 * 1000, 200);
+const detailsCache = new TtlCache<CompanyDetails>(60 * 60 * 1000, 200);
 
 export function clearWikidataCache(): void {
   cache.clear();
+  detailsCache.clear();
 }
 
 const parse = <T>(schema: z.ZodType<T>, data: unknown): T => parseReply(PROVIDER, schema, data);
@@ -128,16 +130,26 @@ export async function loadFacts(entries: Pick<WikidataEntity, "id" | "name" | "d
   return [...entities.values()];
 }
 
+/** Leaves out facts that Wikidata marks as over (P582), such as a past stock exchange listing. */
+const NOT_ENDED = "FILTER NOT EXISTS { ?statement pq:P582 ?end . FILTER(?end < NOW()) }";
+
 /** The ids were already checked against /^Q\d+$/, so user text never enters this query. */
-async function fetchFacts(ids: string[]) {
+function fetchFacts(ids: string[]) {
   const query = `SELECT ?item ?prop ?value ?valueLabel ?iso WHERE {
   VALUES ?item { ${ids.map((id) => `wd:${id}`).join(" ")} }
-  VALUES ?prop { ${Object.keys(PROPERTIES).map((id) => `wdt:${id}`).join(" ")} }
-  ?item ?prop ?value .
+  VALUES ?property { ${Object.keys(PROPERTIES).map((id) => `wd:${id}`).join(" ")} }
+  ?property wikibase:directClaim ?prop ; wikibase:claim ?claim ; wikibase:statementProperty ?main .
+  ?item ?claim ?statement .
+  ?statement ?main ?value ; a wikibase:BestRank .
+  ${NOT_ENDED}
   OPTIONAL { ?value wdt:P297 ?iso }
   SERVICE wikibase:label { bd:serviceParam wikibase:language "en,mul" }
 } LIMIT ${MAX_ROWS}`;
 
+  return runQuery(factsSchema, query);
+}
+
+async function runQuery<T>(schema: z.ZodType<{ results: { bindings: T[] } }>, query: string): Promise<T[]> {
   const data = await fetchJson(new URL(QUERY_URL), {
     provider: PROVIDER,
     init: {
@@ -149,7 +161,95 @@ async function fetchFacts(ids: string[]) {
       body: new URLSearchParams({ query }).toString(),
     },
   });
-  return parse(factsSchema, data).results.bindings;
+  return parse(schema, data).results.bindings;
+}
+
+export interface DatedFigure {
+  value: number;
+  /** The currency for revenue, or null for a plain count. */
+  unit: string | null;
+  /** The year the figure is for, or null if Wikidata does not say. */
+  year: number | null;
+}
+
+export interface CompanyDetails {
+  operatingAreas: string[];
+  employees: DatedFigure | null;
+  revenue: DatedFigure | null;
+  retrievedAt: string;
+}
+
+const detailsSchema = z.object({
+  results: z.object({
+    bindings: z.array(
+      z.object({
+        kind: cell,
+        value: cell,
+        valueLabel: cell,
+        unitLabel: cell.optional(),
+        date: cell.optional(),
+      }),
+    ),
+  }),
+});
+
+/** Collects facts for one company that need more care, such as figures that change every year. */
+export async function getCompanyDetails(id: string): Promise<CompanyDetails> {
+  if (!/^Q\d+$/.test(id)) throw new Error("Expected a Wikidata id");
+  const cached = detailsCache.get(id);
+  if (cached) return cached;
+
+  // P2541 is operating area, P1128 is employees, P2139 is total revenue and P585 is the date of a figure.
+  const figure = (kind: string, property: string) => `{
+    BIND("${kind}" AS ?kind)
+    wd:${id} p:${property} ?statement .
+    ?statement ps:${property} ?value ; wikibase:rank ?rank ; psv:${property}/wikibase:quantityUnit ?unit .
+    FILTER(?rank != wikibase:DeprecatedRank)
+    OPTIONAL { ?statement pq:P585 ?date }
+  }`;
+  const rows = await runQuery(
+    detailsSchema,
+    `SELECT ?kind ?value ?valueLabel ?unitLabel ?date WHERE {
+  {
+    BIND("area" AS ?kind)
+    wd:${id} p:P2541 ?statement .
+    ?statement ps:P2541 ?value ; a wikibase:BestRank .
+    ${NOT_ENDED}
+  }
+  UNION ${figure("employees", "P1128")}
+  UNION ${figure("revenue", "P2139")}
+  SERVICE wikibase:label { bd:serviceParam wikibase:language "en,mul" }
+} LIMIT ${MAX_ROWS}`,
+  );
+
+  const latest = (kind: string): DatedFigure | null => {
+    const figures = rows
+      .filter((row) => row.kind.value === kind && Number.isFinite(Number(row.value.value)))
+      .map((row): DatedFigure => {
+        const unit = cleanText(row.unitLabel?.value ?? "");
+        const year = row.date?.value.match(/^\d{4}/)?.[0];
+        return {
+          value: Number(row.value.value),
+          // Wikidata uses the entry "1" as the unit of a plain count.
+          unit: unit && unit !== "1" && !/^Q\d+$/.test(unit) ? unit : null,
+          year: year ? Number(year) : null,
+        };
+      });
+    return figures.sort((a, b) => (b.year ?? 0) - (a.year ?? 0))[0] ?? null;
+  };
+  const areas = rows
+    .filter((row) => row.kind.value === "area")
+    .map((row) => cleanText(row.valueLabel.value))
+    .filter((area) => area && !/^Q\d+$/.test(area));
+
+  const details: CompanyDetails = {
+    operatingAreas: [...new Set(areas)],
+    employees: latest("employees"),
+    revenue: latest("revenue"),
+    retrievedAt: new Date().toISOString(),
+  };
+  detailsCache.set(id, details);
+  return details;
 }
 
 type FactRow = z.infer<typeof factsSchema>["results"]["bindings"][number];
