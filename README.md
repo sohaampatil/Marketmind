@@ -16,7 +16,7 @@ It is an [MCP](https://modelcontextprotocol.io/) server written in TypeScript fo
 | `analyse_company` | Available | Builds a structured company profile, with unknown details clearly marked |
 | `find_competitors` | Available | Suggests potential competitors, with a reason, confidence level and source for each |
 | `compare_companies` | Available | Puts two to five companies side by side |
-| `generate_research_report` | Planned | Combines the evidence into a report |
+| `generate_research_report` | Available | Combines the evidence into a report with numbered references |
 
 ### `search_company`
 
@@ -70,6 +70,16 @@ Returns up to ten companies that Wikidata lists under the same industry or busin
 - `low`: anything else
 
 Companies recorded as part of the same group are left out.
+
+### `generate_research_report`
+
+| Input | Required | Example |
+|---|---|---|
+| `research_topic` | Yes | `Infosys` or `airline`. One company or one industry, not a full question |
+| `country` | For market reports | `Germany` or `DE` |
+| `report_type` | No | `company` or `market`. Worked out from the topic if this is left out |
+
+Returns a ten-section report as readable text and as structured data. It is assembled by fixed rules, without an AI model. Opportunities and business risks are not assessed, and the recommendations are research steps, not business advice.
 
 ## Data sources
 
