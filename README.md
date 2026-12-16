@@ -16,7 +16,7 @@ The public MCP endpoint is `https://marketmind-mcp.marketmind-mcp.workers.dev/mc
 | `search_company` | Available | Finds a company's website, industry, headquarters and other listed details |
 | `analyse_market` | Available | Collects economic indicators for a country and lists companies in an industry |
 | `analyse_company` | Available | Builds a structured company profile, with unknown details clearly marked |
-| `find_competitors` | Available | Suggests potential competitors, with a reason, confidence level and source for each |
+| `find_competitors` | Available | Finds competitors, with evidence, a confidence level and a source for each |
 | `compare_companies` | Available | Puts two to five companies side by side |
 | `generate_research_report` | Available | Combines the evidence into a report with numbered references |
 
@@ -66,12 +66,17 @@ Returns up to eight World Bank indicators and up to ten companies listed in Wiki
 | `industry` | No | `food delivery`. Useful when the results are poor |
 | `country` | No | `India`. The company's own country is used if this is left out |
 
-Returns up to ten companies. They come from two places: companies whose Wikipedia article is similar, and companies that Wikidata lists under the same industry, business type or kind of service. Those that appear in both, or whose articles link to each other, come first. If Wikidata has a separate entry for the company's own service, such as Netflix, similar services come first. If no industry is listed, one is taken from the company's description, and the result says so. They are leads to check, not confirmed competitors, so confidence is only ever `low` or `medium`:
+Returns up to ten companies, and only those with evidence. Being alike is not enough:
 
-- `medium`: a similar Wikipedia article and a shared category, or a close category match in the same country
-- `low`: anything else
+- `high`: Wikipedia says the two companies compete. The sentence is quoted and linked
+- `medium`: they do the same kind of business, and Wikipedia links or groups them together
+- `low`: weaker signs. Mostly shown when there is hardly anything better
 
-Companies recorded as part of the same group are left out, and so are those that Wikipedia describes in the past tense.
+The rest of the answer explains what was not counted:
+
+- `similar_companies_elsewhere`: companies that do the same thing but were not found to work in the same country. They are not competitors
+- `left_out`: companies that have probably closed, belong to the same group, or are the parent of a company already listed. For example, Eternal Limited owns Zomato, so only Zomato is listed
+- `owned_by`: the owner, where Wikipedia names one
 
 ### `generate_research_report`
 
@@ -135,7 +140,7 @@ The server keeps no database. It remembers recent results for a short time to av
 
 - Wikidata is edited by volunteers, so details can be wrong, outdated or missing. Smaller companies are often not listed.
 - Results are labelled `source_derived` or `estimate`. Nothing is independently verified.
-- Competitor lists are a starting point. In a check of 20 well-known companies, every list had an expected rival in its top five, but some expected rivals were missing and some entries were not real competitors. Global companies tend to get too many rivals from their own country.
+- Competitor lists are not complete or fully accurate. In a check of 30 well-known companies in December 2026, all 29 that loaded had an expected rival in the top five, and between half and two thirds of the expected rivals were found. A few listed companies were not real rivals. Results can change between runs when a source is slow, and quoted statements can be old, so check their dates.
 - Closed companies are spotted from the wording of Wikipedia's introduction. Some will be missed, and a renamed company may be left out by mistake.
 - Past facts, such as a subsidiary that has been sold, are only left out where Wikidata records an end date.
 - Industry lists depend on how Wikidata classifies each company, so major companies can be missing. They are ordered by how widely known a company is, not by size.

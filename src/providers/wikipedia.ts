@@ -8,11 +8,14 @@ import { cleanText } from "../utils/validation";
 const PROVIDER = "Wikipedia";
 /** The most articles that Wikipedia introduces in one request. */
 export const MAX_ARTICLES = 20;
-const MAX_SUMMARY_LENGTH = 600;
+const MAX_SUMMARY_LENGTH = 450;
+const MAX_INTRO_LENGTH = 1500;
 
 export interface Article {
-  /** The first two sentences of the article. */
+  /** The first sentences of the article, short enough to show. */
   summary: string;
+  /** A longer opening, used to see what a company does and who owns it. */
+  intro: string;
   /** True if the article says the company "was" something, so it has probably closed or merged. */
   describedAsPast: boolean;
   source: Citation;
@@ -50,15 +53,19 @@ const similarSchema = z.object({
     .optional(),
 });
 
+const rivalCache = new TtlCache<RivalMention[]>(60 * 60 * 1000, 100);
 const cache = new TtlCache<Article | null>(60 * 60 * 1000, 500);
 const titleCache = new TtlCache<string | null>(60 * 60 * 1000, 500);
 const mentionsCache = new TtlCache<Map<string, number>>(60 * 60 * 1000, 100);
+const fullTextCache = new TtlCache<FullText | null>(60 * 60 * 1000, 20);
 const similarCache = new TtlCache<SimilarArticles>(60 * 60 * 1000, 100);
 
 export function clearWikipediaCache(): void {
   cache.clear();
   titleCache.clear();
   similarCache.clear();
+  rivalCache.clear();
+  fullTextCache.clear();
   mentionsCache.clear();
 }
 
@@ -75,12 +82,13 @@ export function isDescribedAsPast(summary: string): boolean {
 
 /**
  * Finds the English Wikipedia introduction for Wikidata entries. Entries without an article are left out.
- * Uses two requests for up to 20 entries.
+ * Uses two requests for every 20 entries.
  */
 export async function getArticles(ids: string[]): Promise<Map<string, Article>> {
-  const wanted = ids.filter((id) => /^Q\d+$/.test(id)).slice(0, MAX_ARTICLES);
+  const wanted = ids.filter((id) => /^Q\d+$/.test(id)).slice(0, MAX_ARTICLES * 2);
   const unseen = wanted.filter((id) => cache.get(id) === undefined);
-  if (unseen.length > 0) await loadArticles(unseen);
+  const batches = [unseen.slice(0, MAX_ARTICLES), unseen.slice(MAX_ARTICLES)].filter((batch) => batch.length > 0);
+  await Promise.all(batches.map(loadArticles));
   return new Map(
     wanted.flatMap((id): [string, Article][] => {
       const article = cache.get(id);
@@ -107,6 +115,148 @@ async function getTitles(ids: string[]): Promise<Map<string, string>> {
       return title ? [[id, title]] : [];
     }),
   );
+}
+
+export interface FullText {
+  text: string;
+  source: Citation;
+}
+
+/** Loads the plain text of one whole article. Returns null if there is none. Uses up to two requests. */
+export async function getFullText(id: string): Promise<FullText | null> {
+  const cached = fullTextCache.get(id);
+  if (cached !== undefined) return cached;
+  const title = (await getTitles([id])).get(id);
+  let result: FullText | null = null;
+  if (title) {
+    const { query } = await request(articlesSchema, "en.wikipedia.org", {
+      action: "query",
+      prop: "extracts",
+      explaintext: "1",
+      exlimit: "1",
+      titles: title,
+    });
+    const text = query?.pages[0]?.extract;
+    if (text) result = { text, source: toArticle(title, "", new Date().toISOString()).source };
+  }
+  fullTextCache.set(id, result);
+  return result;
+}
+
+const namesSchema = z.object({
+  query: z
+    .object({
+      normalized: z.array(z.object({ from: z.string(), to: z.string() })).optional(),
+      redirects: z.array(z.object({ from: z.string(), to: z.string() })).optional(),
+      pages: z.array(
+        z.object({
+          title: z.string(),
+          description: z.string().optional(),
+          pageprops: z.object({ wikibase_item: z.string().regex(/^Q\d+$/).optional(), disambiguation: z.string().optional() }).optional(),
+        }),
+      ),
+    })
+    .optional(),
+});
+
+export interface NamedArticle {
+  id: string;
+  name: string;
+  description: string | null;
+}
+
+/** The titles to try for a name. "McDonald's" is a name, but "Uber's" is not. */
+const titlesFor = (name: string) => {
+  const short = name.replace(/['’]s$/, "");
+  return [...new Set([name, short, `${short} (company)`])];
+};
+
+/**
+ * Finds the articles for names used in a text. A name can mean several things, so both "Target" and
+ * "Target (company)" are returned, and the caller picks the one that is a company. Uses one request.
+ */
+export async function findByName(names: string[]): Promise<Map<string, NamedArticle[]>> {
+  const wanted = names.filter((name) => !/[|#<>[\]{}]/.test(name)).slice(0, Math.floor(MAX_TITLES / 3));
+  const found = new Map<string, NamedArticle[]>();
+  if (wanted.length === 0) return found;
+  const { query } = await request(namesSchema, "en.wikipedia.org", {
+    action: "query",
+    prop: "pageprops|description",
+    ppprop: "wikibase_item|disambiguation",
+    redirects: "1",
+    titles: [...new Set(wanted.flatMap(titlesFor))].join("|"),
+  });
+  const moved = new Map([...(query?.normalized ?? []), ...(query?.redirects ?? [])].map(({ from, to }): [string, string] => [from, to]));
+  const pages = new Map((query?.pages ?? []).map((page): [string, typeof page] => [page.title, page]));
+  for (const name of wanted) {
+    const articles = titlesFor(name).flatMap((title): NamedArticle[] => {
+      // A name can be corrected first and redirected after that.
+      const page = pages.get(moved.get(moved.get(title) ?? title) ?? moved.get(title) ?? title);
+      const id = page?.pageprops?.wikibase_item;
+      if (!page || !id || page.pageprops?.disambiguation !== undefined) return [];
+      return [{ id, name: cleanText(page.title.replace(/ \([^)]*\)$/, "")), description: page.description ? cleanText(page.description) : null }];
+    });
+    if (articles.length > 0) found.set(name, articles);
+  }
+  return found;
+}
+
+const rivalsSchema = z.object({
+  query: z
+    .object({
+      search: z.array(z.object({ title: z.string(), snippet: z.string() })),
+      pages: similarSchema.shape.query.unwrap().shape.pages,
+    })
+    .optional(),
+});
+
+export interface RivalMention extends NamedArticle {
+  /** The words around the match. */
+  snippet: string;
+  source: Citation;
+}
+
+const RIVAL_PHRASES = ["compete with", "competes with", "competing with", "competitor", "competitors", "rival", "rivals", "competition from", "competitors such as"];
+/** Wikipedia refuses longer searches. */
+const MAX_SEARCH_LENGTH = 300;
+
+/**
+ * Finds articles that call this company a competitor, because the article about Nike may not mention Adidas
+ * when the one about Adidas mentions Nike. Uses one request.
+ */
+export async function findRivalMentions(name: string): Promise<RivalMention[]> {
+  const cached = rivalCache.get(name);
+  if (cached) return cached;
+  const plainName = name.replace(/["\\]/g, "");
+  const search = RIVAL_PHRASES.map((phrase) => `"${phrase} ${plainName}"`)
+    .reduce((query, part) => (`${query} OR ${part}`.length <= MAX_SEARCH_LENGTH ? `${query} OR ${part}` : query));
+  const { query } = await request(rivalsSchema, "en.wikipedia.org", {
+    action: "query",
+    list: "search",
+    srsearch: search,
+    srlimit: "30",
+    srprop: "snippet",
+    generator: "search",
+    gsrsearch: search,
+    gsrlimit: "30",
+    prop: "pageprops|description",
+    ppprop: "wikibase_item",
+  });
+  const pages = new Map((query?.pages ?? []).map((page): [string, typeof page] => [page.title, page]));
+  const mentions = (query?.search ?? []).flatMap(({ title, snippet }): RivalMention[] => {
+    const page = pages.get(title);
+    const id = page?.pageprops?.wikibase_item;
+    if (!id) return [];
+    return [{
+      id,
+      name: cleanText(title.replace(/ \([^)]*\)$/, "")),
+      description: page.description ? cleanText(page.description) : null,
+      snippet: cleanText(snippet.replace(/<[^>]*>/g, "").replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/&amp;/g, "&")),
+      source: toArticle(title, "", new Date().toISOString()).source,
+    }];
+  });
+  rivalCache.set(name, mentions);
+  return mentions;
 }
 
 export interface SimilarArticles {
@@ -206,12 +356,12 @@ async function loadArticles(ids: string[]): Promise<void> {
       prop: "extracts",
       exintro: "1",
       explaintext: "1",
-      exsentences: "2",
+      exsentences: "4",
       exlimit: String(MAX_ARTICLES),
       titles: known.join("|"),
     });
     for (const { title, extract } of query?.pages ?? []) {
-      if (extract) summaries.set(title, cleanText(withoutPronunciation(extract), MAX_SUMMARY_LENGTH));
+      if (extract) summaries.set(title, cleanText(withoutPronunciation(extract), MAX_INTRO_LENGTH));
     }
   }
 
@@ -223,10 +373,18 @@ async function loadArticles(ids: string[]): Promise<void> {
   }
 }
 
-function toArticle(title: string, summary: string, retrievedAt: string): Article {
+/** Shortens an introduction at the end of a sentence. */
+function summarise(intro: string): string {
+  if (intro.length <= MAX_SUMMARY_LENGTH) return intro;
+  const end = intro.lastIndexOf(". ", MAX_SUMMARY_LENGTH);
+  return end > 60 ? intro.slice(0, end + 1) : cleanText(intro, MAX_SUMMARY_LENGTH);
+}
+
+function toArticle(title: string, intro: string, retrievedAt: string): Article {
   return {
-    summary,
-    describedAsPast: isDescribedAsPast(summary),
+    summary: summarise(intro),
+    intro,
+    describedAsPast: isDescribedAsPast(intro),
     source: {
       source_name: "Wikipedia",
       source_url: `https://en.wikipedia.org/wiki/${encodeURIComponent(title.replaceAll(" ", "_"))}`,

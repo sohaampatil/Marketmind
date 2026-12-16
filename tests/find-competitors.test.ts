@@ -46,6 +46,7 @@ function mockWikidata(facts: object[], companies: object[] = [], found = ["Q1", 
       const isName = url.searchParams.get("search") === "Acme";
       return json({ search: isName ? [{ id: "Q1", label: "Acme" }] : [{ id: "Q70", description: "industry" }] });
     }
+    if (url.hostname === "en.wikipedia.org") return json({});
     const ids = url.searchParams.get("srsearch")?.includes("P297=") ? ["Q668"] : found;
     return json({ query: { searchinfo: { totalhits: ids.length }, search: ids.map((title) => ({ title })) } });
   });
@@ -82,7 +83,7 @@ describe("find_competitors", () => {
     expect(result.status).toBe("found");
     // Acme, its parent, its subsidiary and "Acme Cargo" are left out. The airport is not an airline, so it comes last.
     expect(result.potential_competitors.map((c) => [c.name, c.confidence])).toEqual([
-      ["Closer Match", "medium"],
+      ["Closer Match", "low"],
       ["Famous", "low"],
       ["Big Airport", "low"],
     ]);

@@ -19,7 +19,7 @@ const inputSchema = z.object({
 type Input = z.infer<typeof inputSchema>;
 
 export const COMPANY_TYPE =
-  /\b(company|enterprise|corporation|conglomerate|airline|manufacturer|retailer|subsidiary|startup|firm|bank)\b|^business$/i;
+  /\b(company|enterprise|corporation|conglomerate|airline|manufacturer|retailer|subsidiary|startup|firm|bank)\b|^business$|\b(store|shop|retail|restaurant|supermarket|grocery|hotel|coffeehouse) chain\b|\bchain stores?\b/i;
 
 /** Wikidata also covers prizes, places and people, so keep only entries with signs of being a company. */
 export function looksLikeCompany({ facts }: WikidataEntity): boolean {

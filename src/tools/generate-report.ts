@@ -203,7 +203,7 @@ async function companyDraft(input: Input, references: References): Promise<Draft
         references.state(`${name}${description ? ` (${description})` : ""}. Confidence: ${confidence}. ${reason}`, [source]),
       ),
       notes[0] ?? "No potential competitors were found.",
-      "Potential competitors only. They share a category, which does not prove that they compete.",
+      "High confidence means that Wikipedia says they compete. The others do similar work, which does not prove it.",
     );
     if (potential_competitors.length > 0) limitations.push(...notes);
   }

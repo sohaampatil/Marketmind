@@ -125,8 +125,10 @@ export async function searchWikidata(name: string): Promise<WikidataSearch> {
 
   // Wikidata's own order is not by importance: "Dell" returns Dell Publishing before Dell Inc.
   // An exact name counts for a lot, but not enough to put a tiny company above a famous one.
+  // "Zoom" means Zoom Communications as much as it means Zoom Corporation.
+  const commonName = (text: string) => baseName(text).replace(/ (communications|technologies|group|holdings)$/, "");
   const score = (entity: WikidataEntity) =>
-    (entity.linkedPages + 1) * (baseName(entity.name) === baseName(name) ? EXACT_NAME_BOOST : 1);
+    (entity.linkedPages + 1) * (commonName(entity.name) === commonName(name) ? EXACT_NAME_BOOST : 1);
   const ordered = [...entities.values()].sort((a, b) => score(b) - score(a));
 
   const result = { entities: ordered, retrievedAt: new Date().toISOString(), truncated };

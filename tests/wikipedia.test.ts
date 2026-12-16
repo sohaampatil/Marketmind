@@ -36,13 +36,26 @@ function mockServices(options: {
   /** Ids of companies whose articles link to Acme's, and the other way round. */
   linked?: string[];
   categorySearchDown?: boolean;
+  /** Articles that name Acme as a rival, with the words around it. */
+  callers?: { id: string; name: string; snippet: string }[];
 }) {
-  const { articles = {}, names = [], facts = [], companies = [], wikipediaDown, similar = [], linked = [], categorySearchDown } = options;
+  const { articles = {}, names = [], facts = [], companies = [], wikipediaDown, similar = [], linked = [], categorySearchDown, callers = [] } = options;
   fetchMock.mockImplementation(async (input, init) => {
     const url = new URL(String(input));
     const params = url.searchParams;
     if (url.hostname === "en.wikipedia.org") {
       if (wikipediaDown) return new Response("", { status: 429 });
+      if (params.get("list") === "search") {
+        const pages = callers.map(({ id, name }, index) => ({ title: name, index: index + 1, pageprops: { wikibase_item: id } }));
+        return json({ query: { search: callers.map(({ name, snippet }) => ({ title: name, snippet })), pages } });
+      }
+      if (params.get("prop") === "pageprops|description" && !params.has("generator")) {
+        const pages = params.get("titles")!.split("|").map((title) => {
+          const id = similar.find(({ name }) => name === title)?.id;
+          return { title, pageprops: id ? { wikibase_item: id } : undefined };
+        });
+        return json({ query: { pages } });
+      }
       if (params.get("generator") === "search") {
         const found = similar.map(({ id, name }, index) => ({ title: `${name} (company)`, index: index + 1, pageprops: { wikibase_item: id } }));
         return json({ query: { pages: found.reverse() } });
@@ -69,7 +82,7 @@ function mockServices(options: {
     if (url.hostname === "query.wikidata.org") {
       const query = new URLSearchParams(String(init?.body)).get("query") ?? "";
       if (query.includes("GROUP_CONCAT")) {
-        const rows = similar.map(({ id, typeId, type }) => ({
+        const rows = [...similar, ...callers.map(({ id }) => ({ id, typeId: "Q51", type: "snack company" }))].map(({ id, typeId, type }) => ({
           item: entity(id), prop: { value: "http://www.wikidata.org/prop/direct/P31" }, ids: { value: typeId }, labels: { value: type },
         }));
         return json({ results: { bindings: rows } });
@@ -174,8 +187,8 @@ describe("answers that use Wikipedia", () => {
     });
     const result = await findCompetitors({ company_name: "Acme" });
     expect(result.potential_competitors.map(({ name, confidence }) => [name, confidence])).toEqual([
-      ["Stream Now", "medium"],
-      ["Other Stream", "medium"],
+      ["Stream Now", "low"],
+      ["Other Stream", "low"],
       ["Old Studio", "low"],
     ]);
     expect(result.potential_competitors[0]?.reason).toContain('same kind of service as Acme, Inc.: "video streaming service"');
@@ -207,22 +220,19 @@ describe("answers that use Wikipedia", () => {
       ],
     };
 
-    it("puts confirmed rivals first, and leaves out people, investors and the same group", async () => {
+    it("leaves out lookalikes, people, investors and the same group", async () => {
       mockServices({ ...acme, linked: ["Q8"] });
       const { potential_competitors } = await findCompetitors({ company_name: "Acme" });
       expect(potential_competitors.map(({ name, confidence }) => [name, confidence])).toEqual([
         ["Real Rival", "medium"],
-        ["Alike Too", "low"],
-        ["Alike", "low"],
       ]);
       expect(potential_competitors[0]?.reason).toContain('"snack company"');
-      expect(potential_competitors[1]?.reason).toContain("link to each other");
     });
 
     it("still answers, with a warning, when the category search fails", async () => {
       mockServices({ ...acme, categorySearchDown: true });
       const result = await findCompetitors({ company_name: "Acme" });
-      expect(result.potential_competitors).toHaveLength(3);
+      expect(result.potential_competitors).toHaveLength(1);
       expect(result.limitations.join()).toContain("category search failed");
     });
 
@@ -232,6 +242,54 @@ describe("answers that use Wikipedia", () => {
       expect(result.potential_competitors).toHaveLength(1);
       expect(result.limitations.join()).toContain("weaker than usual");
     });
+  });
+
+  it("finds Swiggy's real rivals, and not its neighbours, their parent company or foreign lookalikes", async () => {
+    const business = (id: string, name: string) => ({ id, name, typeId: "Q50", type: "business" });
+    mockServices({
+      names: [{ id: "Q1", label: "Swiggy", description: "Indian food delivery company" }],
+      facts: [link("Q1", "P31", "Q50", "business"), link("Q1", "P452", "Q52", "food delivery"), link("Q1", "P17", "Q668", "India")],
+      similar: [business("Q2", "Rapido"), business("Q3", "Info Edge"), business("Q4", "Eternal Limited"), business("Q5", "DoorDash"), business("Q6", "Zomato"), business("Q7", "Blinkit")],
+      linked: ["Q2", "Q3", "Q4", "Q5", "Q6", "Q7"],
+      articles: {
+        Q1: "Swiggy is an Indian online food ordering and delivery company. Swiggy competes primarily with Zomato in food delivery. Instamart ranks behind competitors Blinkit and Zepto.",
+        Q2: "Rapido is an Indian bike taxi company, based in Bengaluru.",
+        Q3: "Info Edge is an Indian technology company that runs job sites.",
+        Q4: "Eternal Limited is an Indian holding company and the parent company of Zomato and Blinkit. It works in food delivery.",
+        Q5: "DoorDash is an American company operating online food ordering and food delivery.",
+        Q6: "Zomato is an Indian food delivery company. It is owned by Eternal Limited.",
+        Q7: "Blinkit is an Indian quick-commerce company owned by Eternal Limited.",
+      },
+    });
+    const result = await findCompetitors({ company_name: "Acme" });
+    if (!("left_out" in result)) throw new Error("Expected results");
+    expect(result.potential_competitors.map(({ name, confidence }) => [name, confidence])).toEqual([
+      ["Zomato", "high"],
+      ["Blinkit", "high"],
+    ]);
+    expect(result.potential_competitors[0]).toMatchObject({
+      relationship: "stated_competitor",
+      owned_by: "Eternal Limited",
+      reason: expect.stringContaining("Swiggy competes primarily with Zomato"),
+      evidence: { source_name: "Wikipedia" },
+    });
+    expect(result.similar_companies_elsewhere?.map(({ name }) => name)).toEqual(["DoorDash"]);
+    expect(result.left_out).toMatchObject([{ name: "Eternal Limited", reason: expect.stringContaining("parent company of") }]);
+  });
+
+  it("finds a rival whose own article names this company", async () => {
+    mockServices({
+      names: [{ id: "Q1", label: "Acme, Inc." }],
+      facts: [link("Q1", "P31", "Q51", "snack company"), link("Q1", "P17", "Q30", "United States")],
+      articles: { Q1: "Acme is a company.", Q3: "Bright Snacks is a company.", Q4: "Robo is a company." },
+      callers: [
+        { id: "Q3", name: "Bright Snacks", snippet: 'Bright Snacks grew to compete with <span class="searchmatch">Acme</span> in 2010.' },
+        { id: "Q4", name: "Robo", snippet: "Shops use its robots to compete with Acme." },
+      ],
+    });
+    const result = await findCompetitors({ company_name: "Acme" });
+    expect(result.potential_competitors.map(({ name }) => name)).toEqual(["Bright Snacks"]);
+    expect(result.potential_competitors[0]).toMatchObject({ confidence: "high", reason: expect.stringContaining("compete with Acme in 2010") });
   });
 
   it("uses the description when no industry is listed, with low confidence", async () => {
