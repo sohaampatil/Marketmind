@@ -101,6 +101,14 @@ describe("analyse_market", () => {
     expect(await searchFor("software", "executable component of a computer")).not.toContain("P31%3D");
   });
 
+  it("keeps only companies whose main country matches, and warns that some may have closed", async () => {
+    mockServices({ companyIds: ["Q1"], rows: [row("Q1", "A", "airline", "1")] });
+    const { limitations } = await analyseMarket({ industry: "airline", country: "IN" });
+    const query = fetchMock.mock.calls.find(([url]) => String(url).includes("query.wikidata.org"))?.[1]?.body;
+    expect(new URLSearchParams(String(query)).get("query")).toContain("VALUES ?country { wd:Q668 } ?item wdt:P17 ?country");
+    expect(limitations.join(" ")).toContain("may have closed");
+  });
+
   it("says when there were too many companies to rank", async () => {
     mockServices({ companyIds: ["Q1"], rows: [row("Q1", "A", "retail", "1")], total: 413 });
     const { industry_context } = await analyseMarket({ industry: "retail", country: "GB" });

@@ -40,6 +40,7 @@ export async function analyseMarket({ industry, country, research_question }: In
   const limitations = [
     "Economic figures describe the whole country, not this industry.",
     "The company list covers only what volunteers have added to Wikidata. It is not a count of the market or a ranking by size.",
+    "Some listed companies may have closed or merged without Wikidata being updated, so check that each one still operates.",
   ];
   if (economy.status === "fulfilled" && economy.value.failed.length > 0) {
     limitations.push("Some World Bank figures did not arrive in time. Trying again may return them.");

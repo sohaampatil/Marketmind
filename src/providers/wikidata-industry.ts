@@ -164,7 +164,7 @@ export async function searchCompanies(filter: CompanyFilter): Promise<IndustryCo
   result.totalListed = query.searchinfo.totalhits - excluded;
   result.searchUrl = `https://www.wikidata.org/w/index.php?${new URLSearchParams({ search: statements, ns0: "1" })}`;
   if (companyIds.length > 0) {
-    const described = await describeCompanies(companyIds, industryIds, typeIds);
+    const described = await describeCompanies(companyIds, filter);
     result.companies = described.companies;
     result.partiallyRanked = described.truncated || result.totalListed > companyIds.length;
   }
@@ -195,13 +195,17 @@ export async function findIndustryCompanies(industry: string, countryCode: strin
 }
 
 /** Every id was checked against /^Q\d+$/, so user text never enters this query. */
-async function describeCompanies(companyIds: string[], industryIds: string[], typeIds: string[]) {
+async function describeCompanies(companyIds: string[], { industryIds, typeIds, countryIds }: CompanyFilter) {
   const list = (ids: string[]) => ids.map((id) => `wd:${id}`).join(" ");
+  // The search matches any listed country. "wdt:" keeps only the main ones, where Wikidata marks them.
+  const inCountry =
+    countryIds.length > 0 ? `FILTER EXISTS { VALUES ?country { ${list(countryIds)} } ?item wdt:P17 ?country . }` : "";
   const query = `SELECT ?item ?itemLabel ?itemDescription ?prop ?industry ?industryLabel ?links WHERE {
   {
     SELECT ?item ?links WHERE {
       VALUES ?item { ${list(companyIds)} }
       ?item wikibase:sitelinks ?links .
+      ${inCountry}
     } ORDER BY DESC(?links) LIMIT ${MAX_COMPANIES_DESCRIBED}
   }
   VALUES ?industry { ${list([...new Set([...industryIds, ...typeIds])])} }

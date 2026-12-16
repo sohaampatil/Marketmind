@@ -294,7 +294,7 @@ async function marketDraft(input: Input, references: References): Promise<Draft>
     competitors: included(
       companies,
       "No companies were found to list.",
-      "Companies listed in this industry, best known first. This is not a ranking by size or market share.",
+      "Companies listed in this industry, best known first. This is not a ranking by size or market share, and some may have closed.",
     ),
     market,
     keyFindings: [...bestKnown, ...overview, ...figures(/^(GDP growth|Population|GDP per capita|Individuals using)/)],
