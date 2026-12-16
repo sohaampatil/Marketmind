@@ -4,7 +4,9 @@ MarketMind gives AI apps tools for researching companies and markets using free 
 
 It is an [MCP](https://modelcontextprotocol.io/) server written in TypeScript for Cloudflare Workers.
 
-> **This is an early prototype.** It has not been deployed yet and is not ready for production use.
+> **This is an early prototype.** It is online for testing, but it is not ready for production use.
+
+The public MCP endpoint is `https://marketmind-mcp.marketmind-mcp.workers.dev/mcp`. It uses Streamable HTTP and needs no login.
 
 ## Tools
 
@@ -152,7 +154,18 @@ The server keeps no database. It remembers recent results for a short time to av
 
 ## Deployment
 
-Deployment to Cloudflare Workers is planned. Instructions will be added once it has been tested.
+The server runs on the Cloudflare Workers free plan. To deploy your own copy:
+
+```sh
+npx wrangler login
+npm run deploy
+```
+
+Cloudflare shows the address when it finishes. Add `/mcp` to the end.
+
+- The free plan allows 100,000 requests a day and 10 ms of processing time per request. In testing, research requests used about 20 to 100 ms and were still answered, but Cloudflare may refuse them when the server is busy.
+- Anyone with the address can use it, and everyone shares the same limits.
+- `npx wrangler tail` shows live logs, and `npx wrangler delete` takes the server offline.
 
 ## License
 
