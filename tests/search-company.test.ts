@@ -152,6 +152,11 @@ describe("failures", () => {
     }
     clearWikidataCache();
     fetchMock.mockReset();
+    fetchMock.mockResolvedValueOnce(json({ error: { code: "cirrussearch-too-busy-error" } })).mockResolvedValueOnce(json({ search: [] }));
+    expect((await failure()).status).toBe("not_found");
+
+    clearWikidataCache();
+    fetchMock.mockReset();
     fetchMock.mockImplementation(async () => new Response("", { status: 429 }));
     await expect(failure()).rejects.toThrow();
     expect(fetchMock).toHaveBeenCalledTimes(1);

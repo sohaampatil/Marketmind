@@ -85,6 +85,12 @@ function logFailure(error: unknown): void {
   }
 }
 
+/** Wikidata and Wikipedia can say that they are overloaded inside an otherwise successful reply. */
+function isBusy(data: unknown): boolean {
+  const code = (data as { error?: { code?: unknown } } | null)?.error?.code;
+  return typeof code === "string" && /too-busy|maxlag|readonly/.test(code);
+}
+
 async function fetchOnce(url: URL, options: FetchJsonOptions): Promise<unknown> {
   const isQuick = QUICK_HOSTS.has(url.hostname);
   const { provider, init, timeoutMs = isQuick ? QUICK_TIMEOUT_MS : DEFAULT_TIMEOUT_MS, maxBytes = DEFAULT_MAX_BYTES } = options;
@@ -117,7 +123,9 @@ async function fetchOnce(url: URL, options: FetchJsonOptions): Promise<unknown> 
       );
     }
 
-    return JSON.parse(await readLimitedText(response.body, maxBytes));
+    const data: unknown = JSON.parse(await readLimitedText(response.body, maxBytes));
+    if (isBusy(data)) throw new TemporaryError(provider, "unavailable", `${provider} is too busy. Try again in a minute.`);
+    return data;
   } catch (error) {
     if (error instanceof ProviderError) throw error;
     if (error instanceof BodyTooLargeError) {
