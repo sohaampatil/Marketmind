@@ -28,14 +28,46 @@ const articlesSchema = z.object({
   query: z.object({ pages: z.array(z.object({ title: z.string(), extract: z.string().optional() })) }).optional(),
 });
 
+const mentionsSchema = z.object({
+  query: z
+    .object({
+      pages: z.array(z.object({ title: z.string(), links: z.array(z.object({ title: z.string() })).optional() })),
+    })
+    .optional(),
+});
+const similarSchema = z.object({
+  query: z
+    .object({
+      pages: z.array(
+        z.object({
+          title: z.string(),
+          index: z.number(),
+          description: z.string().optional(),
+          pageprops: z.object({ wikibase_item: z.string().regex(/^Q\d+$/).optional() }).optional(),
+        }),
+      ),
+    })
+    .optional(),
+});
+
 const cache = new TtlCache<Article | null>(60 * 60 * 1000, 500);
+const titleCache = new TtlCache<string | null>(60 * 60 * 1000, 500);
+const mentionsCache = new TtlCache<Map<string, number>>(60 * 60 * 1000, 100);
+const similarCache = new TtlCache<SimilarArticles>(60 * 60 * 1000, 100);
 
 export function clearWikipediaCache(): void {
   cache.clear();
+  titleCache.clear();
+  similarCache.clear();
+  mentionsCache.clear();
 }
 
 /** The first main verb, skipping asides such as "Acme, which was the first airline, is a company". */
 const MAIN_VERB = /(?<!\b(?:which|that|who) )\b(is|are|was|were) (?:an?|the|one)\b/i;
+
+/** Removes notes in brackets that only give a pronunciation or a name in another script. */
+export const withoutPronunciation = (text: string) =>
+  text.replace(/ ?\((?=[^()]*(?:\[|IPA|[^\p{Script=Latin}\p{Script=Common}]))[^()]*\)/gu, "");
 
 export function isDescribedAsPast(summary: string): boolean {
   return /^w/i.test(MAIN_VERB.exec(summary)?.[1] ?? "");
@@ -57,15 +89,115 @@ export async function getArticles(ids: string[]): Promise<Map<string, Article>> 
   );
 }
 
+/** Finds the title of the English Wikipedia article linked to each Wikidata entry. */
+async function getTitles(ids: string[]): Promise<Map<string, string>> {
+  const unseen = ids.filter((id) => titleCache.get(id) === undefined);
+  if (unseen.length > 0) {
+    const { entities } = await request(linksSchema, "www.wikidata.org", {
+      action: "wbgetentities",
+      ids: unseen.join("|"),
+      props: "sitelinks",
+      sitefilter: "enwiki",
+    });
+    for (const id of unseen) titleCache.set(id, entities[id]?.sitelinks?.enwiki?.title ?? null);
+  }
+  return new Map(
+    ids.flatMap((id): [string, string][] => {
+      const title = titleCache.get(id);
+      return title ? [[id, title]] : [];
+    }),
+  );
+}
+
+export interface SimilarArticles {
+  /** Most similar first. */
+  articles: { id: string; name: string; description: string | null }[];
+  source: Citation | null;
+}
+
+/** Finds articles whose wording is most like the articles for these Wikidata entries. Uses up to two requests. */
+export async function findSimilarArticles(ids: string[]): Promise<SimilarArticles> {
+  const key = ids.join();
+  const cached = similarCache.get(key);
+  if (cached) return cached;
+  const titles = [...(await getTitles(ids)).values()];
+  const result: SimilarArticles = { articles: [], source: null };
+  if (titles.length > 0) {
+    const search = `morelike:${titles.join("|")}`;
+    const { query } = await request(similarSchema, "en.wikipedia.org", {
+      action: "query",
+      generator: "search",
+      gsrsearch: search,
+      gsrnamespace: "0",
+      gsrlimit: "50",
+      prop: "pageprops|description",
+      ppprop: "wikibase_item",
+    });
+    result.articles = (query?.pages ?? [])
+      .sort((a, b) => a.index - b.index)
+      .flatMap(({ title, description, pageprops }) =>
+        pageprops?.wikibase_item
+          ? [{
+              id: pageprops.wikibase_item,
+              // Wikipedia adds a note to shared names, such as "Peacock (streaming service)".
+              name: cleanText(title.replace(/ \([^)]*\)$/, "")),
+              description: description ? cleanText(description) : null,
+            }]
+          : [],
+      );
+    result.source = {
+      source_name: "Wikipedia",
+      source_url: `https://en.wikipedia.org/w/index.php?${new URLSearchParams({ search, ns0: "1", fulltext: "1" })}`,
+      retrieved_at: new Date().toISOString(),
+      data_type: "Search for similar encyclopedia articles",
+      evidence_status: "source_derived",
+    };
+  }
+  similarCache.set(key, result);
+  return result;
+}
+
+/** The most titles that Wikipedia accepts in one request. */
+const MAX_TITLES = 50;
+
+/**
+ * Counts how the articles refer to each other: 1 if only one links to the other, 2 if both do.
+ * Companies that are not linked either way are left out. Uses up to three requests.
+ */
+export async function countMentions(ownIds: string[], otherIds: string[]): Promise<Map<string, number>> {
+  const key = [...ownIds, "/", ...otherIds].join();
+  const cached = mentionsCache.get(key);
+  if (cached) return cached;
+  const titles = await getTitles([...ownIds, ...otherIds].slice(0, MAX_TITLES));
+  const own = ownIds.flatMap((id) => titles.get(id) ?? []);
+  const others = otherIds.flatMap((id) => titles.get(id) ?? []);
+  const counts = new Map<string, number>();
+  if (own.length === 0 || others.length === 0) return counts;
+
+  const links = (from: string[], to: string[]) =>
+    request(mentionsSchema, "en.wikipedia.org", {
+      action: "query",
+      prop: "links",
+      titles: from.join("|"),
+      pltitles: to.join("|"),
+      pllimit: "max",
+    });
+  const [outgoing, incoming] = await Promise.all([links(own, others), links(others, own)]);
+  const mentioned = new Set(outgoing.query?.pages.flatMap((page) => (page.links ?? []).map(({ title }) => title)));
+  const mentioning = new Set(incoming.query?.pages.filter((page) => page.links?.length).map(({ title }) => title));
+  for (const id of otherIds) {
+    const title = titles.get(id);
+    if (!title) continue;
+    const count = Number(mentioned.has(title)) + Number(mentioning.has(title));
+    if (count > 0) counts.set(id, count);
+  }
+  mentionsCache.set(key, counts);
+  return counts;
+}
+
 async function loadArticles(ids: string[]): Promise<void> {
-  const { entities } = await request(linksSchema, "www.wikidata.org", {
-    action: "wbgetentities",
-    ids: ids.join("|"),
-    props: "sitelinks",
-    sitefilter: "enwiki",
-  });
-  const titles = new Map(ids.map((id) => [id, entities[id]?.sitelinks?.enwiki?.title]));
-  const known = [...titles.values()].filter((title) => title !== undefined);
+  const titles = await getTitles(ids);
+  const known = [...titles.values()];
 
   const summaries = new Map<string, string>();
   if (known.length > 0) {
@@ -79,12 +211,13 @@ async function loadArticles(ids: string[]): Promise<void> {
       titles: known.join("|"),
     });
     for (const { title, extract } of query?.pages ?? []) {
-      if (extract) summaries.set(title, cleanText(extract, MAX_SUMMARY_LENGTH));
+      if (extract) summaries.set(title, cleanText(withoutPronunciation(extract), MAX_SUMMARY_LENGTH));
     }
   }
 
   const retrievedAt = new Date().toISOString();
-  for (const [id, title] of titles) {
+  for (const id of ids) {
+    const title = titles.get(id);
     const summary = title ? summaries.get(title) : undefined;
     cache.set(id, title && summary ? toArticle(title, summary, retrievedAt) : null);
   }
@@ -100,7 +233,7 @@ function toArticle(title: string, summary: string, retrievedAt: string): Article
       retrieved_at: retrievedAt,
       data_type: "Community-edited encyclopedia article",
       evidence_status: "source_derived",
-      attribution: `Wikipedia contributors, "${cleanText(title)}", opening sentences only. Licensed under CC BY-SA 4.0.`,
+      attribution: `Wikipedia contributors, "${cleanText(title)}", opening sentences, shortened. Licensed under CC BY-SA 4.0.`,
     },
   };
 }

@@ -64,10 +64,12 @@ const rowsSchema = z.object({
 
 const companiesCache = new TtlCache<IndustryCompanies>(HOUR_MS, 100);
 const countryCache = new TtlCache<string[]>(24 * HOUR_MS, 250);
+const traitsCache = new TtlCache<Map<string, Traits>>(HOUR_MS, 100);
 
 export function clearIndustryCache(): void {
   companiesCache.clear();
   countryCache.clear();
+  traitsCache.clear();
 }
 
 const parse = <T>(schema: z.ZodType<T>, data: unknown): T => parseReply(PROVIDER, schema, data);
@@ -251,4 +253,77 @@ async function describeCompanies(companyIds: string[], { industryIds, typeIds, c
     companies: [...companies.values()].sort((a, b) => b.linkedPages - a.linkedPages || a.name.localeCompare(b.name)),
     truncated: rows.length >= MAX_ROWS,
   };
+}
+
+/** The few facts needed to tell whether an entry is a company, and what it has in common with another. */
+export interface Traits {
+  typeIds: string[];
+  typeLabels: string[];
+  industryIds: string[];
+  countryIds: string[];
+  ownerIds: string[];
+  /** True if it has a legal form or a stock exchange listing. */
+  isRegistered: boolean;
+  isClosed: boolean;
+}
+
+const traitsSchema = z.object({
+  results: z.object({ bindings: z.array(z.object({ item: cell, prop: cell, ids: cell, labels: cell.optional() })) }),
+});
+
+/** Groups the facts into one row per entry and property, which keeps the reply small. */
+export async function getTraits(ids: string[]): Promise<Map<string, Traits>> {
+  const wanted = ids.filter((id) => /^Q\d+$/.test(id));
+  const key = wanted.join();
+  const cached = traitsCache.get(key);
+  if (cached) return cached;
+  const traits = new Map<string, Traits>();
+  if (wanted.length === 0) return traits;
+
+  const query = `SELECT ?item ?prop (GROUP_CONCAT(DISTINCT STRAFTER(STR(?value), "/entity/"); separator=" ") AS ?ids)
+  (GROUP_CONCAT(DISTINCT ?label; separator="|") AS ?labels) WHERE {
+  VALUES ?item { ${wanted.map((id) => `wd:${id}`).join(" ")} }
+  VALUES ?prop { wdt:P31 wdt:P452 wdt:P17 wdt:P749 wdt:P127 wdt:P1454 wdt:P414 wdt:P576 }
+  ?item ?prop ?value .
+  OPTIONAL { FILTER(?prop = wdt:P31) ?value rdfs:label ?label . FILTER(LANG(?label) IN ("en", "mul")) }
+} GROUP BY ?item ?prop`;
+  const data = await fetchJson(new URL(QUERY_URL), {
+    provider: PROVIDER,
+    init: {
+      method: "POST",
+      headers: { Accept: "application/sparql-results+json", "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({ query }).toString(),
+    },
+  });
+  for (const row of parse(traitsSchema, data).results.bindings) {
+    const id = row.item.value.split("/").pop() ?? "";
+    const entry = traits.get(id) ?? {
+      typeIds: [], typeLabels: [], industryIds: [], countryIds: [], ownerIds: [], isRegistered: false, isClosed: false,
+    };
+    traits.set(id, entry);
+    const values = row.ids.value.split(" ").filter(Boolean);
+    switch (row.prop.value.split("/").pop()) {
+      case "P31":
+        entry.typeIds = values;
+        entry.typeLabels = (row.labels?.value ?? "").split("|").filter(Boolean);
+        break;
+      case "P452":
+        entry.industryIds = values;
+        break;
+      case "P17":
+        entry.countryIds = values;
+        break;
+      case "P749":
+      case "P127":
+        entry.ownerIds.push(...values);
+        break;
+      case "P576":
+        entry.isClosed = true;
+        break;
+      default:
+        entry.isRegistered = true;
+    }
+  }
+  traitsCache.set(key, traits);
+  return traits;
 }

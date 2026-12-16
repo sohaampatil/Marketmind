@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { clearWikidataCache } from "../src/providers/wikidata";
 import { clearIndustryCache } from "../src/providers/wikidata-industry";
-import { clearWikipediaCache, getArticles, isDescribedAsPast, removePastCompanies } from "../src/providers/wikipedia";
+import { clearWikipediaCache, getArticles, isDescribedAsPast, removePastCompanies, withoutPronunciation } from "../src/providers/wikipedia";
 import { analyseCompany } from "../src/tools/analyse-company";
 import { findCompetitors, industryFromDescription } from "../src/tools/find-competitors";
 
@@ -31,13 +31,33 @@ function mockServices(options: {
   facts?: ReturnType<typeof link>[];
   companies?: ReturnType<typeof listed>[];
   wikipediaDown?: boolean;
+  /** Similar articles, most similar first, with the type each one has. */
+  similar?: { id: string; name: string; typeId: string; type: string }[];
+  /** Ids of companies whose articles link to Acme's, and the other way round. */
+  linked?: string[];
+  categorySearchDown?: boolean;
 }) {
-  const { articles = {}, names = [], facts = [], companies = [], wikipediaDown } = options;
+  const { articles = {}, names = [], facts = [], companies = [], wikipediaDown, similar = [], linked = [], categorySearchDown } = options;
   fetchMock.mockImplementation(async (input, init) => {
     const url = new URL(String(input));
     const params = url.searchParams;
     if (url.hostname === "en.wikipedia.org") {
       if (wikipediaDown) return new Response("", { status: 429 });
+      if (params.get("generator") === "search") {
+        const found = similar.map(({ id, name }, index) => ({ title: `${name} (company)`, index: index + 1, pageprops: { wikibase_item: id } }));
+        return json({ query: { pages: found.reverse() } });
+      }
+      if (params.get("prop") === "links") {
+        const fromAcme = params.get("titles") === "Title Q1";
+        const ids = linked.map((id) => `Title ${id}`);
+        return json({
+          query: {
+            pages: fromAcme
+              ? [{ title: "Title Q1", links: ids.map((title) => ({ title })) }]
+              : params.get("titles")!.split("|").map((title) => ({ title, links: ids.includes(title) ? [{ title: "Title Q1" }] : undefined })),
+          },
+        });
+      }
       const pages = params.get("titles")!.split("|").map((title) => ({ title, extract: articles[title.replace("Title ", "")] }));
       return json({ query: { pages } });
     }
@@ -48,6 +68,12 @@ function mockServices(options: {
     }
     if (url.hostname === "query.wikidata.org") {
       const query = new URLSearchParams(String(init?.body)).get("query") ?? "";
+      if (query.includes("GROUP_CONCAT")) {
+        const rows = similar.map(({ id, typeId, type }) => ({
+          item: entity(id), prop: { value: "http://www.wikidata.org/prop/direct/P31" }, ids: { value: typeId }, labels: { value: type },
+        }));
+        return json({ results: { bindings: rows } });
+      }
       if (query.includes("P2541")) return json({ results: { bindings: [] } });
       const rows = query.includes("?itemDescription") ? companies : facts;
       return json({ results: { bindings: rows.filter((row) => query.includes(`${row.item.value.split("/").pop()} `)) } });
@@ -55,6 +81,7 @@ function mockServices(options: {
     if (params.get("action") === "wbsearchentities") {
       return json({ search: params.get("search") === "Acme" ? names : [{ id: "Q60", description: "type of company" }] });
     }
+    if (categorySearchDown) return new Response("", { status: 429 });
     const wanted = params.get("srsearch") ?? "";
     const ids = companies.filter(({ industry }) => wanted.includes(industry.value.split("/").pop()!)).map(({ item }) => item.value.split("/").pop()!);
     return json({ query: { searchinfo: { totalhits: ids.length }, search: ids.map((title) => ({ title })) } });
@@ -86,6 +113,11 @@ describe("Wikipedia", () => {
       "Acme was founded in 1990. It is a retailer.",
       "",
     ]) expect(isDescribedAsPast(current), current).toBe(false);
+  });
+
+  it("removes pronunciation notes but keeps useful ones", () => {
+    expect(withoutPronunciation("Adani Group (Hindi: [\u0259d\u032a]) is large (2025).")).toBe("Adani Group is large (2025).");
+    expect(withoutPronunciation("Toyota (Japanese: \u30c8\u30e8\u30bf) is a carmaker (TYO: 7203).")).toBe("Toyota is a carmaker (TYO: 7203).");
   });
 
   it("cites the article and its licence, and remembers it", async () => {
@@ -158,6 +190,48 @@ describe("answers that use Wikipedia", () => {
     });
     const result = await findCompetitors({ company_name: "Acme" });
     expect(result.potential_competitors[0]).toMatchObject({ name: "Rival", confidence: "low", reason: expect.stringContaining("All countries") });
+  });
+
+  describe("similar articles", () => {
+    const acme = {
+      names: [{ id: "Q1", label: "Acme Foods" }],
+      facts: [link("Q1", "P31", "Q50", "public company"), link("Q1", "P31", "Q51", "snack company"), link("Q1", "P17", "Q30", "United States")],
+      articles: Object.fromEntries(["Q1", "Q3", "Q4", "Q5", "Q6", "Q7", "Q8"].map((id) => [id, "It is a company."])),
+      similar: [
+        { id: "Q4", name: "Acme", typeId: "Q50", type: "business" },
+        { id: "Q5", name: "Some Person", typeId: "Q5000", type: "human" },
+        { id: "Q6", name: "Big Fund", typeId: "Q6000", type: "venture capital firm" },
+        { id: "Q7", name: "Alike", typeId: "Q50", type: "business" },
+        { id: "Q8", name: "Alike Too", typeId: "Q50", type: "business" },
+        { id: "Q3", name: "Real Rival", typeId: "Q51", type: "snack company" },
+      ],
+    };
+
+    it("puts confirmed rivals first, and leaves out people, investors and the same group", async () => {
+      mockServices({ ...acme, linked: ["Q8"] });
+      const { potential_competitors } = await findCompetitors({ company_name: "Acme" });
+      expect(potential_competitors.map(({ name, confidence }) => [name, confidence])).toEqual([
+        ["Real Rival", "medium"],
+        ["Alike Too", "low"],
+        ["Alike", "low"],
+      ]);
+      expect(potential_competitors[0]?.reason).toContain('"snack company"');
+      expect(potential_competitors[1]?.reason).toContain("link to each other");
+    });
+
+    it("still answers, with a warning, when the category search fails", async () => {
+      mockServices({ ...acme, categorySearchDown: true });
+      const result = await findCompetitors({ company_name: "Acme" });
+      expect(result.potential_competitors).toHaveLength(3);
+      expect(result.limitations.join()).toContain("category search failed");
+    });
+
+    it("says when Wikipedia could not help", async () => {
+      mockServices({ ...acme, wikipediaDown: true, companies: [listed("Q3", "Real Rival", "Q51", "snack company", 5)] });
+      const result = await findCompetitors({ company_name: "Acme" });
+      expect(result.potential_competitors).toHaveLength(1);
+      expect(result.limitations.join()).toContain("weaker than usual");
+    });
   });
 
   it("uses the description when no industry is listed, with low confidence", async () => {

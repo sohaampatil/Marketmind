@@ -18,7 +18,7 @@ const inputSchema = z.object({
 
 type Input = z.infer<typeof inputSchema>;
 
-const COMPANY_TYPE =
+export const COMPANY_TYPE =
   /\b(company|enterprise|corporation|conglomerate|airline|manufacturer|retailer|subsidiary|startup|firm|bank)\b|^business$/i;
 
 /** Wikidata also covers prizes, places and people, so keep only entries with signs of being a company. */

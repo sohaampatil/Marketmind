@@ -64,9 +64,9 @@ Returns up to eight World Bank indicators and up to ten companies listed in Wiki
 | `industry` | No | `food delivery`. Useful when the results are poor |
 | `country` | No | `India`. The company's own country is used if this is left out |
 
-Returns up to ten companies that Wikidata lists under the same industry, business type or kind of service. If Wikidata has a separate entry for the company's own service, such as Netflix, similar services come first. If no industry is listed, one is taken from the company's description, and the result says so. They are leads to check, not confirmed competitors, so confidence is only ever `low` or `medium`:
+Returns up to ten companies. They come from two places: companies whose Wikipedia article is similar, and companies that Wikidata lists under the same industry, business type or kind of service. Those that appear in both, or whose articles link to each other, come first. If Wikidata has a separate entry for the company's own service, such as Netflix, similar services come first. If no industry is listed, one is taken from the company's description, and the result says so. They are leads to check, not confirmed competitors, so confidence is only ever `low` or `medium`:
 
-- `medium`: in the same country, and either the same kind of service, or the same type of business with at least two shared categories
+- `medium`: a similar Wikipedia article and a shared category, or a close category match in the same country
 - `low`: anything else
 
 Companies recorded as part of the same group are left out, and so are those that Wikipedia describes in the past tense.
@@ -86,7 +86,7 @@ Returns a ten-section report as readable text and as structured data. It is asse
 | Source | Used for | Status |
 |---|---|---|
 | [Wikidata](https://www.wikidata.org/) | Company details and industry lists | In use (CC0) |
-| [Wikipedia](https://en.wikipedia.org/) | Short company summaries, and spotting companies that have closed | In use (CC BY-SA 4.0) |
+| [Wikipedia](https://en.wikipedia.org/) | Short company summaries, finding similar companies, and spotting companies that have closed | In use (CC BY-SA 4.0) |
 | [World Bank Open Data](https://data.worldbank.org/) | Country-level economic indicators | In use (CC BY 4.0) |
 | [SEC EDGAR](https://www.sec.gov/edgar) | US company filings | Planned |
 
@@ -133,6 +133,7 @@ The server keeps no database. It remembers recent results for a short time to av
 
 - Wikidata is edited by volunteers, so details can be wrong, outdated or missing. Smaller companies are often not listed.
 - Results are labelled `source_derived` or `estimate`. Nothing is independently verified.
+- Competitor lists are a starting point. In a check of 20 well-known companies, every list had an expected rival in its top five, but some expected rivals were missing and some entries were not real competitors. Global companies tend to get too many rivals from their own country.
 - Closed companies are spotted from the wording of Wikipedia's introduction. Some will be missed, and a renamed company may be left out by mistake.
 - Past facts, such as a subsidiary that has been sold, are only left out where Wikidata records an end date.
 - Industry lists depend on how Wikidata classifies each company, so major companies can be missing. They are ordered by how widely known a company is, not by size.
