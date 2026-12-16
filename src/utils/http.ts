@@ -1,20 +1,26 @@
 import { ProviderError } from "./errors";
 
 /** The only websites this server may contact. Users can never supply their own address. */
-const ALLOWED_HOSTS = new Set(["www.wikidata.org", "query.wikidata.org", "api.worldbank.org"]);
+const ALLOWED_HOSTS = new Set(["www.wikidata.org", "query.wikidata.org", "en.wikipedia.org", "api.worldbank.org"]);
 
 /**
- * Tells each service which app is calling. Wikidata allows about 10 requests a minute
- * without a contact, and 200 with one, so it is given the project's public page.
+ * Tells each service which app is calling. Wikidata and Wikipedia allow about 10 requests a minute
+ * without a contact, and 200 with one, so they are given the project's public page.
  */
 function userAgentFor(host: string): string {
-  const contact = host.endsWith(".wikidata.org")
+  const contact = /\.(wikidata|wikipedia)\.org$/.test(host)
     ? "https://github.com/sohaampatil/Marketmind"
     : "business research prototype";
   return `MarketMind-MCP-bot/0.1 (${contact})`;
 }
 
 const DEFAULT_TIMEOUT_MS = 15_000;
+/**
+ * Lookups on these hosts normally take under a second, but the first one sometimes hangs.
+ * Giving up early and trying again is quicker than waiting.
+ */
+const QUICK_HOSTS = new Set(["www.wikidata.org", "en.wikipedia.org"]);
+const QUICK_TIMEOUT_MS = 7_000;
 const DEFAULT_MAX_BYTES = 1_000_000;
 const RETRY_DELAY_MS = 500;
 
@@ -54,7 +60,7 @@ export interface FetchJsonOptions {
 
 /**
  * Fetches JSON from an approved source, with a time limit, a size limit and clear errors.
- * Tries once more after a dropped connection or server error, but not after a timeout or rate limit.
+ * Tries once more after a dropped connection, a server error or a quick lookup that hangs, but never after a rate limit.
  */
 export async function fetchJson(url: URL, options: FetchJsonOptions): Promise<unknown> {
   try {
@@ -80,7 +86,8 @@ function logFailure(error: unknown): void {
 }
 
 async function fetchOnce(url: URL, options: FetchJsonOptions): Promise<unknown> {
-  const { provider, init, timeoutMs = DEFAULT_TIMEOUT_MS, maxBytes = DEFAULT_MAX_BYTES } = options;
+  const isQuick = QUICK_HOSTS.has(url.hostname);
+  const { provider, init, timeoutMs = isQuick ? QUICK_TIMEOUT_MS : DEFAULT_TIMEOUT_MS, maxBytes = DEFAULT_MAX_BYTES } = options;
 
   if (url.protocol !== "https:" || !ALLOWED_HOSTS.has(url.hostname)) {
     throw new Error(`Blocked request to unapproved host: ${url.hostname}`);
@@ -120,7 +127,8 @@ async function fetchOnce(url: URL, options: FetchJsonOptions): Promise<unknown> 
       throw new ProviderError(provider, "invalid_response", `${provider} returned a response that could not be read.`);
     }
     if (error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError")) {
-      throw new ProviderError(provider, "timeout", `${provider} did not respond in time. Try again later.`);
+      const Failure = isQuick ? TemporaryError : ProviderError;
+      throw new Failure(provider, "timeout", `${provider} did not respond in time. Try again later.`);
     }
     throw new TemporaryError(provider, "unavailable", `${provider} could not be reached. Try again later.`);
   }

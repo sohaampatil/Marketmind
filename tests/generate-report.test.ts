@@ -39,6 +39,7 @@ function mockServices(failures: Failures = {}) {
   fetchMock.mockImplementation(async (input, init) => {
     const url = new URL(String(input));
     if (failures.everything) return new Response("", { status: 503 });
+    if (String(input).includes("action=wbgetentities")) return json({ entities: {} });
     if (url.hostname === "api.worldbank.org") {
       if (failures.worldBank) return new Response("", { status: 503 });
       return json([{ total: 1 }, [{ indicator: { value: "Population, total" }, date: "2025", value: 1463865525 }]]);

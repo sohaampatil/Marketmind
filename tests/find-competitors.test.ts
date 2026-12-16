@@ -37,6 +37,7 @@ const ACME = [
 function mockWikidata(facts: object[], companies: object[] = [], found = ["Q1", "Q2", "Q3", "Q4", "Q7", "Q8", "Q9"]) {
   fetchMock.mockImplementation(async (input, init) => {
     const url = new URL(String(input));
+    if (String(input).includes("action=wbgetentities")) return json({ entities: {} });
     if (url.hostname === "query.wikidata.org") {
       const isCompanyList = new URLSearchParams(String(init?.body)).get("query")?.includes("?itemDescription");
       return json({ results: { bindings: isCompanyList ? companies : facts } });

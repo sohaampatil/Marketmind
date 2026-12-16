@@ -31,6 +31,7 @@ function mockServices(replies: Replies) {
   const { termIds = ["Q10"], companyIds = [], rows = [], description, total, worldBank, wikidata } = replies;
   fetchMock.mockImplementation(async (input) => {
     const url = new URL(String(input));
+    if (String(input).includes("action=wbgetentities")) return json({ entities: {} });
     if (url.hostname === "api.worldbank.org") {
       return worldBank?.() ?? json([{ total: 1 }, [{ indicator: { value: "Test (%)" }, date: "2025", value: 5 }]]);
     }
@@ -42,7 +43,8 @@ function mockServices(replies: Replies) {
   });
 }
 
-const wikidataCalls = () => fetchMock.mock.calls.filter(([url]) => String(url).includes("www.wikidata.org"));
+const wikidataCalls = () =>
+  fetchMock.mock.calls.filter(([url]) => String(url).includes("www.wikidata.org") && !String(url).includes("wbgetentities"));
 
 beforeEach(() => {
   clearIndustryCache();
@@ -106,7 +108,7 @@ describe("analyse_market", () => {
     const { limitations } = await analyseMarket({ industry: "airline", country: "IN" });
     const query = fetchMock.mock.calls.find(([url]) => String(url).includes("query.wikidata.org"))?.[1]?.body;
     expect(new URLSearchParams(String(query)).get("query")).toContain("VALUES ?country { wd:Q668 } ?item wdt:P17 ?country");
-    expect(limitations.join(" ")).toContain("may have closed");
+    expect(limitations.join(" ")).toContain("may still have closed");
   });
 
   it("says when there were too many companies to rank", async () => {

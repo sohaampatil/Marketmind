@@ -1,0 +1,175 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { clearWikidataCache } from "../src/providers/wikidata";
+import { clearIndustryCache } from "../src/providers/wikidata-industry";
+import { clearWikipediaCache, getArticles, isDescribedAsPast, removePastCompanies } from "../src/providers/wikipedia";
+import { analyseCompany } from "../src/tools/analyse-company";
+import { findCompetitors, industryFromDescription } from "../src/tools/find-competitors";
+
+// These tests use made-up replies, so they are fast and never contact the real services.
+const fetchMock = vi.fn<typeof fetch>();
+const json = (data: unknown) => new Response(JSON.stringify(data));
+const entity = (id: string) => ({ value: `http://www.wikidata.org/entity/${id}` });
+const link = (id: string, prop: string, valueId: string, label: string) => ({
+  item: entity(id),
+  prop: { value: `http://www.wikidata.org/prop/direct/${prop}` },
+  value: entity(valueId),
+  valueLabel: { value: label },
+});
+const listed = (id: string, name: string, typeId: string, type: string, links: number) => ({
+  item: entity(id),
+  itemLabel: { value: name },
+  prop: { value: "http://www.wikidata.org/prop/direct/P31" },
+  industry: entity(typeId),
+  industryLabel: { value: type },
+  links: { value: String(links) },
+});
+
+/** Articles by Wikidata id. The article title is "Title Q1" and so on. */
+function mockServices(options: {
+  articles?: Record<string, string>;
+  names?: { id: string; label: string; description?: string }[];
+  facts?: ReturnType<typeof link>[];
+  companies?: ReturnType<typeof listed>[];
+  wikipediaDown?: boolean;
+}) {
+  const { articles = {}, names = [], facts = [], companies = [], wikipediaDown } = options;
+  fetchMock.mockImplementation(async (input, init) => {
+    const url = new URL(String(input));
+    const params = url.searchParams;
+    if (url.hostname === "en.wikipedia.org") {
+      if (wikipediaDown) return new Response("", { status: 429 });
+      const pages = params.get("titles")!.split("|").map((title) => ({ title, extract: articles[title.replace("Title ", "")] }));
+      return json({ query: { pages } });
+    }
+    if (params.get("action") === "wbgetentities") {
+      const ids = params.get("ids")!.split("|");
+      const links = ids.map((id) => [id, { sitelinks: articles[id] ? { enwiki: { title: `Title ${id}` } } : {} }]);
+      return json({ entities: Object.fromEntries(links) });
+    }
+    if (url.hostname === "query.wikidata.org") {
+      const query = new URLSearchParams(String(init?.body)).get("query") ?? "";
+      if (query.includes("P2541")) return json({ results: { bindings: [] } });
+      const rows = query.includes("?itemDescription") ? companies : facts;
+      return json({ results: { bindings: rows.filter((row) => query.includes(`${row.item.value.split("/").pop()} `)) } });
+    }
+    if (params.get("action") === "wbsearchentities") {
+      return json({ search: params.get("search") === "Acme" ? names : [{ id: "Q60", description: "type of company" }] });
+    }
+    const wanted = params.get("srsearch") ?? "";
+    const ids = companies.filter(({ industry }) => wanted.includes(industry.value.split("/").pop()!)).map(({ item }) => item.value.split("/").pop()!);
+    return json({ query: { searchinfo: { totalhits: ids.length }, search: ids.map((title) => ({ title })) } });
+  });
+}
+
+beforeEach(() => {
+  clearWikidataCache();
+  clearIndustryCache();
+  clearWikipediaCache();
+  fetchMock.mockReset();
+  vi.stubGlobal("fetch", fetchMock);
+  vi.spyOn(console, "warn").mockImplementation(() => {});
+});
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
+
+describe("Wikipedia", () => {
+  it("recognises companies described in the past tense", () => {
+    for (const past of [
+      "Tata SIA Airlines Limited, doing business as Vistara, was a full-service Indian airline.",
+      "Go First, founded as GoAir, was an Indian low-cost airline.",
+    ]) expect(isDescribedAsPast(past), past).toBe(true);
+    for (const current of [
+      "SpiceJet is an Indian low-cost airline. It was the largest in 2010.",
+      "Acme, which was the first airline, is a holding company.",
+      "Acme was founded in 1990. It is a retailer.",
+      "",
+    ]) expect(isDescribedAsPast(current), current).toBe(false);
+  });
+
+  it("cites the article and its licence, and remembers it", async () => {
+    mockServices({ articles: { Q1: "Acme is a company." } });
+    const article = (await getArticles(["Q1", "Q2"])).get("Q1");
+    expect(article).toMatchObject({ summary: "Acme is a company.", source: { source_url: "https://en.wikipedia.org/wiki/Title_Q1" } });
+    expect(article?.source.attribution).toContain("CC BY-SA 4.0");
+    const requests = fetchMock.mock.calls.length;
+    await getArticles(["Q1", "Q2"]);
+    expect(fetchMock).toHaveBeenCalledTimes(requests);
+  });
+
+  it("removes nothing when Wikipedia cannot be reached, and says so", async () => {
+    mockServices({ articles: { Q1: "Acme was a company." }, wikipediaDown: true });
+    const result = await removePastCompanies([{ id: "Q1", name: "Acme" }]);
+    expect(result).toMatchObject({ checked: false, current: [{ id: "Q1" }], leftOut: [] });
+  });
+});
+
+describe("answers that use Wikipedia", () => {
+  const YEAR = new Date().getUTCFullYear();
+
+  it("summarises a company, and warns about a recent founding year or closure", async () => {
+    mockServices({
+      names: [{ id: "Q1", label: "Acme", description: "Indian company" }],
+      facts: [link("Q1", "P31", "Q50", "business"), { ...link("Q1", "P571", "Q0", ""), value: { value: `${YEAR}-01-01` }, valueLabel: { value: `${YEAR}-01-01` } }],
+      articles: { Q1: "Acme was a company." },
+    });
+    const result = await analyseCompany({ company_name: "Acme" });
+    if (!("profile" in result) || !result.profile) throw new Error("Expected a profile");
+    expect(result.wikipedia_summary).toMatchObject({ status: "found", data: "Acme was a company." });
+    expect(result.profile.business_overview).toMatchObject({ data: { founded_year: YEAR, founded_note: expect.stringContaining("older") } });
+    expect(result.limitations.join()).toContain("past tense");
+  });
+
+  it("compares a company's own service, and leaves out closed rivals", async () => {
+    mockServices({
+      names: [{ id: "Q1", label: "Acme, Inc." }],
+      facts: [
+        link("Q1", "P31", "Q50", "public company"),
+        link("Q1", "P31", "Q51", "film distributor"),
+        link("Q1", "P17", "Q30", "United States"),
+        link("Q1", "P1056", "Q2", "Acme"),
+        link("Q2", "P31", "Q53", "website"),
+        link("Q2", "P31", "Q52", "video streaming service"),
+      ],
+      companies: [
+        listed("Q3", "Old Studio", "Q51", "film distributor", 90),
+        listed("Q4", "Stream Now", "Q52", "video streaming service", 10),
+        listed("Q5", "Closed Stream", "Q52", "video streaming service", 20),
+        listed("Q6", "Other Stream", "Q52", "video streaming service", 5),
+      ],
+      articles: { Q4: "Stream Now is a service.", Q5: "Closed Stream was a service." },
+    });
+    const result = await findCompetitors({ company_name: "Acme" });
+    expect(result.potential_competitors.map(({ name, confidence }) => [name, confidence])).toEqual([
+      ["Stream Now", "medium"],
+      ["Other Stream", "medium"],
+      ["Old Studio", "low"],
+    ]);
+    expect(result.potential_competitors[0]?.reason).toContain('same kind of service as Acme, Inc.: "video streaming service"');
+    expect(result).toMatchObject({ left_out: [{ name: "Closed Stream", source: { source_name: "Wikipedia" } }] });
+  });
+
+  it("searches worldwide, with low confidence, when few similar services are in the same country", async () => {
+    mockServices({
+      names: [{ id: "Q1", label: "Acme" }, { id: "Q2", label: "Acme" }],
+      facts: [link("Q1", "P31", "Q50", "public company"), link("Q1", "P17", "Q34", "Sweden"), link("Q2", "P31", "Q52", "music streaming service")],
+      companies: [listed("Q4", "Rival", "Q52", "music streaming service", 10)],
+    });
+    const result = await findCompetitors({ company_name: "Acme" });
+    expect(result.potential_competitors[0]).toMatchObject({ name: "Rival", confidence: "low", reason: expect.stringContaining("All countries") });
+  });
+
+  it("uses the description when no industry is listed, with low confidence", async () => {
+    expect(industryFromDescription("Indian food delivery service")).toBe("food delivery");
+    expect(industryFromDescription("business in Cardiff")).toBeNull();
+    mockServices({
+      names: [{ id: "Q1", label: "Acme", description: "Indian food delivery service" }],
+      facts: [link("Q1", "P31", "Q50", "public company"), link("Q1", "P17", "Q668", "India")],
+      companies: [listed("Q4", "Rival", "Q60", "food delivery", 10)],
+    });
+    const result = await findCompetitors({ company_name: "Acme" });
+    expect(result.potential_competitors[0]).toMatchObject({ name: "Rival", confidence: "low" });
+    expect(result.limitations.join()).toContain('"food delivery" was taken from its description');
+  });
+});

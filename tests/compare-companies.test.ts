@@ -34,6 +34,7 @@ function mockWikidata(companies: Record<string, Company | "fail">) {
     Object.values(companies).find((company): company is Company => company !== "fail" && text.includes(`wd:${company.id} `));
   fetchMock.mockImplementation(async (input, init) => {
     const url = new URL(String(input));
+    if (String(input).includes("action=wbgetentities")) return json({ entities: {} });
     if (url.hostname === "www.wikidata.org") {
       const name = url.searchParams.get("search") ?? "";
       const company = companies[name];

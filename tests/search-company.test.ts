@@ -137,22 +137,24 @@ describe("failures", () => {
     await expect(failure()).rejects.toMatchObject({ kind: "unavailable" });
     fetchMock.mockRejectedValueOnce(new TypeError("network"));
     await expect(failure()).rejects.toMatchObject({ kind: "unavailable" });
-    fetchMock.mockRejectedValueOnce(new DOMException("slow", "TimeoutError"));
+    const slow = new DOMException("slow", "TimeoutError");
+    fetchMock.mockRejectedValueOnce(slow).mockRejectedValueOnce(slow);
     await expect(failure()).rejects.toMatchObject({ kind: "timeout" });
   });
 
-  it("tries once more after a brief failure, but not after a rate limit or timeout", async () => {
-    fetchMock.mockRejectedValueOnce(new TypeError("network")).mockResolvedValueOnce(json({ search: [] }));
-    expect((await failure()).status).toBe("not_found");
-    expect(fetchMock).toHaveBeenCalledTimes(2);
-
-    for (const reply of [async () => new Response("", { status: 429 }), async () => Promise.reject(new DOMException("slow", "TimeoutError"))]) {
+  it("tries once more after a brief failure or a lookup that hangs, but not after a rate limit", async () => {
+    for (const problem of [new TypeError("network"), new DOMException("slow", "TimeoutError")]) {
       clearWikidataCache();
       fetchMock.mockReset();
-      fetchMock.mockImplementation(reply);
-      await expect(failure()).rejects.toThrow();
-      expect(fetchMock).toHaveBeenCalledTimes(1);
+      fetchMock.mockRejectedValueOnce(problem).mockResolvedValueOnce(json({ search: [] }));
+      expect((await failure()).status).toBe("not_found");
+      expect(fetchMock).toHaveBeenCalledTimes(2);
     }
+    clearWikidataCache();
+    fetchMock.mockReset();
+    fetchMock.mockImplementation(async () => new Response("", { status: 429 }));
+    await expect(failure()).rejects.toThrow();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
     // The log must not reveal what was searched for.
     expect(JSON.stringify(vi.mocked(console.warn).mock.calls)).not.toContain("Acme");
   });

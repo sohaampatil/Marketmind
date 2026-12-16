@@ -35,7 +35,7 @@ Returns up to five possible matches. Each one has a source link and a `missing_i
 | `website` | No | `infosys.com`. Only used to pick the right company, and never opened |
 | `country` | No | `India` or `IN` |
 
-Returns an overview, products, locations, group structure, employees and revenue. Each section links to the exact Wikidata statements behind it. Business model and target customers are always `unknown`, because no connected source covers them.
+Returns a short Wikipedia summary, an overview, products, locations, group structure, employees and revenue. Each section links to the exact Wikidata statements behind it. Business model and target customers are always `unknown`, because no connected source covers them.
 
 ### `compare_companies`
 
@@ -54,22 +54,22 @@ The criteria are `overview`, `products_and_services`, `target_markets`, `geograp
 | `country` | Yes | `Germany` or `DE` |
 | `research_question` | No | Kept alongside the evidence, but not answered |
 
-Returns up to eight World Bank indicators and up to ten companies listed in Wikidata, most widely known first. It does not provide market size, trends or opportunities, and says so in the result.
+Returns up to eight World Bank indicators and up to ten companies listed in Wikidata, most widely known first. Companies that Wikipedia describes in the past tense are moved to `left_out`, because they have probably closed or merged. It does not provide market size, trends or opportunities, and says so in the result.
 
 ### `find_competitors`
 
 | Input | Required | Example |
 |---|---|---|
 | `company_name` | Yes | `Tesco` |
-| `industry` | No | `food delivery`. Needed when Wikidata lists no industry for the company |
+| `industry` | No | `food delivery`. Useful when the results are poor |
 | `country` | No | `India`. The company's own country is used if this is left out |
 
-Returns up to ten companies that Wikidata lists under the same industry or business type. They are leads to check, not confirmed competitors, so confidence is only ever `low` or `medium`:
+Returns up to ten companies that Wikidata lists under the same industry, business type or kind of service. If Wikidata has a separate entry for the company's own service, such as Netflix, similar services come first. If no industry is listed, one is taken from the company's description, and the result says so. They are leads to check, not confirmed competitors, so confidence is only ever `low` or `medium`:
 
-- `medium`: the same type of business, at least two shared categories, and the same country
+- `medium`: in the same country, and either the same kind of service, or the same type of business with at least two shared categories
 - `low`: anything else
 
-Companies recorded as part of the same group are left out.
+Companies recorded as part of the same group are left out, and so are those that Wikipedia describes in the past tense.
 
 ### `generate_research_report`
 
@@ -86,6 +86,7 @@ Returns a ten-section report as readable text and as structured data. It is asse
 | Source | Used for | Status |
 |---|---|---|
 | [Wikidata](https://www.wikidata.org/) | Company details and industry lists | In use (CC0) |
+| [Wikipedia](https://en.wikipedia.org/) | Short company summaries, and spotting companies that have closed | In use (CC BY-SA 4.0) |
 | [World Bank Open Data](https://data.worldbank.org/) | Country-level economic indicators | In use (CC BY 4.0) |
 | [SEC EDGAR](https://www.sec.gov/edgar) | US company filings | Planned |
 
@@ -132,6 +133,7 @@ The server keeps no database. It remembers recent results for a short time to av
 
 - Wikidata is edited by volunteers, so details can be wrong, outdated or missing. Smaller companies are often not listed.
 - Results are labelled `source_derived` or `estimate`. Nothing is independently verified.
+- Closed companies are spotted from the wording of Wikipedia's introduction. Some will be missed, and a renamed company may be left out by mistake.
 - Past facts, such as a subsidiary that has been sold, are only left out where Wikidata records an end date.
 - Industry lists depend on how Wikidata classifies each company, so major companies can be missing. They are ordered by how widely known a company is, not by size.
 - The company filter can occasionally miss a company or include something that is not one.

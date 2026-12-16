@@ -134,11 +134,16 @@ async function companyDraft(input: Input, references: References): Promise<Draft
   if (about.status === "found") {
     // Cite only the statement each sentence uses, such as P452 for industries.
     const from = (property: string) => about.sources.filter(({ source_url }) => source_url.endsWith(property));
-    const { description, industries, founded_year, legal_form } = about.data;
+    const { description, industries, founded_year, founded_note, legal_form } = about.data;
     const entry = about.sources.filter(({ source_url }) => !source_url.includes("#"));
     if (description) addMain("description", references.state(`${company.name} is described as: ${description}.`, entry));
+    if (analysis.wikipedia_summary.status === "found") {
+      overview.push(references.state(`Wikipedia says: ${analysis.wikipedia_summary.data}`, analysis.wikipedia_summary.sources));
+    }
     if (industries.length > 0) addMain("industry", references.state(`Industry: ${industries.join(", ")}.`, from("#P452")));
-    if (founded_year) overview.push(references.state(`Founded: ${founded_year}.`, from("#P571")));
+    if (founded_year) {
+      overview.push(references.state([`Founded: ${founded_year}.`, founded_note].filter(Boolean).join(" "), from("#P571")));
+    }
     if (legal_form.length > 0) overview.push(references.state(`Legal form: ${legal_form.join(", ")}.`, from("#P1454")));
   }
   const places = profile.geographic_presence;
@@ -276,6 +281,7 @@ async function marketDraft(input: Input, references: References): Promise<Draft>
   const companies = context.companies.map(({ name, description, source }) =>
     references.state(`${name}${description ? `: ${description}` : ""}.`, [source]),
   );
+  const leftOut = "left_out" in context ? context.left_out : [];
   const top = context.companies.slice(0, 5);
   const bestKnown =
     top.length > 0
@@ -294,13 +300,17 @@ async function marketDraft(input: Input, references: References): Promise<Draft>
     competitors: included(
       companies,
       "No companies were found to list.",
-      "Companies listed in this industry, best known first. This is not a ranking by size or market share, and some may have closed.",
+      "Companies listed in this industry, best known first. This is not a ranking by size or market share.",
     ),
     market,
     keyFindings: [...bestKnown, ...overview, ...figures(/^(GDP growth|Population|GDP per capita|Individuals using)/)],
     summary: [...bestKnown, ...figures(/^(GDP growth|Population)/)],
     notEstablished: ["market size", "market share", "trends over time", "customer demand", "pricing"],
-    limitations: [...result.limitations, ...("ranking_note" in context && context.ranking_note ? [context.ranking_note] : [])],
+    limitations: [
+      ...result.limitations,
+      ...(leftOut.length > 0 ? [`Left out as probably closed or merged: ${leftOut.map(({ name }) => name).join(", ")}.`] : []),
+      ...("ranking_note" in context && context.ranking_note ? [context.ranking_note] : []),
+    ],
     recommendations: [
       "Find a published market size from a source you trust, and note its date and method.",
       "Compare several years of figures before describing a trend.",

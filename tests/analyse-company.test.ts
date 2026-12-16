@@ -36,6 +36,7 @@ const FACTS = [
 
 function mockWikidata(facts: object[], details: object[] | Response = []) {
   fetchMock.mockImplementation(async (input, init) => {
+    if (String(input).includes("action=wbgetentities")) return json({ entities: {} });
     if (!String(input).includes("query.wikidata.org")) {
       return json({ search: [{ id: "Q1", label: "Acme India", description: "Indian company" }, { id: "Q2", label: "Acme France" }] });
     }

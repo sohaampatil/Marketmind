@@ -139,7 +139,7 @@ export async function compareCompanies({ company_names, comparison_criteria }: I
   return {
     query: { company_names, comparison_criteria: criteria },
     status: enough ? "compared" : "not_enough_companies",
-    companies: companies.map(({ company, other_matches }) => ({ ...company, other_matches })),
+    companies: companies.map(({ company, other_matches, wikipedia_summary }) => ({ ...company, wikipedia_summary, other_matches })),
     not_compared: notCompared,
     shared_industries: enough ? sharedIndustries(companies) : [],
     comparison: enough
