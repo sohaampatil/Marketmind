@@ -225,18 +225,20 @@ The server understands the question, picks sources, collects and compares figure
 
 ## Deployment
 
-The server runs on the Cloudflare Workers free plan. To deploy your own copy:
+The server runs on the Cloudflare Workers free plan. There are two separate servers, each with its own settings and secrets:
 
-```sh
-npx wrangler login
-npm run deploy
-```
+| Server | Name on Cloudflare | Command |
+|---|---|---|
+| Test (staging) | `marketmind-mcp-staging` | `npm run deploy:staging` |
+| Live (production) | `marketmind-mcp` | `npm run deploy:production` |
+
+Sign in first with `npx wrangler login`. A plain `wrangler deploy` goes to staging, so the live server is only replaced on purpose.
 
 Cloudflare shows the address when it finishes. Add `/mcp` to the end.
 
 - The free plan allows 100,000 requests a day and 10 ms of processing time per request. In testing, research requests used about 20 to 100 ms and were still answered, but Cloudflare may refuse them when the server is busy.
-- Anyone with the address can use it, up to 60 requests a minute each. To require a token, run `npx wrangler secret put MARKETMIND_ACCESS_TOKEN`.
-- `npx wrangler tail` shows live logs, and `npx wrangler delete` takes the server offline.
+- Anyone with the address can use it, up to 60 requests a minute each. To require a token, run `npx wrangler secret put MARKETMIND_ACCESS_TOKEN`. Add `--env production` for the live server. The staging server requires one.
+- `npx wrangler tail` shows live logs, and `npx wrangler delete` takes the staging server offline. Both act on staging unless you add `--env production`.
 
 ## License
 

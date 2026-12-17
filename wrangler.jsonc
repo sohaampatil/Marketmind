@@ -1,7 +1,8 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   // The server's name on Cloudflare. It becomes part of the public URL.
-  "name": "marketmind-mcp",
+  // The default is the test server, so that the live one is never replaced by accident.
+  "name": "marketmind-mcp-staging",
   // The file that receives web requests.
   "main": "src/index.ts",
   // Locks Cloudflare's runtime behaviour to this date, so it cannot change unexpectedly.
@@ -9,6 +10,16 @@
   // Makes Node.js built-in features available to libraries that need them.
   "compatibility_flags": ["nodejs_compat"],
   // At most 60 requests a minute from one address, so that nobody can use up the free plan. Included in the free plan.
-  "ratelimits": [{ "name": "REQUEST_LIMIT", "namespace_id": "1001", "simple": { "limit": 60, "period": 60 } }],
-  "dev": { "port": 8788 }
+  "ratelimits": [{ "name": "REQUEST_LIMIT", "namespace_id": "1002", "simple": { "limit": 60, "period": 60 } }],
+  // Shown by the status tool. Secrets are stored on Cloudflare for each server separately, never here.
+  "vars": { "MARKETMIND_ENVIRONMENT": "staging" },
+  "dev": { "port": 8788 },
+  "env": {
+    // The live server. Used only by `npm run deploy:production`.
+    "production": {
+      "name": "marketmind-mcp",
+      "ratelimits": [{ "name": "REQUEST_LIMIT", "namespace_id": "1001", "simple": { "limit": 60, "period": 60 } }],
+      "vars": { "MARKETMIND_ENVIRONMENT": "production" }
+    }
+  }
 }

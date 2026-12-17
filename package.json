@@ -5,14 +5,15 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "wrangler dev",
-    "typecheck": "wrangler types && tsc --noEmit",
+    "dev": "wrangler dev --env= --var MARKETMIND_ENVIRONMENT:local",
+    "typecheck": "wrangler types --env= && tsc --noEmit",
     "test": "vitest run",
     "test:live": "vitest run --config vitest.live.config.ts",
     "benchmark": "node benchmark/run.mjs",
     "report": "node benchmark/write-report.mjs",
     "docs": "node benchmark/write-docs.mjs",
-    "deploy": "wrangler deploy"
+    "deploy:staging": "wrangler deploy --env=",
+    "deploy:production": "wrangler deploy --env production"
   },
   "dependencies": {
     "@modelcontextprotocol/server": "2.4.0",

@@ -1,5 +1,5 @@
 import type { McpServer } from "@modelcontextprotocol/server";
-import { isReady, SOURCES } from "../data-sources/registry";
+import { isReady, readSetting, SOURCES } from "../data-sources/registry";
 import { runTool } from "../utils/tool-result";
 
 export function registerStatus(server: McpServer, info: { name: string; version: string }): void {
@@ -16,6 +16,7 @@ export function registerStatus(server: McpServer, info: { name: string; version:
         server: info.name,
         version: info.version,
         stage: "prototype",
+        environment: readSetting("MARKETMIND_ENVIRONMENT") ?? "unknown",
         checked_at: new Date().toISOString(),
         configured_data_sources: SOURCES.filter(isReady).map(({ name }) => name),
       })),
