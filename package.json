@@ -1,6 +1,6 @@
 {
   "name": "marketmind-mcp",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "MCP server for business research using free public data sources",
   "private": true,
   "type": "module",
@@ -9,6 +9,9 @@
     "typecheck": "wrangler types && tsc --noEmit",
     "test": "vitest run",
     "test:live": "vitest run --config vitest.live.config.ts",
+    "benchmark": "node benchmark/run.mjs",
+    "report": "node benchmark/write-report.mjs",
+    "docs": "node benchmark/write-docs.mjs",
     "deploy": "wrangler deploy"
   },
   "dependencies": {
@@ -17,6 +20,7 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@types/node": "^26.6.12",
     "typescript": "7.0.2",
     "vitest": "5.1.2",
     "wrangler": "4.173.1"

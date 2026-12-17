@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { clearHealth } from "../src/data-sources/health";
 import { clearWorldBankCache, getCountryIndicators, INDICATORS } from "../src/providers/world-bank";
 import { resolveCountryCode } from "../src/utils/country";
 
@@ -66,6 +67,7 @@ describe("World Bank provider", () => {
   it("reports an error when every request fails", async () => {
     fetchMock.mockImplementation(async () => new Response("", { status: 429 }));
     await expect(getCountryIndicators("IN")).rejects.toMatchObject({ kind: "rate_limited" });
+    clearHealth();
     fetchMock.mockImplementation(async () => json([{ message: [{ id: "175" }] }]));
     await expect(getCountryIndicators("IN")).rejects.toMatchObject({ kind: "invalid_response" });
   });

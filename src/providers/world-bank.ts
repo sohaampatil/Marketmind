@@ -10,6 +10,7 @@ const API_URL = "https://api.worldbank.org/v2";
 // Usually under a second, but can exceed 10 seconds when the World Bank has not served the figure recently.
 // Anything slower is reported as failed, and often works on the next try.
 const TIMEOUT_MS = 15_000;
+const YEARS_TIMEOUT_MS = 8_000;
 const OLD_DATA_YEARS = 3;
 
 interface Indicator {
@@ -72,20 +73,24 @@ const dataSchema = z.tuple([
 // Figures change only a few times a year, so a day-old copy is fine. `null` means "no figure".
 const cache = new TtlCache<IndicatorValue | null>(24 * 60 * 60 * 1000, 500);
 
+const yearsCache = new TtlCache<IndicatorValue[]>(24 * 60 * 60 * 1000, 300);
+
 export function clearWorldBankCache(): void {
   cache.clear();
+  yearsCache.clear();
 }
 
 /** Fetches the latest figure for each indicator. One failed indicator does not affect the others. */
-export async function getCountryIndicators(countryCode: string): Promise<CountryIndicators> {
+export async function getCountryIndicators(countryCode: string, keys?: readonly string[]): Promise<CountryIndicators> {
   if (!/^[A-Z]{2}$/.test(countryCode)) throw new Error("Expected a two-letter country code");
 
   // Separate requests, because the World Bank's combined requests hang (seen December 2026).
-  const outcomes = await Promise.allSettled(INDICATORS.map((indicator) => getIndicator(countryCode, indicator)));
+  const wanted = keys ? INDICATORS.filter(({ key }) => keys.includes(key)) : INDICATORS;
+  const outcomes = await Promise.allSettled(wanted.map((indicator) => getIndicator(countryCode, indicator)));
   const result: CountryIndicators = { countryCode, values: [], noData: [], failed: [] };
   let firstError: unknown;
   outcomes.forEach((outcome, index) => {
-    const key = INDICATORS[index]!.key;
+    const key = wanted[index]!.key;
     if (outcome.status === "rejected") {
       firstError ??= outcome.reason;
       result.failed.push(key);
@@ -95,7 +100,7 @@ export async function getCountryIndicators(countryCode: string): Promise<Country
       result.noData.push(key);
     }
   });
-  if (result.failed.length === INDICATORS.length) throw firstError;
+  if (result.failed.length === wanted.length) throw firstError;
   return result;
 }
 
@@ -110,6 +115,26 @@ async function getIndicator(countryCode: string, indicator: Indicator): Promise<
   const value = toValue(data, countryCode, indicator);
   cache.set(cacheKey, value);
   return value;
+}
+
+/** Figures for a range of years, newest first. Uses one request. Empty if there are none. */
+export async function getIndicatorYears(countryCode: string, key: string, from: number, to: number): Promise<IndicatorValue[]> {
+  const indicator = INDICATORS.find((item) => item.key === key);
+  if (!indicator || !/^[A-Z]{2}$/.test(countryCode)) return [];
+  const cacheKey = `${countryCode}:${indicator.id}:${from}:${to}`;
+  const cached = yearsCache.get(cacheKey);
+  if (cached) return cached;
+  const url = new URL(`${API_URL}/country/${countryCode}/indicator/${indicator.id}?format=json&date=${from === to ? from : `${from}:${to}`}&per_page=100`);
+  // These are usually a second opinion on the IMF's figures, so they are not worth a long wait.
+  const data = await fetchJson(url, { provider: PROVIDER, timeoutMs: YEARS_TIMEOUT_MS, maxBytes: 50_000 });
+  const rows = dataSchema.safeParse(data).data?.[1] ?? [];
+  // Each row goes through the same checks as a single figure.
+  const values = (rows.length > 0 ? rows : [null]).flatMap((row) => {
+    const value = toValue(row ? [{ total: 1 }, [row]] : data, countryCode, indicator);
+    return value ? [value] : [];
+  });
+  yearsCache.set(cacheKey, values);
+  return values;
 }
 
 function toValue(data: unknown, countryCode: string, indicator: Indicator): IndicatorValue | null {

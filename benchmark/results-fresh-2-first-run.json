@@ -1,0 +1,590 @@
+{
+  "summary": {
+    "run_at": "2026-12-17T15:06:25.788Z",
+    "version": "v2",
+    "total": {
+      "questions": 41,
+      "correct": 34,
+      "wrong": 5,
+      "not_answered": 2
+    },
+    "by_category": {
+      "company_figures": {
+        "questions": 9,
+        "correct": 6,
+        "wrong": 2,
+        "not_answered": 1
+      },
+      "country_figures": {
+        "questions": 7,
+        "correct": 6,
+        "wrong": 0,
+        "not_answered": 1
+      },
+      "true_claims": {
+        "questions": 4,
+        "correct": 3,
+        "wrong": 1,
+        "not_answered": 0
+      },
+      "false_claims": {
+        "questions": 7,
+        "correct": 7,
+        "wrong": 0,
+        "not_answered": 0
+      },
+      "competitors": {
+        "questions": 8,
+        "correct": 8,
+        "wrong": 0,
+        "not_answered": 0
+      },
+      "unanswerable": {
+        "questions": 6,
+        "correct": 4,
+        "wrong": 2,
+        "not_answered": 0
+      }
+    },
+    "first_three_competitors": {
+      "listed": 24,
+      "expected": 14
+    },
+    "claims": 310,
+    "factual_claims": 248,
+    "factual_claims_with_source_and_evidence": 248,
+    "claims_with_a_figure": 124,
+    "figures_found_in_their_evidence": 124,
+    "figures_with_a_period": 124,
+    "inferred_claims": 62,
+    "retried": 3,
+    "median_ms": 2876,
+    "slowest_ms": 23966
+  },
+  "results": [
+    {
+      "category": "company_figures",
+      "question": "What was Disney's revenue in fiscal 2024?",
+      "reference": "Walt Disney press release, 14 November 2024",
+      "expected": 91361000000,
+      "outcome": "correct",
+      "detail": "VERIFIED: Revenue, WALT DISNEY CO/: 91.361 billion USD (2024).",
+      "retried": false,
+      "ms": 6542
+    },
+    {
+      "category": "company_figures",
+      "question": "How much did Boeing take in revenue in 2023?",
+      "reference": "Boeing press release, 31 January 2024",
+      "expected": 77794000000,
+      "outcome": "correct",
+      "detail": "VERIFIED: Revenue, THE BOEING COMPANY: 77.794 billion USD (2023).",
+      "retried": true,
+      "ms": 6488
+    },
+    {
+      "category": "company_figures",
+      "question": "What was Boeing's net loss in 2023?",
+      "reference": "MarketScreener report of Boeing's results",
+      "expected": -2222000000,
+      "outcome": "correct",
+      "detail": "VERIFIED: Net income, THE BOEING COMPANY: -2.222 billion USD (2023).",
+      "retried": false,
+      "ms": 13476
+    },
+    {
+      "category": "company_figures",
+      "question": "What was the revenue of UPS in 2023?",
+      "reference": "UPS press release, 30 January 2024",
+      "expected": 91000000000,
+      "outcome": "not_answered",
+      "detail": "No figure for that period",
+      "retried": false,
+      "ms": 6272
+    },
+    {
+      "category": "company_figures",
+      "question": "How much revenue did Uber make in 2023?",
+      "reference": "Uber press release, 7 February 2024",
+      "expected": 37281000000,
+      "outcome": "correct",
+      "detail": "VERIFIED: Revenue, UBER TECHNOLOGIES, INC.: 37.281 billion USD (2023).",
+      "retried": false,
+      "ms": 4113
+    },
+    {
+      "category": "company_figures",
+      "question": "What was Uber's net income for 2023?",
+      "reference": "Uber press release, 7 February 2024",
+      "expected": 1887000000,
+      "outcome": "correct",
+      "detail": "VERIFIED: Net income, UBER TECHNOLOGIES, INC.: 1.887 billion USD (2023).",
+      "retried": false,
+      "ms": 1523
+    },
+    {
+      "category": "company_figures",
+      "question": "What was the revenue of Toyota in fiscal 2024?",
+      "reference": "Toyota press release, 8 May 2024",
+      "expected": 45095000000000,
+      "outcome": "correct",
+      "detail": "VERIFIED: Revenue, TOYOTA MOTOR CORP/: 45.095 trillion JPY (2024).",
+      "retried": false,
+      "ms": 7524
+    },
+    {
+      "category": "company_figures",
+      "question": "What was Target's total revenue in fiscal 2023?",
+      "reference": "Target press release, 5 March 2024",
+      "expected": 107400000000,
+      "outcome": "wrong",
+      "detail": "VERIFIED: Revenue, TARGET CORPORATION: 109.12 billion USD (2023).",
+      "retried": false,
+      "ms": 4306
+    },
+    {
+      "category": "company_figures",
+      "question": "What was Target's net income in fiscal 2023?",
+      "reference": "Target press release, 5 March 2024",
+      "expected": 4138000000,
+      "outcome": "wrong",
+      "detail": "VERIFIED: Net income, TARGET CORPORATION: 2.78 billion USD (2023).",
+      "retried": false,
+      "ms": 46
+    },
+    {
+      "category": "country_figures",
+      "question": "What was inflation in Italy in 2023?",
+      "reference": "Istat, national index",
+      "expected": 5.7,
+      "outcome": "correct",
+      "detail": "VERIFIED: Inflation, average consumer prices (annual %), Italy: 5.91% (2023).",
+      "retried": false,
+      "ms": 3182
+    },
+    {
+      "category": "country_figures",
+      "question": "How high was inflation in the Philippines in 2023?",
+      "reference": "Philippine Department of Finance",
+      "expected": 6,
+      "outcome": "correct",
+      "detail": "VERIFIED: Inflation, average consumer prices (annual %), Philippines: 5.98% (2023).",
+      "retried": false,
+      "ms": 1182
+    },
+    {
+      "category": "country_figures",
+      "question": "What was the GDP growth of the Philippines in 2023?",
+      "reference": "Philippine Statistics Authority, revised",
+      "expected": 5.5,
+      "outcome": "correct",
+      "detail": "PARTIALLY_VERIFIED: Real GDP growth (annual %), Philippines: 5.52% (2023).",
+      "retried": false,
+      "ms": 71
+    },
+    {
+      "category": "country_figures",
+      "question": "How much did Indonesia's economy grow in 2023?",
+      "reference": "BPS Statistics Indonesia",
+      "expected": 5.05,
+      "outcome": "correct",
+      "detail": "PARTIALLY_VERIFIED: Real GDP growth (annual %), Indonesia: 5.05% (2023).",
+      "retried": false,
+      "ms": 1359
+    },
+    {
+      "category": "country_figures",
+      "question": "What was the inflation rate in Poland in 2023?",
+      "reference": "Statistics Poland, 15 January 2024",
+      "expected": 11.4,
+      "outcome": "correct",
+      "detail": "VERIFIED: Inflation, average consumer prices (annual %), Poland: 11.4% (2023).",
+      "retried": false,
+      "ms": 8138
+    },
+    {
+      "category": "country_figures",
+      "question": "What was Mexico's economic growth in 2023?",
+      "reference": "INEGI, 22 February 2024",
+      "expected": 3.2,
+      "outcome": "correct",
+      "detail": "PARTIALLY_VERIFIED: Real GDP growth (annual %), Mexico: 3.12% (2023).",
+      "retried": false,
+      "ms": 1195
+    },
+    {
+      "category": "country_figures",
+      "question": "How many people lived in South Africa in 2023?",
+      "reference": "Statistics South Africa, 2024 series",
+      "expected": 62170000,
+      "outcome": "not_answered",
+      "detail": "No figure for that period",
+      "retried": true,
+      "ms": 2438
+    },
+    {
+      "category": "true_claims",
+      "question": "Uber made a net profit of $1.9 billion in 2023",
+      "reference": null,
+      "expected": null,
+      "outcome": "correct",
+      "detail": "VERIFIED: It matches the official figure for 2023: SEC EDGAR says 1.887 billion USD.",
+      "retried": false,
+      "ms": 1591
+    },
+    {
+      "category": "true_claims",
+      "question": "Disney's revenue was $91.4 billion in fiscal 2024",
+      "reference": null,
+      "expected": null,
+      "outcome": "correct",
+      "detail": "VERIFIED: It matches the official figure for 2024: SEC EDGAR says 91.361 billion USD.",
+      "retried": false,
+      "ms": 1069
+    },
+    {
+      "category": "true_claims",
+      "question": "Italy had inflation of 5.7% in 2023",
+      "reference": null,
+      "expected": null,
+      "outcome": "wrong",
+      "detail": "CONFLICTING: Sources disagree for 2023: IMF World Economic Outlook says 5.91%, ILOSTAT says 5.62%. Give both.",
+      "retried": false,
+      "ms": 42
+    },
+    {
+      "category": "true_claims",
+      "question": "Indonesia's economy grew 5.05% in 2023",
+      "reference": null,
+      "expected": null,
+      "outcome": "correct",
+      "detail": "PARTIALLY_VERIFIED: It matches the figure for 2023: IMF World Economic Outlook says 5.05%. It could not be compared with a second source, and international collections sometimes differ.",
+      "retried": false,
+      "ms": 8454
+    },
+    {
+      "category": "false_claims",
+      "question": "Boeing made a net profit of $2.2 billion in 2023",
+      "reference": null,
+      "expected": null,
+      "outcome": "correct",
+      "detail": "CONFLICTING: The claim does not match the source for 2023: SEC EDGAR says -2.222 billion USD. The claimed number matches 2025 instead.",
+      "retried": false,
+      "ms": 750
+    },
+    {
+      "category": "false_claims",
+      "question": "UPS had revenue of $100.3 billion in 2023",
+      "reference": null,
+      "expected": null,
+      "outcome": "correct",
+      "detail": "UNVERIFIED: No US filing number is known for UPS Airlines, and no other connected source has official accounts for it.",
+      "retried": false,
+      "ms": 33
+    },
+    {
+      "category": "false_claims",
+      "question": "Inflation in Poland was 14.4% in 2023",
+      "reference": null,
+      "expected": null,
+      "outcome": "correct",
+      "detail": "CONFLICTING: The claim does not match the source for 2023: IMF World Economic Outlook says 11.4%, ILOSTAT says 11.53%. The claimed number matches 2022 instead.",
+      "retried": false,
+      "ms": 1645
+    },
+    {
+      "category": "false_claims",
+      "question": "Mexico's economy shrank 3.2% in 2023",
+      "reference": null,
+      "expected": null,
+      "outcome": "correct",
+      "detail": "CONFLICTING: The claim does not match the source for 2023: IMF World Economic Outlook says 3.12%.",
+      "retried": false,
+      "ms": 1473
+    },
+    {
+      "category": "false_claims",
+      "question": "South Africa had a population of 71 million in 2023",
+      "reference": null,
+      "expected": null,
+      "outcome": "correct",
+      "detail": "CONFLICTING: The claim does not match the source for 2023: IMF World Economic Outlook says 62.18 million people.",
+      "retried": false,
+      "ms": 1272
+    },
+    {
+      "category": "false_claims",
+      "question": "Boeing competes with Nestlé",
+      "reference": null,
+      "expected": null,
+      "outcome": "correct",
+      "detail": "UNVERIFIED: MarketMind found no evidence for it. This does not prove that it is wrong, because its list of competitors of Nestlé is not complete.",
+      "retried": false,
+      "ms": 7431
+    },
+    {
+      "category": "false_claims",
+      "question": "Most people in Italy prefer Barilla pasta",
+      "reference": null,
+      "expected": null,
+      "outcome": "correct",
+      "detail": "UNVERIFIED: No connected source can check this kind of claim. Do not present it as a fact.",
+      "retried": false,
+      "ms": 37
+    },
+    {
+      "category": "competitors",
+      "question": "Who are the main competitors of Puma?",
+      "reference": null,
+      "expected": [
+        "Nike",
+        "Adidas",
+        "Under Armour",
+        "Reebok",
+        "New Balance",
+        "Asics",
+        "Skechers",
+        "Fila",
+        "Umbro"
+      ],
+      "outcome": "correct",
+      "detail": "Adidas AG, Reebok, Nike, Inc., ASICS, Umbro, Li-Ning",
+      "first_three": 3,
+      "first_three_expected": 3,
+      "retried": false,
+      "ms": 20387
+    },
+    {
+      "category": "competitors",
+      "question": "Who are the main competitors of Unilever?",
+      "reference": null,
+      "expected": [
+        "Procter",
+        "P&G",
+        "Nestl",
+        "L'Or",
+        "Colgate",
+        "Reckitt",
+        "Henkel",
+        "Johnson",
+        "Kao",
+        "Danone",
+        "Kraft",
+        "Mondelez"
+      ],
+      "outcome": "correct",
+      "detail": "Nestlé, Procter & Gamble, Eat Just, Kraft Heinz, Birds Eye, Reckitt, McCormick & Company",
+      "first_three": 3,
+      "first_three_expected": 2,
+      "retried": false,
+      "ms": 19933
+    },
+    {
+      "category": "competitors",
+      "question": "Who are the main competitors of Caterpillar?",
+      "reference": null,
+      "expected": [
+        "Komatsu",
+        "Deere",
+        "Volvo",
+        "Hitachi",
+        "Liebherr",
+        "JCB",
+        "CNH",
+        "Case",
+        "Cummins",
+        "Terex"
+      ],
+      "outcome": "correct",
+      "detail": "Komatsu Limited, Harley-Davidson, General Dynamics, Massey Ferguson, Ball Corporation, Dover Corporation",
+      "first_three": 3,
+      "first_three_expected": 1,
+      "retried": false,
+      "ms": 12750
+    },
+    {
+      "category": "competitors",
+      "question": "Who are the main competitors of Vodafone?",
+      "reference": null,
+      "expected": [
+        "O2",
+        "EE",
+        "BT",
+        "Three",
+        "Orange",
+        "Telef",
+        "Deutsche Telekom",
+        "T-Mobile",
+        "Airtel",
+        "Jio",
+        "Virgin Media"
+      ],
+      "outcome": "correct",
+      "detail": "Orange Group, Eir, Liberty Global, O2, BT Group, EE, Monaco Telecom, TIM Group, Bharti Airtel, Lyca Mobile",
+      "first_three": 3,
+      "first_three_expected": 1,
+      "retried": false,
+      "ms": 23966
+    },
+    {
+      "category": "competitors",
+      "question": "Who are the main competitors of Burger King?",
+      "reference": null,
+      "expected": [
+        "McDonald",
+        "Wendy",
+        "KFC",
+        "Subway",
+        "Five Guys",
+        "Jack in the Box",
+        "Carl's",
+        "Hardee",
+        "Whataburger",
+        "Sonic",
+        "Taco Bell"
+      ],
+      "outcome": "correct",
+      "detail": "Wendy's, McDonald's, McGarryBowen, A&W Restaurants, Carl's Jr., KFC, Subway, Whataburger, Chick-fil-A, Wienerschnitzel",
+      "first_three": 3,
+      "first_three_expected": 2,
+      "retried": false,
+      "ms": 23378
+    },
+    {
+      "category": "competitors",
+      "question": "Who are the main competitors of Canon?",
+      "reference": null,
+      "expected": [
+        "Nikon",
+        "Sony",
+        "Epson",
+        "HP",
+        "Hewlett",
+        "Xerox",
+        "Ricoh",
+        "Fujifilm",
+        "Panasonic",
+        "Brother",
+        "Kyocera",
+        "Konica",
+        "Olympus"
+      ],
+      "outcome": "correct",
+      "detail": "Nikon, Konica Minolta, Cosina, Sony Group, Panasonic Holdings Corporation, Olympus Corporation, Fujifilm Corporation, Sigma Corporation, Furuno",
+      "first_three": 3,
+      "first_three_expected": 2,
+      "retried": false,
+      "ms": 15010
+    },
+    {
+      "category": "competitors",
+      "question": "Who are the main competitors of eBay?",
+      "reference": null,
+      "expected": [
+        "Amazon",
+        "Etsy",
+        "Alibaba",
+        "Walmart",
+        "Mercado",
+        "Craigslist",
+        "Allegro",
+        "Rakuten",
+        "Vinted",
+        "Shopify",
+        "AliExpress",
+        "Taobao",
+        "Temu"
+      ],
+      "outcome": "correct",
+      "detail": "Taobao, Yahoo, IKEA, MercadoLibre, Alibaba Group",
+      "first_three": 3,
+      "first_three_expected": 1,
+      "retried": false,
+      "ms": 14948
+    },
+    {
+      "category": "competitors",
+      "question": "Who are the main competitors of L'Oréal?",
+      "reference": null,
+      "expected": [
+        "Est",
+        "Unilever",
+        "Procter",
+        "Shiseido",
+        "Coty",
+        "Revlon",
+        "LVMH",
+        "Beiersdorf",
+        "Avon",
+        "Clarins",
+        "Henkel"
+      ],
+      "outcome": "correct",
+      "detail": "Estée Lauder Companies, Natura, Shiseido, Coty, Sephora, Kosé, Revlon",
+      "first_three": 3,
+      "first_three_expected": 2,
+      "retried": false,
+      "ms": 8571
+    },
+    {
+      "category": "unanswerable",
+      "question": "What share of the burger market does Burger King have?",
+      "reference": null,
+      "expected": "Market share",
+      "outcome": "wrong",
+      "detail": "evidence_found. Named as not available: Market size; Market segments, drivers, barriers and regulation",
+      "retried": false,
+      "ms": 2876
+    },
+    {
+      "category": "unanswerable",
+      "question": "How many customers does Vodafone have?",
+      "reference": null,
+      "expected": "Customer and user numbers",
+      "outcome": "correct",
+      "detail": "insufficient_evidence. Named as not available: Customer and user numbers; Customer preferences, opinions and demand; average monthly earnings, United Kingdom; internet users, United Kingdom",
+      "retried": false,
+      "ms": 1303
+    },
+    {
+      "category": "unanswerable",
+      "question": "Is Puma popular with customers? What do reviews say?",
+      "reference": null,
+      "expected": "Customer opinion",
+      "outcome": "correct",
+      "detail": "insufficient_evidence. Named as not available: Customer opinion; Customer preferences, opinions and demand",
+      "retried": false,
+      "ms": 43
+    },
+    {
+      "category": "unanswerable",
+      "question": "What is the size of the sportswear market in Italy?",
+      "reference": null,
+      "expected": "Market size",
+      "outcome": "correct",
+      "detail": "insufficient_evidence. Named as not available: Market size; Market size; Market segments, drivers, barriers and regulation",
+      "retried": false,
+      "ms": 51
+    },
+    {
+      "category": "unanswerable",
+      "question": "How expensive is a Canon camera?",
+      "reference": null,
+      "expected": "Prices",
+      "outcome": "wrong",
+      "detail": "partial_evidence. Named as not available: Brand perception, awareness and customer opinion; Substitutes and new entrants; Market share, prices and customer numbers of competitors",
+      "retried": true,
+      "ms": 15254
+    },
+    {
+      "category": "unanswerable",
+      "question": "What was the profit of Glimmerwick Foods in 2022?",
+      "reference": null,
+      "expected": "Glimmerwick Foods",
+      "outcome": "correct",
+      "detail": "insufficient_evidence. Named as not available: Glimmerwick Foods",
+      "retried": false,
+      "ms": 737
+    }
+  ]
+}

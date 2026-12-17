@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { clearWikidataCache } from "../src/providers/wikidata";
+import { clearWikipediaCache } from "../src/providers/wikipedia";
 import { clearIndustryCache } from "../src/providers/wikidata-industry";
-import { findCompetitors } from "../src/tools/find-competitors";
+import { findCompetitors, NOT_A_COMPANY } from "../src/tools/find-competitors";
 
 // These tests use made-up replies, so they are fast and never contact Wikidata.
 const fetchMock = vi.fn<typeof fetch>();
@@ -61,6 +62,7 @@ const companySearch = () =>
 beforeEach(() => {
   clearWikidataCache();
   clearIndustryCache();
+  clearWikipediaCache();
   fetchMock.mockReset();
   vi.stubGlobal("fetch", fetchMock);
 });
@@ -132,6 +134,30 @@ describe("find_competitors", () => {
     mockWikidata([]);
     expect(await findCompetitors({ company_name: "Acme" })).toMatchObject({ status: "company_not_found" });
     await expect(findCompetitors({ company_name: "Acme", country: "Atlantis" })).rejects.toThrow("not recognised");
+  });
+
+  it("leaves out the owner even if the owner has no Wikipedia article", async () => {
+    mockWikidata(ACME, [listed("Q2", "Famous", "airline", 90), listed("Q3", "Closer Match", "airline", 5)]);
+    const wikidata = fetchMock.getMockImplementation()!;
+    fetchMock.mockImplementation(async (input, init) => {
+      const url = new URL(String(input));
+      if (url.searchParams.get("action") === "wbgetentities") return json({ entities: { Q1: { sitelinks: { enwiki: { title: "Acme" } } } } });
+      if (url.searchParams.get("prop") === "extracts")
+        return json({ query: { pages: [{ title: "Acme", extract: "Acme is a German airline owned by Famous." }] } });
+      return wikidata(input, init);
+    });
+    const result = await findCompetitors({ company_name: "Acme" });
+    expect(result.left_out).toContainEqual({
+      name: "Famous",
+      reason: "Wikipedia says it belongs to the same group as Acme.",
+      source: expect.objectContaining({ source_url: "https://www.wikidata.org/wiki/Q2" }),
+    });
+    expect(result.potential_competitors.map(({ name }) => name)).not.toContain("Famous");
+  });
+
+  it("recognises unions and trade groups, which are not rivals", () => {
+    for (const text of ["dominant metalworkers' union in Germany", "American labor union", "an industry association"]) expect(text).toMatch(NOT_A_COMPANY);
+    expect("Union Bank of India is a public sector bank").not.toMatch(NOT_A_COMPANY);
   });
 
   it("passes on rate limit errors", async () => {

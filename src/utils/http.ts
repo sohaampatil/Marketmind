@@ -1,17 +1,19 @@
+import { bookTurn, recordOutcome } from "../data-sources/health";
+import { readSetting, sourceForHost } from "../data-sources/registry";
 import { ProviderError } from "./errors";
-
-/** The only websites this server may contact. Users can never supply their own address. */
-const ALLOWED_HOSTS = new Set(["www.wikidata.org", "query.wikidata.org", "en.wikipedia.org", "api.worldbank.org"]);
+import { shareRunning, useRequest } from "./request-scope";
 
 /**
  * Tells each service which app is calling. Wikidata and Wikipedia allow about 10 requests a minute
  * without a contact, and 200 with one, so they are given the project's public page.
  */
 function userAgentFor(host: string): string {
-  const contact = /\.(wikidata|wikipedia)\.org$/.test(host)
+  // The SEC asks for a contact address. It is sent there only, and only if it has been set.
+  const secContact = host === "data.sec.gov" ? readSetting("SEC_CONTACT_EMAIL") : null;
+  const contact = secContact ?? (/\.(wikidata|wikipedia)\.org$/.test(host)
     ? "https://github.com/sohaampatil/Marketmind"
-    : "business research prototype";
-  return `MarketMind-MCP-bot/0.1 (${contact})`;
+    : "business research prototype");
+  return `MarketMind-MCP-bot/0.2 (${contact})`;
 }
 
 const DEFAULT_TIMEOUT_MS = 15_000;
@@ -23,9 +25,16 @@ const QUICK_HOSTS = new Set(["www.wikidata.org", "en.wikipedia.org"]);
 const QUICK_TIMEOUT_MS = 7_000;
 const DEFAULT_MAX_BYTES = 1_000_000;
 const RETRY_DELAY_MS = 500;
+/** How long to wait for a turn with a source that limits how often it can be asked. */
+const MAX_TURN_WAIT_MS = 8_000;
 
 /** A failure that is often gone a moment later, such as a dropped connection. */
-class TemporaryError extends ProviderError {}
+class TemporaryError extends ProviderError {
+  waitMs = RETRY_DELAY_MS;
+}
+
+/** A source that asks for a longer pause than this is left alone. */
+const MAX_POLITE_WAIT_S = 3;
 
 export class BodyTooLargeError extends Error {}
 
@@ -60,16 +69,24 @@ export interface FetchJsonOptions {
 
 /**
  * Fetches JSON from an approved source, with a time limit, a size limit and clear errors.
- * Tries once more after a dropped connection, a server error or a quick lookup that hangs, but never after a rate limit.
+ * Tries once more after a dropped connection, a server error or a quick lookup that hangs, but after a rate limit only if
+ * the source itself says that it will be ready within three seconds.
  */
-export async function fetchJson(url: URL, options: FetchJsonOptions): Promise<unknown> {
+export function fetchJson(url: URL, options: FetchJsonOptions): Promise<unknown> {
+  // Two parts of one answer often need the same thing at the same time, so they share one request.
+  return shareRunning(`${url.href} ${options.init?.body ?? ""}`, () => fetchWithRetry(url, options));
+}
+
+async function fetchWithRetry(url: URL, options: FetchJsonOptions): Promise<unknown> {
+  let waitMs: number;
   try {
     return await fetchOnce(url, options);
   } catch (error) {
     logFailure(error);
     if (!(error instanceof TemporaryError)) throw error;
+    waitMs = error.waitMs;
   }
-  await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS));
+  await new Promise((resolve) => setTimeout(resolve, waitMs));
   try {
     return await fetchOnce(url, options);
   } catch (error) {
@@ -80,7 +97,7 @@ export async function fetchJson(url: URL, options: FetchJsonOptions): Promise<un
 
 /** Logs the source and type of failure, but never the address, because it can contain the search. */
 function logFailure(error: unknown): void {
-  if (error instanceof ProviderError) {
+  if (error instanceof ProviderError && error.kind !== "not_found") {
     console.warn(JSON.stringify({ provider: error.provider, failure: error.kind, message: error.message }));
   }
 }
@@ -92,12 +109,32 @@ function isBusy(data: unknown): boolean {
 }
 
 async function fetchOnce(url: URL, options: FetchJsonOptions): Promise<unknown> {
-  const isQuick = QUICK_HOSTS.has(url.hostname);
-  const { provider, init, timeoutMs = isQuick ? QUICK_TIMEOUT_MS : DEFAULT_TIMEOUT_MS, maxBytes = DEFAULT_MAX_BYTES } = options;
-
-  if (url.protocol !== "https:" || !ALLOWED_HOSTS.has(url.hostname)) {
+  if (url.protocol !== "https:" || !sourceForHost(url.hostname)) {
     throw new Error(`Blocked request to unapproved host: ${url.hostname}`);
   }
+  const wait = bookTurn(url.hostname, MAX_TURN_WAIT_MS);
+  if (wait === null) {
+    throw new ProviderError(options.provider, "rate_limited", `${options.provider} is being given a short rest after too many requests or errors. Try again in a minute.`);
+  }
+  if (!useRequest()) {
+    throw new ProviderError(options.provider, "rate_limited", `${options.provider} was not asked, because this question already needed the most requests allowed. Ask a narrower question.`);
+  }
+  if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
+  try {
+    const data = await contact(url, options);
+    recordOutcome(url.hostname, null);
+    return data;
+  } catch (error) {
+    // "Not found" is a proper answer, so the source is working.
+    const kind = error instanceof ProviderError ? error.kind : "unavailable";
+    recordOutcome(url.hostname, kind === "not_found" ? null : kind);
+    throw error;
+  }
+}
+
+async function contact(url: URL, options: FetchJsonOptions): Promise<unknown> {
+  const isQuick = QUICK_HOSTS.has(url.hostname);
+  const { provider, init, timeoutMs = isQuick ? QUICK_TIMEOUT_MS : DEFAULT_TIMEOUT_MS, maxBytes = DEFAULT_MAX_BYTES } = options;
 
   try {
     const response = await fetch(url, {
@@ -113,12 +150,18 @@ async function fetchOnce(url: URL, options: FetchJsonOptions): Promise<unknown> 
       if (response.status === 429) {
         const wait = response.headers.get("Retry-After");
         const hint = wait && /^\d+$/.test(wait) ? ` Try again in ${wait} seconds.` : " Try again later.";
-        throw new ProviderError(provider, "rate_limited", `${provider} is limiting requests.${hint}`);
+        const message = `${provider} is limiting requests.${hint}`;
+        if (Number(wait) >= 1 && Number(wait) <= MAX_POLITE_WAIT_S) {
+          const brief = new TemporaryError(provider, "rate_limited", message);
+          brief.waitMs = (Number(wait) + 0.5) * 1000;
+          throw brief;
+        }
+        throw new ProviderError(provider, "rate_limited", message);
       }
       const Failure = response.status >= 500 ? TemporaryError : ProviderError;
       throw new Failure(
         provider,
-        "unavailable",
+        response.status === 404 ? "not_found" : "unavailable",
         `${provider} could not complete the request (HTTP ${response.status}).`,
       );
     }

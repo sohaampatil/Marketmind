@@ -1,5 +1,6 @@
 import { createMcpHandler } from "agents/mcp/server";
 import { createServer } from "./server";
+import { refuse } from "./utils/access";
 import { BodyTooLargeError, readLimitedText } from "./utils/http";
 
 const MAX_REQUEST_BYTES = 64 * 1024;
@@ -12,6 +13,8 @@ export default {
     if (new URL(request.url).pathname !== "/mcp") {
       return new Response("Not found. The MCP endpoint is /mcp.\n", { status: 404 });
     }
+    const refusal = await refuse(request, env.REQUEST_LIMIT);
+    if (refusal) return refusal;
     if (request.method !== "POST") return handleMcp(request, env, ctx);
 
     try {

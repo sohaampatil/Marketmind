@@ -1,4 +1,5 @@
 import type { McpServer } from "@modelcontextprotocol/server";
+import { isReady, SOURCES } from "../data-sources/registry";
 import { runTool } from "../utils/tool-result";
 
 export function registerStatus(server: McpServer, info: { name: string; version: string }): void {
@@ -16,7 +17,7 @@ export function registerStatus(server: McpServer, info: { name: string; version:
         version: info.version,
         stage: "prototype",
         checked_at: new Date().toISOString(),
-        configured_data_sources: ["Wikidata", "Wikipedia", "World Bank"],
+        configured_data_sources: SOURCES.filter(isReady).map(({ name }) => name),
       })),
   );
 }

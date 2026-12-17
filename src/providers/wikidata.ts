@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { TtlCache } from "../utils/cache";
-import { baseName } from "../utils/company-name";
+import { commonName } from "../utils/company-name";
 import { fetchJson } from "../utils/http";
 import { parseReply } from "../utils/parse-reply";
 import { cleanText } from "../utils/validation";
@@ -44,6 +44,8 @@ export interface WikidataEntity {
   countryCodes: string[];
   /** Number of linked Wikipedia and sister-site pages: a rough sign of how widely known it is. */
   linkedPages: number;
+  /** Another name for it that the search matched, such as UPS for United Parcel Service. */
+  alias?: string;
 }
 
 export interface WikidataSearch {
@@ -59,6 +61,7 @@ const searchSchema = z.object({
       id: z.string().regex(/^Q\d+$/),
       label: z.string().optional(),
       description: z.string().optional(),
+      match: z.object({ type: z.string(), text: z.string().optional() }).optional(),
     }),
   ),
 });
@@ -104,7 +107,7 @@ export async function searchWikidata(name: string): Promise<WikidataSearch> {
 
   const { search } = parse(searchSchema, await fetchJson(searchUrl, { provider: PROVIDER }));
   const entities = new Map<string, WikidataEntity>();
-  for (const { id, label, description } of search) {
+  for (const { id, label, description, match } of search) {
     entities.set(id, {
       id,
       name: cleanText(label ?? id),
@@ -113,6 +116,7 @@ export async function searchWikidata(name: string): Promise<WikidataSearch> {
       links: {},
       countryCodes: [],
       linkedPages: 0,
+      ...(match?.type === "alias" && match.text ? { alias: match.text } : {}),
     });
   }
 
@@ -126,7 +130,6 @@ export async function searchWikidata(name: string): Promise<WikidataSearch> {
   // Wikidata's own order is not by importance: "Dell" returns Dell Publishing before Dell Inc.
   // An exact name counts for a lot, but not enough to put a tiny company above a famous one.
   // "Zoom" means Zoom Communications as much as it means Zoom Corporation.
-  const commonName = (text: string) => baseName(text).replace(/ (communications|technologies|group|holdings)$/, "");
   const score = (entity: WikidataEntity) =>
     (entity.linkedPages + 1) * (commonName(entity.name) === commonName(name) ? EXACT_NAME_BOOST : 1);
   const ordered = [...entities.values()].sort((a, b) => score(b) - score(a));

@@ -1,0 +1,443 @@
+{
+  "summary": {
+    "run_at": "2026-12-17T14:35:05.620Z",
+    "version": "v1",
+    "total": {
+      "questions": 32,
+      "correct": 7,
+      "wrong": 2,
+      "not_answered": 23
+    },
+    "by_category": {
+      "company_figures": {
+        "questions": 13,
+        "correct": 0,
+        "wrong": 2,
+        "not_answered": 11
+      },
+      "country_figures": {
+        "questions": 11,
+        "correct": 0,
+        "wrong": 0,
+        "not_answered": 11
+      },
+      "competitors": {
+        "questions": 8,
+        "correct": 7,
+        "wrong": 0,
+        "not_answered": 1
+      }
+    },
+    "first_three_competitors": {
+      "listed": 21,
+      "expected": 14
+    },
+    "retried": 0,
+    "median_ms": 4344,
+    "slowest_ms": 7794
+  },
+  "results": [
+    {
+      "category": "company_figures",
+      "question": "What was Starbucks's revenue in fiscal 2023?",
+      "reference": "Starbucks press release, 2 November 2023",
+      "expected": 35975600000,
+      "outcome": "not_answered",
+      "detail": "No figure for that period",
+      "retried": false,
+      "ms": 5218
+    },
+    {
+      "category": "company_figures",
+      "question": "What was the revenue of Netflix in 2023?",
+      "reference": "Press reports of results, January 2024",
+      "expected": 33700000000,
+      "outcome": "not_answered",
+      "detail": "No figure for that period",
+      "retried": false,
+      "ms": 2979
+    },
+    {
+      "category": "company_figures",
+      "question": "How much net income did Netflix make in 2023?",
+      "reference": "Press reports of results, January 2024",
+      "expected": 5400000000,
+      "outcome": "not_answered",
+      "detail": "No figure for that period",
+      "retried": false,
+      "ms": 2459
+    },
+    {
+      "category": "company_figures",
+      "question": "What was Nike's revenue in 2024?",
+      "reference": "Nike press release, 27 June 2024",
+      "expected": 51400000000,
+      "outcome": "not_answered",
+      "detail": "No figure for that period",
+      "retried": false,
+      "ms": 1994
+    },
+    {
+      "category": "company_figures",
+      "question": "What was the net income of Nike in 2024?",
+      "reference": "Nike press release, 27 June 2024",
+      "expected": 5700000000,
+      "outcome": "not_answered",
+      "detail": "No figure for that period",
+      "retried": false,
+      "ms": 2943
+    },
+    {
+      "category": "company_figures",
+      "question": "What was the revenue of The Coca-Cola Company in 2023?",
+      "reference": "Coca-Cola press release, 13 February 2024",
+      "expected": 45800000000,
+      "outcome": "not_answered",
+      "detail": "No figure for that period",
+      "retried": false,
+      "ms": 5175
+    },
+    {
+      "category": "company_figures",
+      "question": "What was the revenue of Infosys in the year ended March 2024?",
+      "reference": "Infosys press release, 18 April 2024",
+      "expected": 18562000000,
+      "outcome": "not_answered",
+      "detail": "No figure for that period",
+      "retried": false,
+      "ms": 1738
+    },
+    {
+      "category": "company_figures",
+      "question": "What was Tesla's revenue in 2023?",
+      "reference": "Quartz, February 2025",
+      "expected": 96800000000,
+      "outcome": "not_answered",
+      "detail": "No figure for that period",
+      "retried": false,
+      "ms": 2782
+    },
+    {
+      "category": "company_figures",
+      "question": "What was Tesla's revenue in 2024?",
+      "reference": "Quartz, February 2025",
+      "expected": 97700000000,
+      "outcome": "not_answered",
+      "detail": "No figure for that period",
+      "retried": false,
+      "ms": 759
+    },
+    {
+      "category": "company_figures",
+      "question": "What was Nvidia's revenue in fiscal 2024?",
+      "reference": "Quartz, February 2025",
+      "expected": 60900000000,
+      "outcome": "not_answered",
+      "detail": "No figure for that period",
+      "retried": false,
+      "ms": 7116
+    },
+    {
+      "category": "company_figures",
+      "question": "What was Nvidia's revenue in fiscal 2025?",
+      "reference": "Quartz, February 2025",
+      "expected": 130500000000,
+      "outcome": "wrong",
+      "detail": ": 215938000000 United States dollar",
+      "retried": false,
+      "ms": 6785
+    },
+    {
+      "category": "company_figures",
+      "question": "What was the revenue of Meta Platforms in 2023?",
+      "reference": "Quartz, February 2025",
+      "expected": 134900000000,
+      "outcome": "not_answered",
+      "detail": "No figure for that period",
+      "retried": false,
+      "ms": 4344
+    },
+    {
+      "category": "company_figures",
+      "question": "What was Walmart's revenue in fiscal 2024?",
+      "reference": "Walmart press release, 20 February 2024",
+      "expected": 648100000000,
+      "outcome": "wrong",
+      "detail": ": 680985000000 United States dollar",
+      "retried": false,
+      "ms": 2902
+    },
+    {
+      "category": "country_figures",
+      "question": "What was the inflation rate in the United States in 2022?",
+      "reference": "US Bureau of Labor Statistics data",
+      "expected": 8,
+      "outcome": "not_answered",
+      "detail": "No figure for that period",
+      "retried": false,
+      "ms": 4146
+    },
+    {
+      "category": "country_figures",
+      "question": "What was inflation in Canada in 2022?",
+      "reference": "Statistics Canada, Annual review 2022",
+      "expected": 6.8,
+      "outcome": "not_answered",
+      "detail": "No figure for that period",
+      "retried": false,
+      "ms": 5466
+    },
+    {
+      "category": "country_figures",
+      "question": "What was inflation in Switzerland in 2022?",
+      "reference": "Swiss Federal Statistical Office",
+      "expected": 2.8,
+      "outcome": "not_answered",
+      "detail": "No figure for that period",
+      "retried": false,
+      "ms": 4322
+    },
+    {
+      "category": "country_figures",
+      "question": "What was inflation in Switzerland in 2023?",
+      "reference": "Swiss Federal Statistical Office",
+      "expected": 2.1,
+      "outcome": "not_answered",
+      "detail": "No figure for that period",
+      "retried": false,
+      "ms": 645
+    },
+    {
+      "category": "country_figures",
+      "question": "What was average inflation in Turkey in 2022?",
+      "reference": "TurkStat, reported by Isbank",
+      "expected": 72.31,
+      "outcome": "not_answered",
+      "detail": "No figure for that period",
+      "retried": false,
+      "ms": 2571
+    },
+    {
+      "category": "country_figures",
+      "question": "What was inflation in Germany in 2022?",
+      "reference": "Destatis, revised national index",
+      "expected": 6.9,
+      "outcome": "not_answered",
+      "detail": "No figure for that period",
+      "retried": false,
+      "ms": 6672
+    },
+    {
+      "category": "country_figures",
+      "question": "What was the population of Japan in 2023?",
+      "reference": "Statistics Bureau of Japan, 1 October 2023",
+      "expected": 124352000,
+      "outcome": "not_answered",
+      "detail": "No figure for that period",
+      "retried": false,
+      "ms": 5054
+    },
+    {
+      "category": "country_figures",
+      "question": "What was the population of China in 2023?",
+      "reference": "National Bureau of Statistics of China",
+      "expected": 1409670000,
+      "outcome": "not_answered",
+      "detail": "No figure for that period",
+      "retried": false,
+      "ms": 3695
+    },
+    {
+      "category": "country_figures",
+      "question": "What was the population of Singapore in 2023?",
+      "reference": "Singapore Department of Statistics",
+      "expected": 5920000,
+      "outcome": "not_answered",
+      "detail": "No figure for that period",
+      "retried": false,
+      "ms": 3217
+    },
+    {
+      "category": "country_figures",
+      "question": "What was the population of Australia in 2023?",
+      "reference": "Centre for Population, 31 December 2023",
+      "expected": 26970000,
+      "outcome": "not_answered",
+      "detail": "No figure for that period",
+      "retried": false,
+      "ms": 4070
+    },
+    {
+      "category": "country_figures",
+      "question": "How fast did the UAE economy grow in 2024?",
+      "reference": "UAE Ministry of Economy, 15 June 2025",
+      "expected": 4,
+      "outcome": "not_answered",
+      "detail": "No figure for that period",
+      "retried": false,
+      "ms": 2770
+    },
+    {
+      "category": "competitors",
+      "question": "Who are the competitors of PepsiCo?",
+      "reference": null,
+      "expected": [
+        "Coca-Cola",
+        "Keurig",
+        "Nestl",
+        "Mondelez",
+        "Monster"
+      ],
+      "outcome": "correct",
+      "detail": "The Coca-Cola Company, Monster Beverage, Keurig Dr Pepper",
+      "first_three": 3,
+      "first_three_expected": 3,
+      "retried": false,
+      "ms": 5836
+    },
+    {
+      "category": "competitors",
+      "question": "Who are the competitors of Ryanair?",
+      "reference": null,
+      "expected": [
+        "easyJet",
+        "Wizz",
+        "Lufthansa",
+        "Vueling",
+        "Jet2",
+        "Aer Lingus",
+        "Norwegian"
+      ],
+      "outcome": "correct",
+      "detail": "Aer Lingus, Southwest Airlines, TUI Airways, Norwegian Air Shuttle, Pegasus Airlines, CityJet, ASL Airlines Ireland, Scandinavian Airlines Connect",
+      "first_three": 3,
+      "first_three_expected": 1,
+      "retried": false,
+      "ms": 5149
+    },
+    {
+      "category": "competitors",
+      "question": "Who are the competitors of FedEx?",
+      "reference": null,
+      "expected": [
+        "UPS",
+        "United Parcel",
+        "DHL",
+        "Amazon",
+        "Purolator",
+        "TNT",
+        "Postal Service"
+      ],
+      "outcome": "correct",
+      "detail": "United Parcel Service, DHL, XPO, Inc., Flexport, OnTrac, Ryder, Expeditors International, Saia",
+      "first_three": 3,
+      "first_three_expected": 2,
+      "retried": false,
+      "ms": 7327
+    },
+    {
+      "category": "competitors",
+      "question": "Who are the competitors of Mastercard?",
+      "reference": null,
+      "expected": [
+        "Visa",
+        "American Express",
+        "Discover",
+        "UnionPay",
+        "RuPay",
+        "PayPal"
+      ],
+      "outcome": "correct",
+      "detail": "Visa Inc., RuPay, American Express, UnionPay, Discover Card, Apple Pay, Mir, Girocard, Jaywan, Google Pay",
+      "first_three": 3,
+      "first_three_expected": 3,
+      "retried": false,
+      "ms": 7794
+    },
+    {
+      "category": "competitors",
+      "question": "Who are the competitors of Pfizer?",
+      "reference": null,
+      "expected": [
+        "Merck",
+        "Novartis",
+        "Roche",
+        "Johnson",
+        "AstraZeneca",
+        "Moderna",
+        "GSK",
+        "Sanofi",
+        "Eli Lilly",
+        "Bristol"
+      ],
+      "outcome": "correct",
+      "detail": "Amgen, Moderna, AbbVie, Biogen, Bristol-Myers Squibb, AstraZeneca, Jazz Pharmaceuticals, Merck & Co., Eli Lilly and Company, Gilead Sciences",
+      "first_three": 3,
+      "first_three_expected": 1,
+      "retried": false,
+      "ms": 5832
+    },
+    {
+      "category": "competitors",
+      "question": "Who are the competitors of Emirates?",
+      "reference": null,
+      "expected": [
+        "Qatar Airways",
+        "Etihad",
+        "Turkish",
+        "Lufthansa",
+        "Singapore",
+        "Flydubai",
+        "British Airways"
+      ],
+      "outcome": "not_answered",
+      "detail": "",
+      "first_three": 0,
+      "first_three_expected": 0,
+      "retried": false,
+      "ms": 4837
+    },
+    {
+      "category": "competitors",
+      "question": "Who are the competitors of Talabat?",
+      "reference": null,
+      "expected": [
+        "Deliveroo",
+        "Careem",
+        "Noon",
+        "Zomato",
+        "HungerStation",
+        "Jahez",
+        "Keeta",
+        "Uber Eats",
+        "Carriage"
+      ],
+      "outcome": "correct",
+      "detail": "Lezzoo, Uber Eats, DoorDash, Wolt, Deliveroo, Grubhub, Grab, Meituan, Block, Inc., Swvl",
+      "first_three": 3,
+      "first_three_expected": 1,
+      "retried": false,
+      "ms": 6272
+    },
+    {
+      "category": "competitors",
+      "question": "Who are the competitors of BMW?",
+      "reference": null,
+      "expected": [
+        "Mercedes",
+        "Audi",
+        "Lexus",
+        "Volkswagen",
+        "Tesla",
+        "Porsche",
+        "Jaguar"
+      ],
+      "outcome": "correct",
+      "detail": "Mercedes-Benz Group, Audi AG, Porsche, Opel, Avtotor, Ford Germany, Volkswagen, Ruf Automobile, smart, Abt Sportsline",
+      "first_three": 3,
+      "first_three_expected": 3,
+      "retried": false,
+      "ms": 5258
+    }
+  ]
+}

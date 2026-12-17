@@ -56,3 +56,54 @@ export function resolveCountryCode(country: string): string | null {
   const code = wanted.toUpperCase();
   return [...codes.values()].includes(code) ? code : null;
 }
+
+const PEOPLES: Record<string, string> = {
+  indian: "IN", emirati: "AE", american: "US", british: "GB", german: "DE", french: "FR", italian: "IT", spanish: "ES",
+  dutch: "NL", chinese: "CN", japanese: "JP", korean: "KR", canadian: "CA", australian: "AU", brazilian: "BR", mexican: "MX",
+  saudi: "SA", egyptian: "EG", pakistani: "PK", indonesian: "ID", turkish: "TR", polish: "PL", swedish: "SE", swiss: "CH",
+  nigerian: "NG", kenyan: "KE", singaporean: "SG", malaysian: "MY", thai: "TH", vietnamese: "VN", irish: "IE", portuguese: "PT",
+};
+/** Cities that people ask about by name. The figures still cover the whole country, and the answer says so. */
+const CITIES: Record<string, string> = {
+  dubai: "AE", "abu dhabi": "AE", sharjah: "AE", mumbai: "IN", delhi: "IN", bangalore: "IN", bengaluru: "IN", london: "GB",
+  "new york": "US", riyadh: "SA", paris: "FR", berlin: "DE", tokyo: "JP",
+};
+
+export interface CountryMention {
+  code: string;
+  /** The words that were found, such as "Dubai". */
+  words: string;
+  isCity: boolean;
+}
+
+let finder: { pattern: RegExp; codes: Map<string, { code: string; isCity: boolean }> } | undefined;
+
+function getFinder() {
+  if (finder) return finder;
+  const codes = new Map<string, { code: string; isCity: boolean }>();
+  for (const list of [getCodesByName(), Object.entries(ALIASES), Object.entries(PEOPLES)]) {
+    for (const [name, code] of list) codes.set(name, { code, isCity: false });
+  }
+  for (const [name, code] of Object.entries(CITIES)) codes.set(name, { code, isCity: true });
+  // Longest first, so that "South Korea" is not read as "Korea".
+  const names = [...codes.keys()].sort((a, b) => b.length - a.length).map((name) => name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  finder = { pattern: new RegExp(`(?<![\\p{L}\\p{N}])(${names.join("|")})(?![\\p{L}\\p{N}])`, "giu"), codes };
+  return finder;
+}
+
+/** Finds countries named in a sentence, in order. Names that are also English words, such as Turkey, need a capital letter. */
+export function findCountries(text: string): CountryMention[] {
+  const { pattern, codes } = getFinder();
+  const found: CountryMention[] = [];
+  for (const [, words = ""] of text.matchAll(pattern)) {
+    const known = codes.get(words.toLowerCase());
+    if (!known) continue;
+    if (/^(turkey|chad|jordan|georgia|guinea|niger|mali|polish|togo|cuba)$/.test(words)) continue;
+    if (!found.some(({ code }) => code === known.code)) found.push({ ...known, words });
+  }
+  // "US" is only a country in capitals, because "us" is an ordinary word.
+  if (/\bU\.?S\.?(?![\p{L}])/u.test(text) && !found.some(({ code }) => code === "US")) found.push({ code: "US", words: "US", isCity: false });
+  return found;
+}
+
+export const countryName = (code: string): string => new Intl.DisplayNames(["en"], { type: "region" }).of(code) ?? code;

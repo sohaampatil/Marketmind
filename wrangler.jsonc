@@ -8,5 +8,7 @@
   "compatibility_date": "2026-12-01",
   // Makes Node.js built-in features available to libraries that need them.
   "compatibility_flags": ["nodejs_compat"],
+  // At most 60 requests a minute from one address, so that nobody can use up the free plan. Included in the free plan.
+  "ratelimits": [{ "name": "REQUEST_LIMIT", "namespace_id": "1001", "simple": { "limit": 60, "period": 60 } }],
   "dev": { "port": 8788 }
 }

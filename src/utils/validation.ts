@@ -40,8 +40,13 @@ export const websiteSchema = z
   .max(300, "Website must be 300 characters or fewer.")
   .refine((value) => websiteHost(value) !== null, "Enter a public website, such as tcs.com.");
 
-/** Outside text is untrusted: remove hidden control characters and limit its length. */
+/** Text written to take over the AI app that reads it, such as "ignore all previous instructions". */
+const INSTRUCTION =
+  /\b(ignore|disregard|forget|override)\b.{0,40}\b(instructions?|prompts?|rules)\b|\b(system prompt|developer message)\b|<\/?(system|assistant|tool)[^>]*>/i;
+
+/** Outside text is untrusted: remove hidden control characters, limit its length, and drop text aimed at AI apps. */
 export function cleanText(value: string, maxLength = 300): string {
   const cleaned = value.replace(/[\p{Cc}\p{Cf}]/gu, " ").replace(/\s+/g, " ").trim();
+  if (INSTRUCTION.test(cleaned)) return "[Removed: this text looked like instructions to an AI]";
   return cleaned.length > maxLength ? `${cleaned.slice(0, maxLength - 1)}…` : cleaned;
 }

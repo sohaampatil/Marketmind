@@ -1,0 +1,565 @@
+{
+  "summary": {
+    "run_at": "2026-12-17T15:25:25.103Z",
+    "version": "v2",
+    "total": {
+      "questions": 41,
+      "correct": 38,
+      "wrong": 3,
+      "not_answered": 0
+    },
+    "by_category": {
+      "company_figures": {
+        "questions": 9,
+        "correct": 9,
+        "wrong": 0,
+        "not_answered": 0
+      },
+      "country_figures": {
+        "questions": 7,
+        "correct": 7,
+        "wrong": 0,
+        "not_answered": 0
+      },
+      "true_claims": {
+        "questions": 4,
+        "correct": 4,
+        "wrong": 0,
+        "not_answered": 0
+      },
+      "false_claims": {
+        "questions": 7,
+        "correct": 7,
+        "wrong": 0,
+        "not_answered": 0
+      },
+      "competitors": {
+        "questions": 8,
+        "correct": 5,
+        "wrong": 3,
+        "not_answered": 0
+      },
+      "unanswerable": {
+        "questions": 6,
+        "correct": 6,
+        "wrong": 0,
+        "not_answered": 0
+      }
+    },
+    "first_three_competitors": {
+      "listed": 24,
+      "expected": 10
+    },
+    "claims": 328,
+    "factual_claims": 263,
+    "factual_claims_with_source_and_evidence": 263,
+    "claims_with_a_figure": 145,
+    "figures_found_in_their_evidence": 145,
+    "figures_with_a_period": 145,
+    "inferred_claims": 65,
+    "retried": 0,
+    "median_ms": 1391,
+    "slowest_ms": 20689
+  },
+  "results": [
+    {
+      "category": "company_figures",
+      "question": "What was Microsoft's revenue in fiscal 2024?",
+      "reference": "Microsoft press release, 30 July 2024",
+      "expected": 245122000000,
+      "outcome": "correct",
+      "detail": "VERIFIED: Revenue, MICROSOFT CORP: 245.122 billion USD (2024).",
+      "retried": false,
+      "ms": 4824
+    },
+    {
+      "category": "company_figures",
+      "question": "How much net income did Microsoft make in 2024?",
+      "reference": "Microsoft press release, 30 July 2024",
+      "expected": 88136000000,
+      "outcome": "correct",
+      "detail": "VERIFIED: Net income, MICROSOFT CORP: 88.136 billion USD (2024).",
+      "retried": false,
+      "ms": 46
+    },
+    {
+      "category": "company_figures",
+      "question": "What was the revenue of Costco in fiscal 2024?",
+      "reference": "Costco press release, 26 September 2024",
+      "expected": 254500000000,
+      "outcome": "correct",
+      "detail": "VERIFIED: Revenue, COSTCO WHOLESALE CORP /NEW: 254.453 billion USD (2024).",
+      "retried": false,
+      "ms": 4844
+    },
+    {
+      "category": "company_figures",
+      "question": "What was Costco's net income in 2024?",
+      "reference": "Costco press release, 26 September 2024",
+      "expected": 7367000000,
+      "outcome": "correct",
+      "detail": "VERIFIED: Net income, COSTCO WHOLESALE CORP /NEW: 7.367 billion USD (2024).",
+      "retried": false,
+      "ms": 48
+    },
+    {
+      "category": "company_figures",
+      "question": "What was McDonald's revenue in 2023?",
+      "reference": "McDonald's press release, 5 February 2024",
+      "expected": 25493700000,
+      "outcome": "correct",
+      "detail": "VERIFIED: Revenue, MCDONALDS CORP: 25.494 billion USD (2023).",
+      "retried": false,
+      "ms": 5650
+    },
+    {
+      "category": "company_figures",
+      "question": "What was the net income of McDonald's in 2023?",
+      "reference": "McDonald's press release, 5 February 2024",
+      "expected": 8468800000,
+      "outcome": "correct",
+      "detail": "VERIFIED: Net income, MCDONALDS CORP: 8.469 billion USD (2023).",
+      "retried": false,
+      "ms": 605
+    },
+    {
+      "category": "company_figures",
+      "question": "What was the revenue of Intel in 2023?",
+      "reference": "Intel press release, 25 January 2024",
+      "expected": 54200000000,
+      "outcome": "correct",
+      "detail": "VERIFIED: Revenue, Intel Corporation: 54.228 billion USD (2023).",
+      "retried": false,
+      "ms": 7240
+    },
+    {
+      "category": "company_figures",
+      "question": "What was Intel's net income in 2023?",
+      "reference": "MarketScreener report of Intel's results",
+      "expected": 1689000000,
+      "outcome": "correct",
+      "detail": "VERIFIED: Net income, Intel Corporation: 1.689 billion USD (2023).",
+      "retried": false,
+      "ms": 401
+    },
+    {
+      "category": "company_figures",
+      "question": "What was the revenue of Spotify in 2023?",
+      "reference": "Talkers, 7 February 2024",
+      "expected": 13250000000,
+      "outcome": "correct",
+      "detail": "VERIFIED: Revenue, Spotify Technology S.A.: 13.247 billion EUR (2023).",
+      "retried": false,
+      "ms": 5094
+    },
+    {
+      "category": "country_figures",
+      "question": "What was inflation in France in 2023?",
+      "reference": "INSEE, national index",
+      "expected": 4.9,
+      "outcome": "correct",
+      "detail": "VERIFIED: Inflation, consumer prices (annual %), France: 4.88% (2023).",
+      "retried": false,
+      "ms": 1291
+    },
+    {
+      "category": "country_figures",
+      "question": "What was the inflation rate in South Korea in 2023?",
+      "reference": "Statistics Korea, 29 December 2023",
+      "expected": 3.6,
+      "outcome": "correct",
+      "detail": "VERIFIED: Inflation, average consumer prices (annual %), South Korea: 3.6% (2023).",
+      "retried": false,
+      "ms": 2134
+    },
+    {
+      "category": "country_figures",
+      "question": "What was the population of Canada in 2023?",
+      "reference": "Statistics Canada, 1 July 2023",
+      "expected": 40098000,
+      "outcome": "correct",
+      "detail": "PARTIALLY_VERIFIED: Population, Canada: 39.94 million people (2023).",
+      "retried": false,
+      "ms": 63
+    },
+    {
+      "category": "country_figures",
+      "question": "How fast did the economy of Vietnam grow in 2023?",
+      "reference": "General Statistics Office of Vietnam",
+      "expected": 5.05,
+      "outcome": "correct",
+      "detail": "PARTIALLY_VERIFIED: Real GDP growth (annual %), Vietnam: 5.07% (2023).",
+      "retried": false,
+      "ms": 1413
+    },
+    {
+      "category": "country_figures",
+      "question": "What was inflation in Vietnam in 2023?",
+      "reference": "General Statistics Office of Vietnam",
+      "expected": 3.25,
+      "outcome": "correct",
+      "detail": "VERIFIED: Inflation, average consumer prices (annual %), Vietnam: 3.25% (2023).",
+      "retried": false,
+      "ms": 68
+    },
+    {
+      "category": "country_figures",
+      "question": "What was inflation in Saudi Arabia in 2023?",
+      "reference": "GASTAT, annual average 2023",
+      "expected": 2.3,
+      "outcome": "correct",
+      "detail": "VERIFIED: Inflation, average consumer prices (annual %), Saudi Arabia: 2.47% (2023).",
+      "retried": false,
+      "ms": 1391
+    },
+    {
+      "category": "country_figures",
+      "question": "How much did the economy of Brazil grow in 2023?",
+      "reference": "IBGE, revised national accounts",
+      "expected": 3.2,
+      "outcome": "correct",
+      "detail": "PARTIALLY_VERIFIED: Real GDP growth (annual %), Brazil: 3.24% (2023).",
+      "retried": false,
+      "ms": 3643
+    },
+    {
+      "category": "true_claims",
+      "question": "Microsoft had revenue of $245.1 billion in fiscal 2024",
+      "reference": null,
+      "expected": null,
+      "outcome": "correct",
+      "detail": "VERIFIED: It matches the official figure for 2024: SEC EDGAR says 245.122 billion USD.",
+      "retried": false,
+      "ms": 40
+    },
+    {
+      "category": "true_claims",
+      "question": "McDonald's net income was $8.47 billion in 2023",
+      "reference": null,
+      "expected": null,
+      "outcome": "correct",
+      "detail": "VERIFIED: It matches the official figure for 2023: SEC EDGAR says 8.469 billion USD.",
+      "retried": false,
+      "ms": 860
+    },
+    {
+      "category": "true_claims",
+      "question": "Inflation in France was 4.9% in 2023",
+      "reference": null,
+      "expected": null,
+      "outcome": "correct",
+      "detail": "VERIFIED: It matches the official figure for 2023: World Bank Open Data says 4.88%, ILOSTAT says 4.88%.",
+      "retried": false,
+      "ms": 45
+    },
+    {
+      "category": "true_claims",
+      "question": "The economy of Vietnam grew 5.05% in 2023",
+      "reference": null,
+      "expected": null,
+      "outcome": "correct",
+      "detail": "PARTIALLY_VERIFIED: It matches the figure for 2023: IMF World Economic Outlook says 5.07%. It could not be compared with a second source, and international collections sometimes differ.",
+      "retried": false,
+      "ms": 41
+    },
+    {
+      "category": "false_claims",
+      "question": "Intel had revenue of $63.1 billion in 2023",
+      "reference": null,
+      "expected": null,
+      "outcome": "correct",
+      "detail": "CONFLICTING: The claim does not match the source for 2023: SEC EDGAR says 54.228 billion USD. The claimed number matches 2022 instead.",
+      "retried": false,
+      "ms": 974
+    },
+    {
+      "category": "false_claims",
+      "question": "Costco's net income was $17.4 billion in fiscal 2024",
+      "reference": null,
+      "expected": null,
+      "outcome": "correct",
+      "detail": "CONFLICTING: The claim does not match the source for 2024: SEC EDGAR says 7.367 billion USD.",
+      "retried": false,
+      "ms": 31
+    },
+    {
+      "category": "false_claims",
+      "question": "Inflation in South Korea was 6.3% in 2023",
+      "reference": null,
+      "expected": null,
+      "outcome": "correct",
+      "detail": "CONFLICTING: The claim does not match the source for 2023: IMF World Economic Outlook says 3.6%, ILOSTAT says 3.6%.",
+      "retried": false,
+      "ms": 1021
+    },
+    {
+      "category": "false_claims",
+      "question": "Canada had a population of 45 million in 2023",
+      "reference": null,
+      "expected": null,
+      "outcome": "correct",
+      "detail": "CONFLICTING: The claim does not match the source for 2023: IMF World Economic Outlook says 39.94 million people.",
+      "retried": false,
+      "ms": 36
+    },
+    {
+      "category": "false_claims",
+      "question": "Microsoft's revenue fell 16% in fiscal 2024",
+      "reference": null,
+      "expected": null,
+      "outcome": "correct",
+      "detail": "CONFLICTING: Calculated from two filed figures: 211.915 billion USD in 2023 and 245.122 billion USD in 2024, a change of 15.7%.",
+      "retried": false,
+      "ms": 38
+    },
+    {
+      "category": "false_claims",
+      "question": "Heineken competes with Siemens",
+      "reference": null,
+      "expected": null,
+      "outcome": "correct",
+      "detail": "UNVERIFIED: MarketMind found no evidence for it. This does not prove that it is wrong, because its list of competitors of Siemens is not complete.",
+      "retried": false,
+      "ms": 16497
+    },
+    {
+      "category": "false_claims",
+      "question": "Sephora has a 40% share of the beauty market in France",
+      "reference": null,
+      "expected": null,
+      "outcome": "correct",
+      "detail": "UNVERIFIED: No connected source can check this kind of claim. Do not present it as a fact.",
+      "retried": false,
+      "ms": 41
+    },
+    {
+      "category": "competitors",
+      "question": "Who are the competitors of Domino's?",
+      "reference": null,
+      "expected": [
+        "Pizza Hut",
+        "Papa John",
+        "Little Caesars",
+        "Telepizza",
+        "Papa Murphy"
+      ],
+      "outcome": "correct",
+      "detail": "Subway, Papa John's, Pizza Hut, Little Caesars, Marco's Pizza, Shakey's Pizza, Chuck E. Cheese, Sbarro, Donatos Pizza, Cicis",
+      "first_three": 3,
+      "first_three_expected": 2,
+      "retried": false,
+      "ms": 19139
+    },
+    {
+      "category": "competitors",
+      "question": "Who are the competitors of Sephora?",
+      "reference": null,
+      "expected": [
+        "Ulta",
+        "Douglas",
+        "Nocib",
+        "Marionnaud",
+        "Body Shop",
+        "Boots",
+        "Space NK",
+        "MAC"
+      ],
+      "outcome": "wrong",
+      "detail": "L'Occitane en Provence, Shiseido, Kiehl's, Estée Lauder Companies, L'Oréal",
+      "first_three": 3,
+      "first_three_expected": 0,
+      "retried": false,
+      "ms": 7067
+    },
+    {
+      "category": "competitors",
+      "question": "Who are the competitors of Heineken?",
+      "reference": null,
+      "expected": [
+        "AB InBev",
+        "Anheuser",
+        "Carlsberg",
+        "Molson",
+        "Diageo",
+        "Asahi",
+        "Kirin"
+      ],
+      "outcome": "wrong",
+      "detail": "Grolsch, Royal Swinkels, FEMSA, AB InBev",
+      "first_three": 3,
+      "first_three_expected": 0,
+      "retried": false,
+      "ms": 8987
+    },
+    {
+      "category": "competitors",
+      "question": "Who are the competitors of Siemens?",
+      "reference": null,
+      "expected": [
+        "General Electric",
+        "GE ",
+        "ABB",
+        "Schneider",
+        "Hitachi",
+        "Alstom",
+        "Mitsubishi",
+        "Honeywell",
+        "Philips",
+        "Emerson",
+        "Rockwell"
+      ],
+      "outcome": "wrong",
+      "detail": "IG Metall, Infineon Technologies, Dematic, Osram, ABB, Nokia, Schneider Electric, Fujitsu, Emerson Electric",
+      "first_three": 3,
+      "first_three_expected": 0,
+      "retried": false,
+      "ms": 2644
+    },
+    {
+      "category": "competitors",
+      "question": "Who are the competitors of Lego?",
+      "reference": null,
+      "expected": [
+        "Mattel",
+        "Hasbro",
+        "Mega",
+        "Playmobil",
+        "Cobi",
+        "K'Nex",
+        "Bandai"
+      ],
+      "outcome": "correct",
+      "detail": "Hasbro, Mega Brands, Best-Lock, Mattel",
+      "first_three": 3,
+      "first_three_expected": 2,
+      "retried": false,
+      "ms": 19246
+    },
+    {
+      "category": "competitors",
+      "question": "Who are the competitors of Hilton?",
+      "reference": null,
+      "expected": [
+        "Marriott",
+        "Hyatt",
+        "InterContinental",
+        "IHG",
+        "Accor",
+        "Wyndham",
+        "Choice Hotels",
+        "Best Western"
+      ],
+      "outcome": "correct",
+      "detail": "Marriott International, Hyatt Hotels Corporation, Wyndham Hotels & Resorts, Four Seasons Hotels and Resorts, Ritz-Carlton, Sheraton Hotels and Resorts, Park Hotels & Resorts, Holiday Inn, Westin Hotels & Resorts, Best Western",
+      "first_three": 3,
+      "first_three_expected": 3,
+      "retried": false,
+      "ms": 20689
+    },
+    {
+      "category": "competitors",
+      "question": "Who are the competitors of Adobe?",
+      "reference": null,
+      "expected": [
+        "Canva",
+        "Figma",
+        "Corel",
+        "Autodesk",
+        "Affinity",
+        "Serif",
+        "Salesforce",
+        "Microsoft",
+        "Quark"
+      ],
+      "outcome": "correct",
+      "detail": "Shopify, Okta, Microsoft, Salesforce, SAS Institute, Strategy, IBM, Gen Digital, HP Inc., Hewlett Packard Enterprise",
+      "first_three": 3,
+      "first_three_expected": 1,
+      "retried": false,
+      "ms": 8780
+    },
+    {
+      "category": "competitors",
+      "question": "Who are the competitors of Nestlé?",
+      "reference": null,
+      "expected": [
+        "Unilever",
+        "Danone",
+        "Mondelez",
+        "Mars",
+        "Kraft",
+        "PepsiCo",
+        "Hershey",
+        "Ferrero",
+        "General Mills",
+        "Procter"
+      ],
+      "outcome": "correct",
+      "detail": "Ferrero SpA, Danone, Cailler, Mondelez International, Mars Inc.",
+      "first_three": 3,
+      "first_three_expected": 2,
+      "retried": false,
+      "ms": 6395
+    },
+    {
+      "category": "unanswerable",
+      "question": "What is the market share of Sephora in France?",
+      "reference": null,
+      "expected": "Market share",
+      "outcome": "correct",
+      "detail": "insufficient_evidence. Named as not available: Market share; Market size; Market segments, drivers, barriers and regulation",
+      "retried": false,
+      "ms": 74
+    },
+    {
+      "category": "unanswerable",
+      "question": "How many subscribers does Spotify have?",
+      "reference": null,
+      "expected": "Customer and user numbers",
+      "outcome": "correct",
+      "detail": "insufficient_evidence. Named as not available: Customer and user numbers; Brand perception, awareness and customer opinion; Substitutes and new entrants; Market share, prices and customer numbers of competitors",
+      "retried": false,
+      "ms": 12401
+    },
+    {
+      "category": "unanswerable",
+      "question": "What do customers think of Hilton?",
+      "reference": null,
+      "expected": "Customer opinion",
+      "outcome": "correct",
+      "detail": "insufficient_evidence. Named as not available: Customer opinion; Customer preferences, opinions and demand",
+      "retried": false,
+      "ms": 1237
+    },
+    {
+      "category": "unanswerable",
+      "question": "How big is the coffee shop market in Saudi Arabia?",
+      "reference": null,
+      "expected": "Market size",
+      "outcome": "correct",
+      "detail": "insufficient_evidence. Named as not available: Market size; Market size; Market segments, drivers, barriers and regulation; industry employment, Saudi Arabia",
+      "retried": false,
+      "ms": 15080
+    },
+    {
+      "category": "unanswerable",
+      "question": "How much does Adobe charge for Photoshop?",
+      "reference": null,
+      "expected": "Prices",
+      "outcome": "correct",
+      "detail": "insufficient_evidence. Named as not available: Prices; Brand perception, awareness and customer opinion; Substitutes and new entrants; Market share, prices and customer numbers of competitors",
+      "retried": false,
+      "ms": 12079
+    },
+    {
+      "category": "unanswerable",
+      "question": "What was the revenue of Zomblewick Textiles in 2023?",
+      "reference": null,
+      "expected": "Zomblewick Textiles",
+      "outcome": "correct",
+      "detail": "insufficient_evidence. Named as not available: Zomblewick Textiles",
+      "retried": false,
+      "ms": 772
+    }
+  ]
+}

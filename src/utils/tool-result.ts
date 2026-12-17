@@ -1,3 +1,4 @@
+import { withRequestScope } from "./request-scope";
 import { InputError, ProviderError, toSafeMessage } from "./errors";
 
 /**
@@ -12,7 +13,7 @@ export async function runTool<T extends object>(
 ) {
   const startedAt = Date.now();
   try {
-    const data = await work();
+    const data = await withRequestScope(async () => work());
     console.log(JSON.stringify({ tool, outcome: "ok", ms: Date.now() - startedAt }));
     return {
       content: [{ type: "text" as const, text: toText(data) }],

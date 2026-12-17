@@ -1,6 +1,7 @@
 export type ProviderErrorKind =
   | "timeout"
   | "rate_limited"
+  | "not_found"
   | "unavailable"
   | "invalid_response"
   | "too_large";

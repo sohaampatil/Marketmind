@@ -1,7 +1,8 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
+import { getEconomy } from "../data-sources/economy";
 import { type DatedFigure, searchWikidata } from "../providers/wikidata";
-import { type CountryIndicators, getCountryIndicators } from "../providers/world-bank";
+import type { CountryIndicators } from "../providers/world-bank";
 import type { Citation, EvidenceStatus } from "../utils/citations";
 import { baseName } from "../utils/company-name";
 import { resolveCountryCode } from "../utils/country";
@@ -189,7 +190,7 @@ async function companyDraft(input: Input, references: References): Promise<Draft
   const countryCode = resolveCountryCode(country ?? listedCountry ?? "");
   const [rivals, economy] = await Promise.allSettled([
     findCompetitors({ company_name, country }),
-    countryCode ? getCountryIndicators(countryCode) : Promise.resolve(null),
+    countryCode ? getEconomy(countryCode) : Promise.resolve(null),
   ]);
 
   const limitations = [...analysis.limitations];

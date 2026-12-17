@@ -34,7 +34,7 @@ import {
   sameGroup,
   worksWorldwide,
 } from "../utils/competition";
-import { resolveCountryCode } from "../utils/country";
+import { findCountries, resolveCountryCode } from "../utils/country";
 import { InputError } from "../utils/errors";
 import { runTool } from "../utils/tool-result";
 import { cleanText, companyNameSchema, countrySchema, industrySchema } from "../utils/validation";
@@ -83,8 +83,8 @@ const CATEGORY_NAME = /^\p{Lu}[\p{Ll}-]+(?: \p{Ll}+)* (?:company|companies|servi
 /** "an Indonesian company" or "based in Dubai". */
 const NAMES_A_PLACE = /\b\p{Lu}\p{Ll}+(?:ian|ean|can|ese|ish|ch|ati|aeli|uti)\b|\b(?:based|headquartered|located) in\b|-based\b/u;
 
-/** Groups that speak for an industry do not sell anything. */
-const NOT_A_COMPANY = /\b(trade (association|group|union)|industry (association|body|group)|lobby(ing)? group|advocacy|(largest|dominant) .{0,40}companies|foundation|airport (in|near|of|serving))\b/i;
+/** Groups that speak for an industry or for workers do not sell anything. */
+export const NOT_A_COMPANY = /\b(trade (association|group|union)|industry (association|body|group)|lobby(ing)? group|advocacy|(largest|dominant) .{0,40}companies|foundation|(labou?r|\p{L}*workers['’]?) union|airport (in|near|of|serving))\b/iu;
 
 /** "Lufthansa Cargo" is almost certainly part of Lufthansa, and Samsung Electronics part of Samsung, even where Wikidata does not say so. */
 function sharesName(candidate: string, company: string): boolean {
@@ -139,6 +139,8 @@ interface Candidate {
   sameCountry: boolean;
   /** True if nothing says where it works, which is common for online services. */
   countryUnknown: boolean;
+  /** For a company based elsewhere: whether its description names the market, or only says that it works in many countries. */
+  reach: "names_market" | "many_countries" | null;
   linkedPages: number;
   /** Its place among the most similar Wikipedia articles, starting at 0. Null if it is not one of them. */
   similarity: number | null;
@@ -150,6 +152,8 @@ interface Candidate {
   sameActivities: string[];
   ownedBy: string | null;
   ownerIds: string[];
+  /** True if a country was asked for, and nothing confirms that the company works there. */
+  isUnconfirmed: boolean;
 }
 
 /** Airtel India and Bharti Airtel, or BMW and BMW M, are one competitor and not two. */
@@ -196,7 +200,8 @@ function hasEvidence({ stated, sameActivities, sharesType, sameService, shared, 
 const hasWeakEvidence = ({ shared, mentions, similarity }: Candidate) => shared.length > 0 && (mentions > 0 || similarity !== null);
 
 /** High needs a source that says they compete. Medium needs the same kind of business and a link between the two. */
-const confidence = ({ stated, sameActivities, shared, sharesType, sameService, mentions, similarity }: Candidate) => {
+const confidence = ({ stated, sameActivities, shared, sharesType, sameService, mentions, similarity, isUnconfirmed }: Candidate) => {
+  if (isUnconfirmed) return stated ? "medium" : "low";
   if (stated) return "high";
   const sameBusiness = sameActivities.length > 0 || sharesType || sameService;
   const connected = mentions > 0 || (similarity !== null && shared.length > 0);
@@ -309,7 +314,7 @@ export async function findCompetitors({ company_name, industry, country }: Input
     for (const { id, name, description, matchedIndustries, sharesType, linkedPages } of list?.companies ?? []) {
       if (candidates.has(id) || isRelated(id, name)) continue;
       const sameCountry = countryIds.length > 0 && !(sameService && worldwideServices);
-      candidates.set(id, { id, name, description, shared: matchedIndustries, sharesType, sameService, sameCountry, countryUnknown: false, linkedPages, similarity: null, mentions: 0, stated: null, sameActivities: [], ownedBy: null, ownerIds: [] });
+      candidates.set(id, { id, name, description, shared: matchedIndustries, sharesType, sameService, sameCountry, countryUnknown: false, linkedPages, similarity: null, mentions: 0, stated: null, sameActivities: [], ownedBy: null, reach: null, isUnconfirmed: false, ownerIds: [] });
     }
   }
 
@@ -329,9 +334,9 @@ export async function findCompetitors({ company_name, industry, country }: Input
     const types = ownTypes.filter((type) => traits.typeIds.includes(type.id));
     const shared = [...types, ...ownIndustries.filter((own) => traits.industryIds.includes(own.id))].map(({ label }) => label);
     const sameCountry = traits.countryIds.some((place) => countryIds.includes(place));
-    if (!isCompany(traits, shared) || (countryCode && !sameCountry)) return;
+    if (!isCompany(traits, shared)) return;
     candidates.set(id, {
-      id, name, description, shared: [...new Set(shared)], sharesType: types.length > 0, sameService: false, sameCountry, countryUnknown: traits.countryIds.length === 0, linkedPages: 0, similarity, mentions: 0, stated: null, sameActivities: [], ownedBy: null, ownerIds: traits.ownerIds,
+      id, name, description, shared: [...new Set(shared)], sharesType: types.length > 0, sameService: false, sameCountry, countryUnknown: traits.countryIds.length === 0, linkedPages: 0, similarity, mentions: 0, stated: null, sameActivities: [], ownedBy: null, reach: null, isUnconfirmed: false, ownerIds: traits.ownerIds,
     });
   });
 
@@ -356,10 +361,9 @@ export async function findCompetitors({ company_name, industry, country }: Input
     const types = ownTypes.filter((type) => traits.typeIds.includes(type.id));
     const shared = [...types, ...ownIndustries.filter((own) => traits.industryIds.includes(own.id))].map(({ label }) => label);
     const sameCountry = traits.countryIds.some((place) => countryIds.includes(place));
-    if (countryCode && !sameCountry) return false;
     candidates.set(article.id, {
       id: article.id, name: article.name, description: article.description,
-      shared: [...new Set(shared)], sharesType: types.length > 0, sameService: false, sameCountry, countryUnknown: traits.countryIds.length === 0, linkedPages: 0, similarity: null, mentions: 0, stated: null, sameActivities: [], ownedBy: null, ownerIds: traits.ownerIds,
+      shared: [...new Set(shared)], sharesType: types.length > 0, sameService: false, sameCountry, countryUnknown: traits.countryIds.length === 0, linkedPages: 0, similarity: null, mentions: 0, stated: null, sameActivities: [], ownedBy: null, reach: null, isUnconfirmed: false, ownerIds: traits.ownerIds,
     });
     return true;
   };
@@ -405,7 +409,7 @@ export async function findCompetitors({ company_name, industry, country }: Input
     }
     if (CATEGORY_NAME.test(candidate.name) || NOT_A_COMPANY.test(`${candidate.description ?? ""} ${article?.summary ?? ""}`.slice(0, 200))) continue;
     if (sameGroup(ownIntro, { name: candidate.name, intro })) {
-      leftOut.push({ name: candidate.name, reason: `Wikipedia says it belongs to the same group as ${company.name}.`, source: article!.source });
+      leftOut.push({ name: candidate.name, reason: `Wikipedia says it belongs to the same group as ${company.name}.`, source: article?.source ?? cite(entryUrl(candidate.id), search.retrievedAt, "Community-edited structured company data") });
       continue;
     }
     const theirs = [...namedRivals(intro)].find(([name]) => mentionsName(name, company.name));
@@ -419,6 +423,10 @@ export async function findCompetitors({ company_name, industry, country }: Input
     candidate.ownedBy = ownerText(intro);
     candidate.countryUnknown &&= !NAMES_A_PLACE.test(`${candidate.description ?? ""} . ${intro}`);
     candidate.sameCountry ||= namesCountry(`${candidate.description ?? ""} ${intro}`, ownPlaces);
+    const about = `${candidate.description ?? ""} . ${intro}`;
+    const namesMarket = countryCode ? findCountries(about).some(({ code }) => code === countryCode) : namesCountry(about, ownPlaces);
+    candidate.reach = namesMarket ? "names_market" : worksWorldwide(about) ? "many_countries" : null;
+    candidate.isUnconfirmed = countryCode !== null && !candidate.sameCountry && !namesMarket;
     checked.push(candidate);
   }
 
@@ -435,8 +443,12 @@ export async function findCompetitors({ company_name, industry, country }: Input
 
   // Swiggy only works in India, so an American delivery company is similar but is not a rival.
   const isWorldwide = worldwideServices || worksWorldwide(`${ownIntro.intro} ${company.description ?? ""}`);
-  const inMarket = ({ stated, sameCountry, countryUnknown }: Candidate) =>
-    Boolean(stated) || sameCountry || countryUnknown || isWorldwide || countryIds.length === 0;
+  // Careem works in ten countries, but that does not bring Rapido, which only works in India, into its market.
+  const inMarket = ({ id, stated, sameCountry, countryUnknown, reach }: Candidate) => {
+    if (sameCountry || reach === "names_market") return true;
+    if (countryCode) return reach === "many_countries";
+    return Boolean(stated) || countryUnknown || ((isWorldwide || countryIds.length === 0) && (reach !== null || introOf(id) === ""));
+  };
   competing.sort(byScore);
   const ranked: Candidate[] = [];
   const add = (candidate: Candidate) => {
@@ -472,7 +484,7 @@ export async function findCompetitors({ company_name, industry, country }: Input
   const place = countryCode
     ? (new Intl.DisplayNames(["en"], { type: "region" }).of(countryCode) ?? countryCode)
     : (company.facts.countries ?? []).join(" or ");
-  const explain = ({ shared, sameService, sameCountry, similarity, mentions, stated, sameActivities }: Candidate) =>
+  const explain = ({ shared, sameService, sameCountry, similarity, mentions, stated, sameActivities, isUnconfirmed }: Candidate) =>
     [
       stated ? `Wikipedia says: "${stated.text}"` : "",
       sameActivities.length > 0 ? `Wikipedia describes both with ${quote(sameActivities.slice(0, 3))}.` : "",
@@ -488,6 +500,7 @@ export async function findCompetitors({ company_name, industry, country }: Input
       similarity === null ? "" : `Its Wikipedia article is similar to the one about ${company.name}.`,
       mentions === 2 ? "Their Wikipedia articles link to each other." : mentions === 1 ? "One of their Wikipedia articles links to the other." : "",
       sameCountry && place ? `Country: ${place}.` : "",
+      isUnconfirmed ? `It works in many countries, but nothing here confirms that ${place} is one of them.` : "",
       sameService && worldwideServices ? "All countries were searched." : "",
     ]
       .filter(Boolean)
