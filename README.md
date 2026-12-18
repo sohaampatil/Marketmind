@@ -205,6 +205,11 @@ The server understands the question, picks sources, collects and compares figure
 - [Performance report](MARKETMIND_PERFORMANCE_REPORT.md): processing time, requests and caching, measured before and after
 - [Extraction test](MARKETMIND_EXTRACTION_TEST.md): reading less data for competitor research, measured and reverted
 - [Performance investigation](MARKETMIND_PERFORMANCE_INVESTIGATION.md): where Cloudflare's processing time goes, and why competitor lists changed between runs
+- [Final audit](MARKETMIND_FINAL_AUDIT.md), [accuracy](MARKETMIND_FINAL_ACCURACY_REPORT.md), [tests](MARKETMIND_FINAL_TEST_REPORT.md), [performance](MARKETMIND_FINAL_PERFORMANCE_REPORT.md) and [security](MARKETMIND_FINAL_SECURITY_REPORT.md) reports from the stabilisation work
+- [Entity resolution](MARKETMIND_ENTITY_RESOLUTION.md): how parents, subsidiaries and brands are told apart
+- [Deployment readiness](MARKETMIND_DEPLOYMENT_READINESS.md): what is deployed where, and what is left before production
+
+Every answer starts with `evidence_completeness`: COMPLETE, PARTIAL, INCOMPLETE, CONFLICTING, UNVERIFIED or NO_RELIABLE_DATA, with each failed provider and operation, and whether data was fetched now or reused from memory.
 
 ## Limitations
 

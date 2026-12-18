@@ -208,7 +208,8 @@ const rivalsSchema = z.object({
   query: z
     .object({
       search: z.array(z.object({ title: z.string(), snippet: z.string() })),
-      pages: similarSchema.shape.query.unwrap().shape.pages,
+      // Wikipedia leaves "pages" out when the search finds nothing. That is an answer, not a failure.
+      pages: similarSchema.shape.query.unwrap().shape.pages.optional(),
     })
     .optional(),
 });

@@ -53,7 +53,9 @@ function mockServices(options: {
       if (wikipediaDown) return new Response("", { status: 429 });
       if (params.get("list") === "search") {
         const pages = callers.map(({ id, name }, index) => ({ title: name, index: index + 1, pageprops: { wikibase_item: id } }));
-        return json({ query: { search: callers.map(({ name, snippet }) => ({ title: name, snippet })), pages } });
+        // Like the real service, which leaves "pages" out when nothing is found.
+        const search = callers.map(({ name, snippet }) => ({ title: name, snippet }));
+        return json({ query: callers.length > 0 ? { search, pages } : { searchinfo: { totalhits: 0 }, search } });
       }
       if (params.get("prop") === "pageprops|description" && !params.has("generator")) {
         const pages = params.get("titles")!.split("|").map((title) => {
@@ -310,6 +312,14 @@ describe("answers that use Wikipedia", () => {
       expect(byName["Crunchy Corp"]?.corporate_group?.related_listed_companies).toEqual([{ name: "Munch", wikidata_id: "Q9", relation: "parent_of" }]);
       expect(result.corporate_groups).toMatchObject({ independent_groups: 1, shared: [[{ wikidata_id: "Q3" }, { wikidata_id: "Q9" }]] });
       expect(result.limitations.join()).toContain("belong to one corporate group");
+    });
+
+    it("does not report a failure when no article calls the company a rival (mocked replies)", async () => {
+      mockServices({ ...acme, companies: [listed("Q3", "Real Rival", "Q51", "snack company", 5)] });
+      const reply = await runTool("find_competitors", () => findCompetitors({ company_name: "Acme" }));
+      const result = reply.structuredContent as { evidence_completeness: EvidenceCompleteness; limitations: string[] };
+      expect(result.evidence_completeness.failed_operations).toEqual([]);
+      expect(result.limitations.join()).not.toContain("failed");
     });
 
     it("says when Wikipedia could not help", async () => {
