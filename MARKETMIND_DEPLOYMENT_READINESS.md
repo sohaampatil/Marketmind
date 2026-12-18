@@ -1,19 +1,21 @@
 # MarketMind V2: deployment readiness
 
-Date: 18 December 2026. Branch `marketmind-v2`.
+Date: 18 December 2026. Released to production on 19 December 2026, with your approval.
 
-## Recommendation: READY WITH LIMITATIONS
+## Recommendation: READY WITH LIMITATIONS (now released)
 
-The final version runs on staging and passed the same checks there as locally. It can replace production **only when you approve it**. The limits are listed at the end; answers state each of them, so none is hidden from users.
+The final version passed the same checks on staging as locally. With your approval it was merged into `main` and deployed to production on 19 December 2026. The limits are listed at the end; answers state each of them, so none is hidden from users.
 
 ## Where each version is
 
-| | Production | Staging | Branch `marketmind-v2` |
-|---|---|---|---|
-| Worker | `marketmind-mcp` | `marketmind-mcp-staging` | — |
-| Address | https://marketmind-mcp.marketmind-mcp.workers.dev/mcp (open) | https://marketmind-mcp-staging.marketmind-mcp.workers.dev/mcp (needs the access token; without it: 401, checked) | — |
-| Code | `main` at `4f48a3c`, version `1aa69134` | commit `376639d`, version `27715c0a`, deployed 18 December 2026 | latest commit |
-| Changed in this work | **No.** `tools/list` hash `c809b028…45a6da` unchanged after the staging deploy | Yes | Yes |
+| | Production | Staging |
+|---|---|---|
+| Worker | `marketmind-mcp` | `marketmind-mcp-staging` |
+| Address | https://marketmind-mcp.marketmind-mcp.workers.dev/mcp (open: no access token is set, as before) | https://marketmind-mcp-staging.marketmind-mcp.workers.dev/mcp (needs the access token; without it: 401, checked) |
+| Code | `main` at `18a707b` (fast-forwarded from `4f48a3c`), version `f8c6aca2`, deployed 19 December 2026 | commit `376639d`, version `27715c0a`, deployed 18 December 2026 |
+| Previous version | `1aa69134` (code `4f48a3c`, 7 tools) | — |
+
+The code in `18a707b` is the code of `376639d` plus documents only. Before the release, the type check and all 223 mocked tests passed again on that commit.
 
 The first staging deploy attempt failed because Cloudflare's saved login had expired. You signed in again through the browser, and the deploy then succeeded.
 
@@ -23,13 +25,22 @@ The first staging deploy attempt failed because Cloudflare's saved login had exp
 - A Wikidata rate limit during the first check was reported as "Wikidata, company descriptions (SPARQL): Wikidata is limiting requests. Try again in 120 seconds." with completeness NO_RELIABLE_DATA, and the same question was COMPLETE after the wait.
 - 65-question benchmark: 64 correct, 1 wrong (UAE, see the accuracy report), 0 unanswered; 356 of 356 claims cited; 0 of 68 replies cut off.
 
-## To release to production (needs your approval)
+## Production release (19 December 2026)
 
-1. Merge `marketmind-v2` into `main` (for example through a pull request on GitHub).
-2. Run `npx wrangler deploy --env production`.
-3. Check that production answers and lists 12 tools. The 7 tools production has today keep their names, and 5 are added. Their answers have more fields than in version 0.1.0, so check any app that reads the answers field by field.
+1. `main` was fast-forwarded to `18a707b` and pushed.
+2. `npx wrangler deploy --env production` created version `f8c6aca2-ac65-4e41-9adb-1b24bde85b66`.
+3. Checks on production after the release, with real calls:
+   - `tools/list` returns 12 tools: the 7 earlier names plus research_question, verify_claims, company_financials, calculate_market_size and list_data_sources. Answers have more fields than in version 0.1.0, so any app that reads them field by field should be checked.
+   - Vodafone competitors, three runs: identical, COMPLETE, EE marked as a subsidiary of BT Group, 9 independent groups among 10 names.
+   - Swiggy competitors: COMPLETE (Zomato, Zepto, Blinkit; Blinkit is not linked to Zomato in Wikidata).
+   - research_question (India GDP growth 2023): COMPLETE. verify_claims (Germany population): CONFLICTING, with every figure shown. analyse_company (Nike): PARTIAL.
+   - In the first minutes, the World Bank's indicator service did not answer (a direct request from outside Cloudflare also got no reply in 30 seconds), and Wikidata was slow. The answers said so: INCOMPLETE, naming "World Bank, indicator history: timeout" and "Wikidata, company facts (SPARQL)". The same questions were COMPLETE once the services answered again.
 
-Until then, nothing changes for anyone using production.
+The 65-question benchmark was not run again on production. It ran on staging with the same code (64 correct, 1 wrong, 0 unanswered).
+
+### To go back to the previous version
+
+`npx wrangler rollback 1aa69134-5eee-489d-8f83-882a0a74e492 --env production` restores version 0.1.0 within seconds. `main` would then be ahead of production until it is reverted.
 
 ## Acceptance criteria
 
