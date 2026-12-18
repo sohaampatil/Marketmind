@@ -1,4 +1,4 @@
-import { getCountryIndicators, getIndicatorYears, INDICATORS } from "../providers/world-bank";
+import { getCountryIndicators, getIndicatorYears, INDICATORS, knownLatest } from "../providers/world-bank";
 import { basisForYear, type Figure, figure, type Metric } from "./figure";
 
 const UNITS: Record<string, string> = { gdp: "USD", gdp_per_capita: "USD", population: "people" };
@@ -23,6 +23,7 @@ export async function getWorldBankFigures(country: string, countryName: string, 
         excerpt: `${label}, ${year}: ${value}`,
         origin: ORIGINS[key] ?? "national_statistics",
         notes,
+        retrieved_at: source.retrieved_at,
       }),
     ),
   };
@@ -32,13 +33,20 @@ async function getYears(country: string, keys: readonly Metric[] | undefined, { 
   const wanted = INDICATORS.map(({ key }) => key).filter((key) => !keys || keys.includes(key as Metric));
   const outcomes = await Promise.allSettled(
     wanted.map(async (key) => {
-      // The latest figure is much quicker and still works when the World Bank is busy, so it is tried first.
-      if (from === to && to >= new Date().getUTCFullYear() - 3) {
+      const isRecentYear = from === to && to >= new Date().getUTCFullYear() - 3;
+      const known = isRecentYear ? knownLatest(country, key) : undefined;
+      if (known && known.year === to) return [known];
+      try {
+        return await getIndicatorYears(country, key, from, to);
+      } catch (error) {
+        // The latest figure is quicker and often still works when the World Bank is busy. It is usually for a later
+        // year than the one asked about, so it is only tried when the request for that year fails.
+        if (!isRecentYear) throw error;
         const latest = await getCountryIndicators(country, [key]).catch(() => null);
         const match = latest?.values.filter(({ year }) => year === to) ?? [];
         if (match.length > 0) return match;
+        throw error;
       }
-      return getIndicatorYears(country, key, from, to);
     }),
   );
   const failed = wanted.filter((_, index) => outcomes[index]!.status === "rejected");

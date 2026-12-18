@@ -1,3 +1,5 @@
+import { COUNTRY_NAMES } from "./country-names";
+
 /** Everyday names that differ from the standard English name. */
 const ALIASES: Record<string, string> = {
   uk: "GB",
@@ -26,23 +28,15 @@ const ALIASES: Record<string, string> = {
 /** Codes that are valid in the standard but are not countries. */
 const NOT_COUNTRIES = new Set(["EU", "EZ", "UN", "QO", "XA", "XB", "ZZ"]);
 
-const LETTERS = [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"];
 let codesByName: Map<string, string> | undefined;
 
-/** Builds a list of country names from the language data included in the runtime. */
+/** Country names from a fixed table. Building it from the runtime's language data took about 40 ms on every new copy of the server. */
 function getCodesByName(): Map<string, string> {
-  if (codesByName) return codesByName;
-  codesByName = new Map();
-  const names = new Intl.DisplayNames(["en"], { type: "region", fallback: "none" });
-  for (const first of LETTERS) {
-    for (const second of LETTERS) {
-      const code = first + second;
-      // Retired codes such as DD (East Germany) are rewritten to their modern one, so skip them.
-      if (NOT_COUNTRIES.has(code) || Intl.getCanonicalLocales(`und-${code}`)[0] !== `und-${code}`) continue;
-      const name = names.of(code);
-      if (name) codesByName.set(name.toLowerCase(), code);
-    }
-  }
+  codesByName ??= new Map(
+    Object.entries(COUNTRY_NAMES)
+      .filter(([code]) => !NOT_COUNTRIES.has(code))
+      .map(([code, name]) => [name.toLowerCase(), code]),
+  );
   return codesByName;
 }
 
@@ -92,7 +86,19 @@ function getFinder() {
 }
 
 /** Finds countries named in a sentence, in order. Names that are also English words, such as Turkey, need a capital letter. */
+const foundIn = new Map<string, CountryMention[]>();
+
 export function findCountries(text: string): CountryMention[] {
+  // The same introductions are checked many times while looking for competitors.
+  const known = foundIn.get(text);
+  if (known) return known.map((mention) => ({ ...mention }));
+  const found = lookForCountries(text);
+  if (foundIn.size >= 300) foundIn.delete(foundIn.keys().next().value!);
+  foundIn.set(text, found);
+  return found.map((mention) => ({ ...mention }));
+}
+
+function lookForCountries(text: string): CountryMention[] {
   const { pattern, codes } = getFinder();
   const found: CountryMention[] = [];
   for (const [, words = ""] of text.matchAll(pattern)) {
@@ -106,4 +112,4 @@ export function findCountries(text: string): CountryMention[] {
   return found;
 }
 
-export const countryName = (code: string): string => new Intl.DisplayNames(["en"], { type: "region" }).of(code) ?? code;
+export const countryName = (code: string): string => COUNTRY_NAMES[code] ?? code;

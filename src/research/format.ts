@@ -1,7 +1,14 @@
+/** Making a number formatter is slow, so one is kept for each number of decimal places. */
+const formatters = new Map<number, Intl.NumberFormat>();
+const number = (amount: number, digits: number): string => {
+  let formatter = formatters.get(digits);
+  if (!formatter) formatters.set(digits, (formatter = new Intl.NumberFormat("en", { maximumFractionDigits: digits })));
+  return formatter.format(amount);
+};
+
 /** Writes a number so that people can read it, without losing what it measures. */
 export function formatValue(value: number, unit: string): string {
   const size = Math.abs(value);
-  const number = (amount: number, digits: number) => new Intl.NumberFormat("en", { maximumFractionDigits: digits }).format(amount);
   if (unit === "%") return `${number(value, 2)}%`;
   const amount =
     size >= 1e12

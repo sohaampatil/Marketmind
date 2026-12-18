@@ -89,6 +89,22 @@ describe("the year that was asked about", () => {
     expect(figures).toMatchObject([{ period: "2022", value: 6.9 }]);
   });
 
+  it("asks once for a recent year, and tries the latest figure only if that fails", async () => {
+    const year = String(YEAR - 2);
+    replies.set("api.worldbank.org", (url) => worldBank(4.1, url.searchParams.get("date") ?? year));
+    const { figures } = await getWorldBankFigures("FR", "France", ["inflation"], { from: YEAR - 2, to: YEAR - 2 });
+    expect(asked).toHaveLength(1);
+    expect(figures).toMatchObject([{ period: year, value: 4.1 }]);
+
+    asked.length = 0;
+    clearWorldBankCache();
+    // The request for the year fails, and the latest figure happens to be for that year.
+    replies.set("api.worldbank.org", (url) => (url.searchParams.has("date") ? new Response("", { status: 500 }) : worldBank(4.2, year)));
+    const fallback = await getWorldBankFigures("IT", "Italy", ["inflation"], { from: YEAR - 2, to: YEAR - 2 });
+    expect(fallback.figures).toMatchObject([{ period: year, value: 4.2 }]);
+    expect(asked.some((url) => url.searchParams.get("mrnev") === "1")).toBe(true);
+  });
+
   it("gives the latest figures when asked about the future, and says so", () => {
     const result = understand({ question: `What will retail in India be worth in ${YEAR + 9}?` });
     expect(result.period).toBeNull();
@@ -145,5 +161,26 @@ describe("research", () => {
 describe("server", () => {
   it("can be created with every tool", () => {
     expect(() => createServer()).not.toThrow();
+  });
+});
+
+describe("data kept in memory", () => {
+  it("keeps the time it was really fetched, and says that it was reused", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      replies.set("api.imf.org", () => imf({ PCPIPCH: { "2022": 6.9 } }));
+      replies.set("api.worldbank.org", () => [{ total: 0 }, null]);
+      const ask = () => withRequestScope(() => research({ question: "What was inflation in 2022?", country: "Germany" }));
+      const first = await ask();
+      const fetchedAt = first.claims.find(({ figure }) => figure?.metric === "inflation")?.retrieved_at;
+      vi.setSystemTime(Date.now() + 60 * 60 * 1000);
+      const again = await ask();
+      const reused = again.claims.find(({ figure }) => figure?.metric === "inflation");
+      expect(reused?.retrieved_at).toBe(fetchedAt);
+      expect(again.limitations.join()).toContain("not asked again");
+      expect(first.limitations.join()).not.toContain("not asked again");
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

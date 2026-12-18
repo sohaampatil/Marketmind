@@ -75,6 +75,12 @@ const cache = new TtlCache<IndicatorValue | null>(24 * 60 * 60 * 1000, 500);
 
 const yearsCache = new TtlCache<IndicatorValue[]>(24 * 60 * 60 * 1000, 300);
 
+/** The latest figure, if it is still in memory. Never asks the World Bank. */
+export function knownLatest(countryCode: string, key: string): IndicatorValue | null | undefined {
+  const indicator = INDICATORS.find((item) => item.key === key);
+  return indicator ? cache.get(`${countryCode}:${indicator.id}`) : undefined;
+}
+
 export function clearWorldBankCache(): void {
   cache.clear();
   yearsCache.clear();

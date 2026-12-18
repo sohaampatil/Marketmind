@@ -1,4 +1,5 @@
 import type { SourceId } from "./registry";
+import { retrievalTime } from "../utils/request-scope";
 import { getSource } from "./registry";
 
 /** What a figure measures. The same name is used for the same thing in every source. */
@@ -40,13 +41,14 @@ export interface Figure {
   notes: string[];
 }
 
-type Input = Omit<Figure, "retrieved_at" | "notes" | "published"> & { notes?: string[]; published?: string | null };
+type Input = Omit<Figure, "retrieved_at" | "notes" | "published"> & { notes?: string[]; published?: string | null; retrieved_at?: string };
 
-export const figure = ({ notes = [], published = null, ...rest }: Input): Figure => ({
+/** Dated when the source's data was really fetched. A copy kept in memory keeps its first date. */
+export const figure = ({ notes = [], published = null, retrieved_at, ...rest }: Input): Figure => ({
   ...rest,
   published,
   notes,
-  retrieved_at: new Date().toISOString(),
+  retrieved_at: retrieved_at ?? retrievalTime(rest.source_id) ?? new Date().toISOString(),
 });
 
 export const attributionFor = (id: SourceId): string => {

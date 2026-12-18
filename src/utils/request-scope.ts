@@ -9,6 +9,8 @@ interface Scope {
   used: number;
   /** Counted for the logs only. Never includes what was searched for. */
   stats: RequestStats;
+  /** For each source, the earliest time that the data used in this answer was actually fetched. */
+  retrieved: Map<string, string>;
 }
 
 export interface RequestStats {
@@ -26,7 +28,7 @@ const storage = new AsyncLocalStorage<Scope>();
  * Cloudflare does not let one caller wait for another caller's request.
  */
 export const withRequestScope = <T>(work: () => Promise<T>): Promise<T> =>
-  storage.getStore() ? work() : storage.run({ running: new Map(), used: 0, stats: { cache_hits: 0, cache_misses: 0, bytes: 0, hosts: {} } }, work);
+  storage.getStore() ? work() : storage.run({ running: new Map(), used: 0, stats: { cache_hits: 0, cache_misses: 0, bytes: 0, hosts: {} }, retrieved: new Map() }, work);
 
 export function shareRunning<T>(key: string, start: () => Promise<T>): Promise<T> {
   const scope = storage.getStore();
@@ -50,6 +52,16 @@ export function useRequest(): boolean {
 export const requestsUsed = (): number => storage.getStore()?.used ?? 0;
 
 export const requestStats = (): RequestStats | null => storage.getStore()?.stats ?? null;
+
+/** Remembers when a source's data was fetched, so a copy kept in memory is never dated as if it were new. */
+export function noteRetrieval(source: string, at: string): void {
+  const retrieved = storage.getStore()?.retrieved;
+  if (!retrieved) return;
+  const earlier = retrieved.get(source);
+  if (!earlier || at < earlier) retrieved.set(source, at);
+}
+
+export const retrievalTime = (source: string): string | null => storage.getStore()?.retrieved.get(source) ?? null;
 
 export function noteCache(hit: boolean): void {
   const stats = storage.getStore()?.stats;

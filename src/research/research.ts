@@ -6,7 +6,7 @@ import { findPapers } from "../data-sources/openalex";
 import { getSource, type SourceId } from "../data-sources/registry";
 import { findCompetitors } from "../tools/find-competitors";
 import { InputError, toSafeMessage } from "../utils/errors";
-import { requestsUsed } from "../utils/request-scope";
+import { requestsUsed, retrievalTime } from "../utils/request-scope";
 import type { Calculation } from "./calculate";
 import { type Claim, ClaimList, coverage, sourceOf } from "./claims";
 import { findCompanyName, identityClaims, identityNotes, loadCompany, loadFinancials } from "./company";
@@ -66,6 +66,9 @@ function competitorClaims({ potential_competitors, searched_in }: Rivals, compan
     });
   });
 }
+
+/** Data reused from memory after this long is pointed out in the answer. */
+const REUSED_AFTER_MS = 5 * 60 * 1000;
 
 export async function research(input: Question) {
   let lookupProblem: string | null = null;
@@ -155,7 +158,7 @@ export async function research(input: Question) {
           source: sourceOf("companies_house", register.url),
           evidence: `${register.name}, ${register.company_number}, incorporated ${register.incorporated ?? "date not given"}`,
           published: null,
-          retrieved_at: new Date().toISOString(),
+          retrieved_at: retrievalTime("companies_house") ?? new Date().toISOString(),
           geographic_scope: "United Kingdom",
           reporting_period: null,
           checked_against: [],
@@ -261,6 +264,11 @@ export async function research(input: Question) {
       : notAvailable.length > 0 || failed.length > 0
         ? "partial_evidence"
         : "evidence_found";
+  // Reused copies keep the date they were fetched. Saying so stops them being read as live.
+  const reusedBefore = Date.now() - REUSED_AFTER_MS;
+  if (claims.claims.some(({ retrieved_at }) => retrieved_at !== null && Date.parse(retrieved_at) < reusedBefore)) {
+    limitations.push("Some sources were not asked again, because their data was fetched shortly before. Each claim's retrieved_at gives the time it was really fetched.");
+  }
   return {
     question: input.question,
     status,
