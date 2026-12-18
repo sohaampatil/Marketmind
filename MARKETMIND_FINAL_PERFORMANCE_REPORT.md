@@ -2,43 +2,53 @@
 
 Date: 18 December 2026. Only measured numbers are given. Where a comparison is not fair, this says so.
 
-## What was measured, and where
+## Runs
 
-| Run | Code | Where | Tool calls with server-side figures |
-|---|---|---|---|
-| A. Staging, this morning (06:07 UTC) | Just before commit `c1f720e` | Cloudflare staging | 65 of 65 (Cloudflare log) |
-| B. Before (11:39 UTC) | `5489c39`, staging version `3ab5a3b7` | Cloudflare staging | 5 of 65 (the log connection dropped) |
-| C. After (12:10 UTC) | `03c3e0e`, plus F11 from mid-run | Wrangler's local Worker runtime on this computer | 69 of 69 (local server log) |
+| Run | Code | Where | Time (UTC) | Calls with Cloudflare figures |
+|---|---|---|---|---|
+| A | Just before commit `c1f720e` | Staging | 06:07 | 65 of 65 |
+| P | `5489c39` (the previous staging version) | Staging | ~10:30 | 46 (part of a run, from the performance investigation) |
+| B | `5489c39`, version `3ab5a3b7` | Staging | 11:39 | 5 of 65 (the log connection dropped) |
+| C | `03c3e0e` plus F11 | Wrangler's local runtime on this computer | 12:10 | none (local log only) |
+| **D** | **`376639d` (final), version `27715c0a`** | **Staging** | **16:03** | **68 of 68** |
 
-Run C could not be on Cloudflare because staging could not be updated (see [deployment readiness](MARKETMIND_DEPLOYMENT_READINESS.md)). It reached the same live public sources over this computer's network, which was slow and unstable all day (7–12 s just to reach some sites, and several dropped connections).
+All runs use the 65-question benchmark against the live public sources. The network on this computer was very slow from about 11:00 to 15:00 UTC, which affects runs B and C.
 
-## Time per question (as seen by the benchmark client, 65 questions)
+## Time per question (as seen by the benchmark client)
 
-| | A. Staging, morning | B. Staging, before | C. Local, after |
-|---|---|---|---|
-| Mean | 3 460 ms | 10 184 ms | 8 805 ms |
-| Median | 1 723 ms | 4 950 ms | 4 022 ms |
-| p95 | 13 528 ms | 30 655 ms | 35 998 ms |
-| Slowest | 18 635 ms | 57 990 ms | 58 553 ms |
+| | A (morning) | B (before, slow network) | C (local, slow network) | **D (after, staging)** |
+|---|---|---|---|---|
+| Mean | 3 460 ms | 10 184 ms | 8 805 ms | **5 431 ms** |
+| Median | 1 723 ms | 4 950 ms | 4 022 ms | **2 577 ms** |
+| p95 | 13 528 ms | 30 655 ms | 35 998 ms | **17 835 ms** |
+| Slowest | 18 635 ms | 57 990 ms | 58 553 ms | **34 324 ms** |
 
-Runs B and C were made in the same afternoon under the same bad network and are about the same: the median is 19% lower after, the p95 17% higher. Run A shows what the same questions take on a good day. **These differences are dominated by the network and the public sources, not by MarketMind's code**, so no speed-up or slow-down is claimed.
+Most of this time is spent waiting for public sources (Cloudflare's own measure of time per call in run D: median 2 015 ms, of which processing is under 0.2 s). The differences between runs follow the network and the sources' load at the time, so no speed-up or slow-down of the code is claimed from them.
 
 ## Processing time on Cloudflare (CPU)
 
-From run A (65 calls): mean 43 ms, median 23 ms, p95 117 ms, max 178 ms. Run B has only 5 calls (mean 59 ms, median 45 ms). The new code adds a small amount of work per answer (building the completeness record, reading the failure list, grouping companies). It was **not** measured on Cloudflare after the change, because it could not be deployed. The earlier investigation found that most processing time is spent preparing freshly started server copies (145–153 ms), not in research code ([MARKETMIND_PERFORMANCE_INVESTIGATION.md](MARKETMIND_PERFORMANCE_INVESTIGATION.md)). This must be measured after the staging deployment.
+| | P: `5489c39` | **D: final** |
+|---|---|---|
+| All calls | n=46, mean 53, median 40, p95 116 ms | n=68, mean 59, median 47, p95 174 ms |
+| Freshly started server copies | n=13, mean 83, median 81 ms | n=12, mean 78, median 62 ms |
+| Reused copies, `research_question` | n=18, mean 46, median 35 ms | n=38, mean 64, median 47 ms |
+| Reused copies, `verify_claims` | n=15, mean 35, median 23 ms | n=15, mean 38, median 20 ms |
+| Replies cut off by Cloudflare | — | **0 of 68** |
+
+The new code costs about 12 ms more at the median for `research_question` on a reused server copy. That is likely the extra work to build the completeness record and the corporate groups, and larger replies. `verify_claims` and fresh copies show no increase. Run P covered only part of the question set, so the size of the increase is approximate. The free plan's nominal limit is 10 ms; every version since the first exceeds it and relies on Cloudflare enforcing it loosely, as recorded in the first audit (problem 16). No reply was cut off in run D.
 
 ## Outside requests and memory reuse
 
-| | A. Staging, morning (65 calls) | C. Local, after (68 calls answered) |
+| | A (65 calls) | **D (68 calls)** |
 |---|---|---|
-| Outside requests per tool call | mean 12, median 12, p95 23, max 32 | mean 9, median 11, p95 22, max 27 |
-| Total outside requests | — | 624 |
-| Reuse of data kept in memory | 57.2% of lookups | 61.9% (2 344 of 3 787 lookups) |
-| Data downloaded per tool call | — | 89 KB |
+| Outside requests per tool call | mean 12, median 12, p95 23, max 32 | mean 11, median 11, p95 23, max 27 |
+| Total outside requests | — | 715 |
+| Reuse of data kept in memory | 57.2% | 57.8% (2 226 of 3 852 lookups) |
+| Data downloaded per tool call | — | 108 KB |
 
-The request budget is 46 per tool call; the highest seen was 27. The new retry policy can add requests only when a source fails: at most 2 more for a dropped connection or server error, and 1 more for a timed-out quick lookup.
+The request budget is 46 per tool call; the highest seen was 27. The new retry policy adds requests only when a source fails: at most 2 more after a dropped connection or server error, 1 more after a timed-out quick lookup.
 
-By host in run C: World Bank 128, Wikipedia 119, Wikidata SPARQL 90, Wikidata API 76, SEC 62, ILOSTAT 25, IMF 12, Comtrade 4.
+By host in run D: World Bank 164, Wikipedia 123, Wikidata SPARQL 106, Wikidata API 90, SEC 85, ILOSTAT 40, IMF 22, Comtrade 4, GDELT 1.
 
 ## AI time
 
@@ -49,13 +59,13 @@ None. MarketMind does not call an AI model; `ai_ms` is 0 in every timing record.
 | Situation | Before | After |
 |---|---|---|
 | Server error or dropped connection | 2 tries, 500 ms apart | 3 tries, about 200–400 ms then 400–800 ms apart |
-| Quick Wikidata or Wikipedia lookup that times out (7 s each) | 2 tries | 2 tries (a third try was tried, and removed because one step could then wait about 22 s) |
+| Quick Wikidata or Wikipedia lookup that times out (7 s each) | 2 tries | 2 tries (a third was tried and removed, because one step could then wait about 22 s) |
 | Rate limited | Retried only if the source asks for 3 s or less | Same |
 
 ## Repeated identical questions
 
-See [the test report](MARKETMIND_FINAL_TEST_REPORT.md): each of 5 questions was asked 20 times.
+See [the test report](MARKETMIND_FINAL_TEST_REPORT.md): 5 questions asked 20 times each.
 
 ## Raw files
 
-[benchmark/performance-after.json](benchmark/performance-after.json) (run A), [benchmark/performance-main-before.json](benchmark/performance-main-before.json) (run B), [benchmark/performance-main-after-local.json](benchmark/performance-main-after-local.json) (run C; its request and memory figures above were counted from the local server log, because there is no Cloudflare log for a local run).
+[benchmark/performance-after.json](benchmark/performance-after.json) (A), [benchmark/performance-main-before.json](benchmark/performance-main-before.json) (B), [benchmark/performance-main-after-local.json](benchmark/performance-main-after-local.json) (C), [benchmark/performance-main-after.json](benchmark/performance-main-after.json) (D). Per-call processing times for runs P and D: [benchmark/investigation/cloudflare-cpu-before-after-final.json](benchmark/investigation/cloudflare-cpu-before-after-final.json).

@@ -42,4 +42,3 @@ Every source file in `src/` was read, area by area, against the questions in the
 | Group structure from official registers | Wikidata only. Companies House needs a key that is not set on staging. |
 | More than one level of parent companies | Only direct links are read, to keep within the 46-request budget per answer. |
 | Health and memory copies lost on restart | No database on the free plan. |
-| Staging deployment of this version | Blocked on 18 December 2026: Cloudflare rejected the saved login (see [deployment readiness](MARKETMIND_DEPLOYMENT_READINESS.md)). |

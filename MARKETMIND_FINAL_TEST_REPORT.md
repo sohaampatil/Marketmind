@@ -7,11 +7,12 @@ Date: 18 December 2026. Branch `marketmind-v2`. Every number here comes from a c
 | Check | Command | Result |
 |---|---|---|
 | Type check | `npx tsc --noEmit -p .` | No errors |
-| Build | `npx wrangler deploy --dry-run --env= --outdir <temp>` | Built: 1 547.85 KiB, 304.71 KiB compressed |
+| Build | `npx wrangler deploy --dry-run --env= --outdir <temp>`, then `npm run deploy:staging` | Built: 1 547.85 KiB, 304.71 KiB compressed; deployed to staging |
 | Unit and component tests (**mocked**: made-up replies, no real service is contacted) | `npx vitest run --no-file-parallelism` | **223 passed, 0 failed, 0 skipped**, 12 files |
 | Live tests (real World Bank) | `npx vitest run --config vitest.live.config.ts tests/providers.live.ts` | 5 passed |
 | 65-question benchmark, end to end over MCP (live sources) | `node benchmark/run.mjs` against the new code | 64 correct, 1 wrong, 0 unanswered (see the [accuracy report](MARKETMIND_FINAL_ACCURACY_REPORT.md)) |
 | Repeated identical questions, end to end (live sources) | 5 questions × 20 calls | 100 of 100 answered; see below |
+| Same benchmark on staging after the deploy (version `27715c0a`) | `measure` script with the Cloudflare log | 64 correct, 1 wrong, 0 unanswered; 0 of 68 replies cut off |
 | Production unchanged | SHA-256 of production's `tools/list` | `c809b028…45a6da`, the same as before this work |
 
 One full run on the way failed one test ("looks further back when a country reports its trade late"). It took 405 seconds instead of about 11; at the same moment a live call in another process took 428 seconds, so the whole computer had paused. The test passed alone and in the next two full runs. It was not changed.
