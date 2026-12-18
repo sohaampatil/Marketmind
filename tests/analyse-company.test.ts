@@ -109,7 +109,8 @@ describe("analyse_company", () => {
     expect((await analyse({ company_name: "Acme", country: "France" })).company.name).toBe("Acme France");
     const wrong = await analyse({ company_name: "Acme", website: "other.com" });
     expect(wrong.limitations.join()).toContain("does not match");
-    for (const [url] of fetchMock.mock.calls) expect(String(url)).toContain("wikidata.org");
+    // Only the encyclopedias are asked: Wikipedia too, because no entry is called exactly "Acme".
+    for (const [url] of fetchMock.mock.calls) expect(new URL(String(url)).hostname).toMatch(/^(www|query)\.wikidata\.org$|^en\.wikipedia\.org$/);
   });
 
   it("keeps the profile when the extra details fail, and does not call them missing", async () => {

@@ -232,3 +232,48 @@ describe("safety helpers", () => {
     expect(matchCountry(us, "India")).toBe("mismatch");
   });
 });
+
+describe("brands that share a common name", () => {
+  // Wikidata's own search for "Zara" returns a first name, a city and an actress, but not the retailer.
+  const nameSearch = { search: [{ id: "Q4023853", label: "Zara", description: "female given name" }, { id: "Q10305", label: "Zaragoza" }] };
+  const wikipedia = (pages: object[]) => ({ query: { pages } });
+
+  it("also asks Wikipedia, and keeps only a business with exactly that name", async () => {
+    fetchMock.mockResolvedValueOnce(json(nameSearch));
+    fetchMock.mockResolvedValueOnce(json({ results: { bindings: [row("Q4023853", "P31", "female given name")] } }));
+    fetchMock.mockResolvedValueOnce(
+      json(wikipedia([
+        { title: "Zara Larsson", index: 2, pageprops: { wikibase_item: "Q4177928" } },
+        { title: "Zara (retailer)", index: 1, description: "Spanish clothing retailer", pageprops: { wikibase_item: "Q147662" } },
+      ])),
+    );
+    fetchMock.mockResolvedValueOnce(json({ results: { bindings: [row("Q147662", "P31", "clothing store chain"), row("Q147662", "P17", "Spain", "ES")] } }));
+    const { status, results } = await searchCompany({ company_name: "Zara" });
+    expect(status).toBe("found");
+    expect(results.map((r) => r.company_name)).toEqual(["Zara"]);
+    expect(results[0]?.identifiers.wikidata).toBe("Q147662");
+    expect(String(fetchMock.mock.calls[2]?.[0])).toContain("en.wikipedia.org");
+    // The facts are only asked for the one new entry, so user text never reaches the query.
+    expect(new URLSearchParams(String(fetchMock.mock.calls[3]?.[1]?.body)).get("query")).toContain("wd:Q147662");
+  });
+
+  it("never swaps in a company with another name, and still says not_found", async () => {
+    fetchMock.mockResolvedValueOnce(json({ search: [{ id: "Q1", label: "Glimmerwick", description: "village" }] }));
+    fetchMock.mockResolvedValueOnce(json({ results: { bindings: [] } }));
+    fetchMock.mockResolvedValueOnce(json(wikipedia([{ title: "Rapido (company)", index: 1, pageprops: { wikibase_item: "Q83827956" } }])));
+    expect(await searchCompany({ company_name: "Glimmerwick" })).toMatchObject({ status: "not_found", results: [] });
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+  });
+
+  it("keeps the first answer if Wikipedia fails", async () => {
+    mockWikidata(nameSearch.search, [row("Q4023853", "P31", "female given name")]);
+    fetchMock.mockResolvedValueOnce(new Response("", { status: 503 }));
+    expect(await searchCompany({ company_name: "Zara" })).toMatchObject({ status: "not_found" });
+  });
+
+  it("does not ask Wikipedia when a business already has the name", async () => {
+    mockWikidata([{ id: "Q2", label: "Acme Ltd" }], [row("Q2", "P31", "business")]);
+    await searchCompany({ company_name: "Acme" });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+});

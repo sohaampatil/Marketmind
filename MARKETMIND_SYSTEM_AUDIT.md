@@ -41,12 +41,28 @@ MarketMind has no AI model of its own. It is a server that collects evidence, an
 | Anyone with the address could use up the free allowance | Limit of 60 requests a minute for each address. An access token is optional |
 | Outside text could contain instructions aimed at an AI | Such text is removed, and the connected app is told to treat source text as data |
 
+## Found while testing the staging server
+
+Version 0.2.0 was put on a separate staging server on 17 December 2026 and tested through Claude on 18 December 2026. The live server was not changed.
+
+| # | Problem | Cause | Severity | Fix |
+| --- | --- | --- | --- | --- |
+| 12 | Brands with a common name were not found, or something else was returned: "Zara" found nothing, and "Dove" gave Dover, the US state capital | Wikidata's name search returns only its ten best matches by its own ranking. For "Zara" these are a first name, a city, an actress and a metro station | High: affects every tool that looks up a company | If none of the ten is a business with that exact name, Wikipedia's search is asked as well. It ranks by how much articles are read. Only a business with exactly that name is kept, so a made-up name still returns nothing |
+| 13 | The first word of a question was taken for a company, as "Recent" in "Recent news about…" | Every capitalised word was a possible name | Medium: confusing notes and wrong refusals | Common opening words are ignored, and a single word at the very start is no longer reported as an unknown company |
+| 14 | A question about an industry without a country or company was refused | A country or company was required | Medium | A recognised industry is enough. Reading material is returned, and the answer says that figures need a country |
+| 15 | Academic papers were not fetched when asked for | Papers were only fetched for questions about customers or growth | Low | Words such as papers, studies and academic now fetch them. They stay reading material, never evidence |
+| 16 | Some replies were cut off and arrived empty | Cloudflare's free plan allows 10 ms of processing time per request. MarketMind uses about 10 to 140 ms. Cloudflare usually allows this, but sometimes stops a request, even as it starts | High for reliability, not for accuracy: no wrong figure results, but the question goes unanswered | Not fixed. The live version uses a similar amount, so it is exposed too |
+
+The fixes were measured with a list of 20 brand names, 3 made-up names and 6 questions, chosen before the fixes were deployed. The results are in the accuracy report.
+
 ## Kept from 0.1.0
 
 All seven tools still work under the same names. The approved-host list, size limits, time limits, input checks and caching stay, and the new sources use them too.
 
 ## Not fixed
 
+- **Processing time on the free plan.** Cut-off replies (problem 16) need less processing per request, or the Workers Paid plan, which allows more and costs money. Neither has been done.
+- Brands that Wikidata records only as a product, such as Corona beer, are still not found.
 - The AI app can still ignore the rules it is given. The server can only make the right answer the easy one.
 - No free source provides market shares, prices, customer opinions or the accounts of most private companies.
 - UAE government sites refuse automated access, so UAE figures come through international organisations.

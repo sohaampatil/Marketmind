@@ -1,0 +1,6 @@
+{
+  "main": 0,
+  "fresh-1": 0,
+  "fresh-2": 0,
+  "note": "Cut-offs were counted from Cloudflare's own log. The second unseen set was first run on the same day, and 9 of its 41 replies were cut off (32 correct, 0 wrong). It was run again, and the table shows that complete run. In the first log, 9 of 152 requests were stopped. Processing time per request had a median of 26 ms and reached 160 ms, against the free plan's limit of 10 ms."
+}

@@ -1,6 +1,6 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
-import { searchWikidata, type WikidataEntity } from "../providers/wikidata";
+import { looksLikeCompany, searchWikidata, type WikidataEntity } from "../providers/wikidata";
 import type { Citation } from "../utils/citations";
 import { resolveCountryCode } from "../utils/country";
 import { runTool } from "../utils/tool-result";
@@ -18,19 +18,8 @@ const inputSchema = z.object({
 
 type Input = z.infer<typeof inputSchema>;
 
-export const COMPANY_TYPE =
-  /\b(company|enterprise|corporation|conglomerate|airline|manufacturer|retailer|subsidiary|startup|firm|bank)\b|^business$|\b(store|shop|retail|restaurant|supermarket|grocery|hotel|coffeehouse) chain\b|\bchain stores?\b/i;
-
-/** Wikidata also covers prizes, places and people, so keep only entries with signs of being a company. */
-export function looksLikeCompany({ facts }: WikidataEntity): boolean {
-  return Boolean(
-    facts.legal_forms ||
-      facts.stock_exchanges ||
-      facts.sec_cik ||
-      facts.lei ||
-      facts.types?.some((type) => COMPANY_TYPE.test(type)),
-  );
-}
+// Kept here as well, where the other tools have always found them.
+export { COMPANY_TYPE, looksLikeCompany } from "../providers/wikidata";
 
 export function matchCountry(entity: WikidataEntity, country: string): "match" | "mismatch" | "unknown" {
   const countries = entity.facts.countries ?? [];

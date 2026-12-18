@@ -4,6 +4,7 @@ import { commonName } from "../utils/company-name";
 import { fetchJson } from "../utils/http";
 import { parseReply } from "../utils/parse-reply";
 import { cleanText } from "../utils/validation";
+import { findBusinessArticles } from "./wikipedia";
 
 const PROVIDER = "Wikidata";
 const SEARCH_URL = "https://www.wikidata.org/w/api.php";
@@ -46,6 +47,20 @@ export interface WikidataEntity {
   linkedPages: number;
   /** Another name for it that the search matched, such as UPS for United Parcel Service. */
   alias?: string;
+}
+
+export const COMPANY_TYPE =
+  /\b(company|enterprise|corporation|conglomerate|airline|manufacturer|retailer|subsidiary|startup|firm|bank)\b|^business$|\b(store|shop|retail|restaurant|supermarket|grocery|hotel|coffeehouse) chain\b|\bchain stores?\b/i;
+
+/** Wikidata also covers prizes, places and people, so keep only entries with signs of being a company. */
+export function looksLikeCompany({ facts }: WikidataEntity): boolean {
+  return Boolean(
+    facts.legal_forms ||
+      facts.stock_exchanges ||
+      facts.sec_cik ||
+      facts.lei ||
+      facts.types?.some((type) => COMPANY_TYPE.test(type)),
+  );
 }
 
 export interface WikidataSearch {
@@ -125,6 +140,23 @@ export async function searchWikidata(name: string): Promise<WikidataSearch> {
     const rows = await fetchFacts([...entities.keys()]);
     truncated = rows.length >= MAX_ROWS;
     for (const row of rows) addFact(entities, row);
+  }
+
+  // Wikidata's name search returns only ten entries. For "Zara" they are a first name, a city and an actress,
+  // and the retailer is not among them. Wikipedia's search is then asked as well.
+  // If Wikidata has nothing at all by that name, Wikipedia has no article for it either.
+  const isBusinessCalled = (entity: WikidataEntity) => looksLikeCompany(entity) && commonName(entity.name) === commonName(name);
+  if (entities.size > 0 && ![...entities.values()].some(isBusinessCalled)) {
+    // A second search that fails only loses this extra chance, so the first result still stands.
+    const extra = (await findBusinessArticles(name).catch(() => [])).filter(({ id }) => !entities.has(id)).slice(0, 3);
+    if (extra.length > 0) {
+      for (const { id, name: title, description } of extra) {
+        entities.set(id, { id, name: title, description, facts: {}, links: {}, countryCodes: [], linkedPages: 0 });
+      }
+      const rows = await fetchFacts(extra.map(({ id }) => id)).catch(() => []);
+      truncated ||= rows.length >= MAX_ROWS;
+      for (const row of rows) addFact(entities, row);
+    }
   }
 
   // Wikidata's own order is not by importance: "Dell" returns Dell Publishing before Dell Inc.

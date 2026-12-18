@@ -3,6 +3,7 @@ import { TtlCache } from "../utils/cache";
 import type { Citation } from "../utils/citations";
 import { fetchJson } from "../utils/http";
 import { parseReply } from "../utils/parse-reply";
+import { commonName } from "../utils/company-name";
 import { cleanText } from "../utils/validation";
 
 const PROVIDER = "Wikipedia";
@@ -305,6 +306,33 @@ export async function findSimilarArticles(ids: string[]): Promise<SimilarArticle
   }
   similarCache.set(key, result);
   return result;
+}
+
+/**
+ * Finds businesses whose article title is exactly this name, such as "Zara (retailer)" for Zara. Wikipedia ranks
+ * its search by how much each article is read, so a famous brand comes before people and places with the same name.
+ * Only titles with the same name are kept, so this never swaps one company for another. Uses one request.
+ */
+export async function findBusinessArticles(name: string): Promise<NamedArticle[]> {
+  const words = name.replace(/[^\p{L}\p{N}&'’. -]/gu, " ").trim();
+  if (!words) return [];
+  const { query } = await request(similarSchema, "en.wikipedia.org", {
+    action: "query",
+    generator: "search",
+    gsrsearch: `${words} company`,
+    gsrnamespace: "0",
+    gsrlimit: "8",
+    prop: "pageprops|description",
+    ppprop: "wikibase_item",
+  });
+  return (query?.pages ?? [])
+    .sort((a, b) => a.index - b.index)
+    .flatMap(({ title, description, pageprops }) => {
+      const shown = cleanText(title.replace(/ \([^)]*\)$/, ""));
+      return pageprops?.wikibase_item && commonName(shown) === commonName(name)
+        ? [{ id: pageprops.wikibase_item, name: shown, description: description ? cleanText(description) : null }]
+        : [];
+    });
 }
 
 /** The most titles that Wikipedia accepts in one request. */

@@ -167,6 +167,18 @@ describe("understanding a question", () => {
     expect(findNameCandidates("What was the revenue of Toyota in 2024?")).toContain("Toyota");
     expect(findNameCandidates("SWOT analysis of Starbucks")).toContain("Starbucks");
     expect(findNameCandidates("How big is the UAE retail market?")).toEqual([]);
+    // Words that start a question are not names, but a real name around them is kept.
+    expect(findNameCandidates("Recent academic papers about batteries")).toEqual([]);
+    expect(findNameCandidates("Recent news about New Balance")).toEqual(["New Balance"]);
+    expect(findNameCandidates("Latest news on the Wall Street Journal")).toContain("Wall Street Journal");
+  });
+
+  it("finds papers when they are asked for, and only for a known industry", () => {
+    const papers = (question: string) => planSources(understand({ question }), null).has("openalex");
+    expect(papers("Academic studies on electric vehicles")).toBe(true);
+    expect(papers("Research papers about the airline industry in India")).toBe(true);
+    expect(papers("Inflation in India in 2023")).toBe(false);
+    expect(planSources(understand({ question: "Academic papers about happiness" }), null).skipped.find(({ source }) => source === "openalex")?.reason).toContain("No industry");
   });
 
   it("says what cannot be answered", () => {

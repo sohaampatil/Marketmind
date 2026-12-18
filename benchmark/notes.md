@@ -4,9 +4,19 @@
 - **Competitors.** This is the least reliable area. Many listed companies are only inferred from similar work, and the order is not the order of importance. Suppliers can appear as rivals: L'Oréal and Shiseido were listed for Sephora. Caterpillar's list included Harley-Davidson and General Dynamics.
 - **Marks are generous for competitors.** One expected name among the first three is enough, and names are matched by parts of words.
 - **A VERIFIED figure can still be the wrong one.** Target's figures for 2023 were marked VERIFIED, but came from the year that Target calls 2022. This was fixed by reading the year's name from the filings. Other mix-ups of this kind are possible.
+- **Reference answers age.** On 16 December 2026 the World Bank revised UAE growth for 2024 from 3.99% to 6.56%, which matches the IMF. MarketMind now reports 6.56% as VERIFIED, and the benchmark marks it wrong against the ministry's 4.0% from June 2025. Which figure is current needs checking with the UAE's own statistics, so this reference needs review. It was not changed to make the answer pass.
 - **Official company figures** exist only for companies that file in the US.
 - **Outages.** The World Bank was slow or down for part of the testing day. MarketMind then uses other sources, and fewer figures can be compared.
-- **One day, one judge.** All runs took place on the same day, and the same AI assistant wrote the code, the questions and the scoring.
+- **One day, one judge.** All runs took place on 17 and 18 December 2026, and the same AI assistant wrote the code, the questions and the scoring.
+
+## What the staging tests changed
+
+| Found | Fix |
+| --- | --- |
+| "Zara" was not found, and "Dove" returned Dover, the US state capital | Wikipedia's search is asked when Wikidata's top ten have no business with that name |
+| "Recent" in "Recent news about…" was taken for a company | Common opening words are ignored |
+| A question about an industry without a country was refused | An industry is enough, and the answer says that figures need a country |
+| Academic papers were not fetched when asked for | They are fetched when papers or studies are mentioned |
 
 ## What the tests changed
 

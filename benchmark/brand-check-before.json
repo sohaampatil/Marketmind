@@ -1,0 +1,153 @@
+{
+  "brands": [
+    {
+      "name": "Zara",
+      "ok": false,
+      "found": "company_not_found"
+    },
+    {
+      "name": "Gap",
+      "ok": true,
+      "found": "Gap Inc. — American multinational clothing and accessories retailer"
+    },
+    {
+      "name": "Shell",
+      "ok": true,
+      "found": "Shell — British multinational oil and gas company"
+    },
+    {
+      "name": "Mango",
+      "ok": true,
+      "found": "Mango — clothing design and manufacturing company"
+    },
+    {
+      "name": "Dove",
+      "ok": false,
+      "found": "Dover — capital city of the U.S. state of Delaware and seat of Kent County"
+    },
+    {
+      "name": "Target",
+      "ok": true,
+      "found": "Target Corporation — American retailer and supermarket chain"
+    },
+    {
+      "name": "Apple",
+      "ok": true,
+      "found": "Apple Inc. — American multinational technology company based in Cupertino, California"
+    },
+    {
+      "name": "Orange",
+      "ok": true,
+      "found": "Orange — French multinational telecommunications enterprise"
+    },
+    {
+      "name": "Puma",
+      "ok": true,
+      "found": "Puma — German multinational corporation"
+    },
+    {
+      "name": "Amazon",
+      "ok": true,
+      "found": "Amazon — American multinational technology company"
+    },
+    {
+      "name": "Oracle",
+      "ok": true,
+      "found": "Oracle Corporation — American multinational computer corporation"
+    },
+    {
+      "name": "Corona",
+      "ok": false,
+      "found": "company_not_found"
+    },
+    {
+      "name": "Subway",
+      "ok": true,
+      "found": "Subway — American sandwich restaurant chain"
+    },
+    {
+      "name": "Nike",
+      "ok": true,
+      "found": "Nike — American athletic equipment company"
+    },
+    {
+      "name": "Gucci",
+      "ok": true,
+      "found": "Gucci — Italian luxury fashion house based in Florence, Italy"
+    },
+    {
+      "name": "Uber",
+      "ok": true,
+      "found": "Uber — peer-to-peer ridesharing, food delivery, and transportation network company headquartered in San Francisco, California"
+    },
+    {
+      "name": "Lego",
+      "ok": true,
+      "found": "The Lego Group — Danish toy manufacturer best known for interlocking-brick construction toys"
+    },
+    {
+      "name": "Chanel",
+      "ok": true,
+      "found": "Chanel — French fashion house"
+    },
+    {
+      "name": "Rolex",
+      "ok": true,
+      "found": "Rolex — Swiss luxury watch designer and manufacturer"
+    },
+    {
+      "name": "Ikea",
+      "ok": true,
+      "found": "IKEA — Swedish multinational furniture store chain"
+    }
+  ],
+  "fake": [
+    {
+      "name": "Glimmerwick Foods",
+      "ok": true,
+      "status": "company_not_found"
+    },
+    {
+      "name": "Zomblewick Textiles",
+      "ok": true,
+      "status": "company_not_found"
+    },
+    {
+      "name": "Qzxvplo Nonexistent Ltd",
+      "ok": true,
+      "status": "company_not_found"
+    }
+  ],
+  "questions": [
+    {
+      "question": "What do customers think of Zara and how well known is the brand?",
+      "ok": false,
+      "result": "insufficient_evidence; company null; industry null; papers 0; failed []; gaps Zara / Customer opinion"
+    },
+    {
+      "question": "Who owns Zara and where is it based?",
+      "ok": false,
+      "result": "insufficient_evidence; company null; industry null; papers 0; failed []; gaps Zara"
+    },
+    {
+      "question": "Find recent news and academic papers about electric vehicle batteries",
+      "ok": false,
+      "result": "ERROR No country or company was recognised in the question. Add one in the 'country' or 'company' field, such as India or Infosys."
+    },
+    {
+      "question": "Recent academic research on electric vehicles in India",
+      "ok": false,
+      "result": "partial_evidence; company null; industry Electric vehicles; papers 0; failed [\"GDELT\",\"World Bank Open Data\"]; gaps Recent"
+    },
+    {
+      "question": "Academic studies about the airline industry in Brazil",
+      "ok": false,
+      "result": "partial_evidence; company null; industry Airlines; papers 0; failed []; gaps Academic"
+    },
+    {
+      "question": "Latest trends in the cosmetics industry",
+      "ok": false,
+      "result": "ERROR No country or company was recognised in the question. Add one in the 'country' or 'company' field, such as India or Infosys."
+    }
+  ]
+}

@@ -57,6 +57,7 @@ const NOT_NAMES = new Set(
     "tell give show find list compare explain analyse analyze research describe identify summarise summarize write make create use using please i we my our your their its " +
     "tam sam som swot pestle pest gdp usd eur aed inr gbp b2b b2c saas ai it cagr kpi roi nps ceo market industry sector company companies competitor competitors " +
     "competition rival rivals revenue growth business top main biggest largest latest current marketmind europe asia africa gcc mena middle east " +
+    "recent recently academic scientific scholarly papers studies statistics stats trends summary " +
     "january february march april may june july august september october november december q1 q2 q3 q4 net total annual").split(" "),
 );
 
@@ -109,6 +110,7 @@ export interface Understood {
   /** True if nothing that was asked for is covered. */
   onlyUnavailable: boolean;
   wantsNews: boolean;
+  wantsPapers: boolean;
   wantsForecast: boolean;
   notes: string[];
 }
@@ -165,6 +167,7 @@ export function understand({ question, company, country, industry, topics }: Que
     unavailable: unavailable.map(({ item, reason }) => ({ item, reason })),
     onlyUnavailable,
     wantsNews: /\b(news|recent(ly)?|latest (news|developments|trends)|trends?|happening)\b/i.test(text),
+    wantsPapers: /\b(academic|scientific|scholarly|papers?|studies|study|journals?|literature|peer[- ]reviewed)\b/i.test(text),
     wantsForecast: /\b(forecast\w*|outlook|next year|project(ed|ion)s?|future|expected)\b/i.test(text),
     notes,
   };
@@ -219,7 +222,7 @@ export function planSources(asked: Understood, company: { hasFilings: boolean; a
   consider("world_bank", needsCountry, (needsCompetitors ? 3 : 8) * (asked.period ? 2 : 1), "A second set of country figures to compare with the IMF, and internet use.", noCountry);
   consider("un_comtrade", needsCountry && wants("market", "growth") && Boolean(industry?.hs), 4, "Imports and exports of the industry's goods.",
     industry && !industry.hs ? "This industry sells services, which customs records do not cover." : noIndustry);
-  consider("openalex", Boolean(industry) && wants("consumer", "growth"), 1, "Academic papers to read. Their findings are not used.", "Not needed for this question.");
+  consider("openalex", Boolean(industry) && (asked.wantsPapers || wants("consumer", "growth")), 1, "Academic papers to read. Their findings are not used.", industry ? "Not needed for this question." : "No industry was recognised in the question.");
   consider("enterprise_surveys", needsCountry && wants("growth"), 1, "Which business surveys exist for the country.", "Not needed for this question.");
   consider("gdelt", (asked.wantsNews || wants("brand")) && Boolean(company || industry), 1, "Recent headlines to read. They are not used as evidence.", "The question does not ask about news.");
   consider("companies_house", Boolean(company) && countryCode === "GB", 1, "The official UK register.", "It only covers companies in the United Kingdom.");

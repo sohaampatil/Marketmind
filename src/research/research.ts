@@ -105,12 +105,18 @@ export async function research(input: Question) {
     Object.assign(asked, { countryCode, countryName });
     if (countryCode && wants("market", "consumer", "growth")) limitations.push(`No country was given, so ${home} was used, where the company is based.`);
   }
-  const [unknownName] = companyName ? [] : findNameCandidates(input.question);
+  const [guess] = companyName ? [] : findNameCandidates(input.question);
+  // "Recent news about..." starts with a capital only because it starts the sentence.
+  const isOnlyFirstWord = guess !== undefined && !/\s/.test(guess) && input.question.trimStart().startsWith(guess);
+  const unknownName = guess && !isOnlyFirstWord ? guess : undefined;
   if (unknownName && !lookupProblem) {
     notAvailable.push({ item: unknownName, reason: "It was not recognised as a company. If it is one, give its full name in the 'company' field." });
   }
-  if (!companyName && !asked.countryCode && !unknownName && !lookupProblem && asked.unavailable.length === 0) {
-    throw new InputError("No country or company was recognised in the question. Add one in the 'country' or 'company' field, such as India or Infosys.");
+  if (!companyName && !asked.countryCode && !asked.industry && !unknownName && !lookupProblem && asked.unavailable.length === 0) {
+    throw new InputError("No country, industry or company was recognised in the question. Add one in the 'country', 'industry' or 'company' field, such as India, airlines or Infosys.");
+  }
+  if (!asked.countryCode && !companyName && asked.industry) {
+    notAvailable.push({ item: `Figures for ${asked.industry.name.toLowerCase()}`, reason: "Official industry statistics are published country by country. Name a country to get them." });
   }
 
   const plan = planSources(asked, profile ? { hasFilings: Boolean(profile.company.identifiers.sec_cik), alreadyUsed: requestsUsed() } : null);

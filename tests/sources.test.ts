@@ -125,6 +125,18 @@ describe("research", () => {
     expect(result.plan.sources_failed.length).toBeGreaterThan(2);
   });
 
+  it("answers about an industry without a country, and says that figures need one", async () => {
+    replies.set("api.openalex.org", () => ({
+      results: [{ id: "https://openalex.org/W1", title: "Battery ageing in electric vehicles", doi: "https://doi.org/10.1/x", publication_date: "2024-01-01", cited_by_count: 5, primary_location: null }],
+    }));
+    const result = await withRequestScope(() => research({ question: "Recent academic papers and news about electric vehicles" }));
+    expect(result.understood_as).toMatchObject({ company: null, country: null, industry: "Electric vehicles" });
+    expect(result.further_reading.papers.map(({ title }) => title)).toEqual(["Battery ageing in electric vehicles"]);
+    // Nothing is claimed from the papers, and "Recent" is not reported as an unknown company.
+    expect(result.claims).toEqual([]);
+    expect(result.not_available.map(({ item }) => item)).toEqual(["Figures for electric vehicles"]);
+  });
+
   it("asks for a company or country when it has neither", async () => {
     await expect(withRequestScope(() => research({ question: "how is business these days?" }))).rejects.toThrow("Add one");
   });

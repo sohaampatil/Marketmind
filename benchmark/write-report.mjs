@@ -24,6 +24,11 @@ const sample = ["company_figures", "country_figures", "false_claims", "unanswera
   results.filter((result) => result.category === category && result.outcome === "correct").slice(0, 2),
 );
 const COMPARED = ["company_figures", "country_figures", "competitors"];
+const staging = { main: load("./results-staging-main.json"), 1: load("./results-staging-fresh-1.json"), 2: load("./results-staging-fresh-2.json") };
+const cutOff = load("./staging-cut-off.json");
+const brands = { before: load("./brand-check-before.json"), after: load("./brand-check-after.json") };
+const passed = (list) => `${list.filter(({ ok }) => ok).length} of ${list.length}`;
+const stagingRow = (label, { summary: { total } }, cut) => [label, total.questions, total.correct, total.wrong, total.not_answered, cut];
 
 const page = `# MarketMind accuracy report
 
@@ -54,6 +59,47 @@ ${table(
 )}
 
 Only the "First run" column for the unseen sets says how MarketMind does on new questions. The last column shows that the faults found were fixed, and not how accurate it is. The latest fixes have not been measured on new questions.
+
+## Staging server, ${staging[2].summary.run_at.slice(0, 10)}
+
+All three sets were put again to the staging server after the fixes for brand names and question wording. Cloudflare cut off some replies, because the free plan limits processing time (see the system audit). A cut-off reply arrives empty and counts as not answered.
+
+${table(
+  ["Question set", "Questions", "Correct", "Wrong", "Not answered", "Of these, cut off by Cloudflare"],
+  [stagingRow("Development set", staging.main, cutOff.main), stagingRow("First unseen set", staging[1], cutOff["fresh-1"]), stagingRow("Second unseen set", staging[2], cutOff["fresh-2"])],
+)}
+
+These sets had already been used to find and fix faults, so they show that nothing broke, and not how accurate MarketMind is on new questions.
+
+${(() => {
+  const wrong = [staging.main, staging[1], staging[2]].flatMap(({ results }) => results.filter(({ outcome }) => outcome === "wrong"));
+  return wrong.length === 0
+    ? "No answer was wrong."
+    : `Wrong answers:\n\n${table(["Question", "Expected", "Returned"], wrong.map(({ question, expected, detail }) => [question, [expected ?? "Supported"].flat().join(", ").slice(0, 90), short(detail)]))}`;
+})()}
+
+${cutOff.note}
+
+### Brand names and question wording
+
+A fixed list was put to the staging server before and after the fixes. It was chosen before the fixes were deployed. Three checks of the description were too strict and failed correct matches for Puma, Oracle and Nike. They were corrected, and the corrected checks are used for both runs.
+
+${table(
+  ["Check", "Before", "After"],
+  [
+    ["Well-known brands found as the right company", passed(brands.before.brands), passed(brands.after.brands)],
+    ["Made-up company names correctly not found", passed(brands.before.fake), passed(brands.after.fake)],
+    ["Questions about news, papers and industries handled", passed(brands.before.questions), passed(brands.after.questions)],
+  ],
+)}
+
+${table(
+  ["Brand", "Before", "After"],
+  brands.before.brands
+    .map((old, index) => [old, brands.after.brands[index]])
+    .filter(([old, now]) => !old.ok || !now.ok)
+    .map(([old, now]) => [old.name, short(old.found, 90), short(now.found, 90)]),
+)}
 
 ## Before and after
 
