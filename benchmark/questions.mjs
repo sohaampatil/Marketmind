@@ -37,7 +37,11 @@ export const MAIN_QUESTIONS = [
   country("What was the population of China in 2023?", "China", "population", "2023", 1409.67e6, "National Bureau of Statistics of China"),
   country("What was the population of Singapore in 2023?", "Singapore", "population", "2023", 5.92e6, "Singapore Department of Statistics"),
   country("What was the population of Australia in 2023?", "Australia", "population", "2023", 26.97e6, "Centre for Population, 31 December 2023"),
-  country("How fast did the UAE economy grow in 2024?", "United Arab Emirates", "gdp_growth", "2024", 4.0, "UAE Ministry of Economy, 15 June 2025"),
+  // Until 19 December 2026 the reference was 4.0 (UAE Ministry of Economy, 15 June 2025). Changed at the owner's request
+  // after the World Bank revised its figure on 16 December 2026 to 6.561, which matches the IMF.
+  // Unlike the other references, this one comes from a source MarketMind itself uses, so this question now checks that
+  // the figure is reported faithfully, not that it agrees with an independent source.
+  country("How fast did the UAE economy grow in 2024?", "United Arab Emirates", "gdp_growth", "2024", 6.56, "World Bank WDI NY.GDP.MKTP.KD.ZG, updated 16 December 2026 (6.561%)"),
 
   ...["India", "the UAE", "Germany"].map((place) => ({ category: "freshness", question: `What is the latest GDP of ${place}?`, metric: "gdp" })),
 
