@@ -1,3 +1,5 @@
+import { noteCache } from "./request-scope";
+
 /**
  * A small temporary memory for recent results. Cloudflare may clear it at any
  * time, so it only reduces repeat requests and is never relied on for storage.
@@ -12,12 +14,11 @@ export class TtlCache<T> {
 
   get(key: string): T | undefined {
     const entry = this.entries.get(key);
-    if (!entry) return undefined;
-    if (entry.expiresAt <= Date.now()) {
-      this.entries.delete(key);
-      return undefined;
-    }
-    return entry.value;
+    // An expired entry is never returned, so old data is not passed off as new.
+    if (entry && entry.expiresAt <= Date.now()) this.entries.delete(key);
+    const found = entry && entry.expiresAt > Date.now() ? entry.value : undefined;
+    noteCache(found !== undefined);
+    return found;
   }
 
   set(key: string, value: T): void {

@@ -1,7 +1,7 @@
 import { bookTurn, recordOutcome } from "../data-sources/health";
 import { readSetting, sourceForHost } from "../data-sources/registry";
 import { ProviderError } from "./errors";
-import { shareRunning, useRequest } from "./request-scope";
+import { noteDownload, shareRunning, useRequest } from "./request-scope";
 
 /**
  * Tells each service which app is calling. Wikidata and Wikipedia allow about 10 requests a minute
@@ -166,7 +166,9 @@ async function contact(url: URL, options: FetchJsonOptions): Promise<unknown> {
       );
     }
 
-    const data: unknown = JSON.parse(await readLimitedText(response.body, maxBytes));
+    const text = await readLimitedText(response.body, maxBytes);
+    noteDownload(url.hostname, text.length);
+    const data: unknown = JSON.parse(text);
     if (isBusy(data)) throw new TemporaryError(provider, "unavailable", `${provider} is too busy. Try again in a minute.`);
     return data;
   } catch (error) {

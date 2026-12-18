@@ -7,6 +7,16 @@ interface Scope {
   /** Requests still running, so that two parts of one answer can share them. */
   running: Map<string, Promise<unknown>>;
   used: number;
+  /** Counted for the logs only. Never includes what was searched for. */
+  stats: RequestStats;
+}
+
+export interface RequestStats {
+  cache_hits: number;
+  cache_misses: number;
+  bytes: number;
+  /** Requests made to each host. */
+  hosts: Record<string, number>;
 }
 
 const storage = new AsyncLocalStorage<Scope>();
@@ -16,7 +26,7 @@ const storage = new AsyncLocalStorage<Scope>();
  * Cloudflare does not let one caller wait for another caller's request.
  */
 export const withRequestScope = <T>(work: () => Promise<T>): Promise<T> =>
-  storage.getStore() ? work() : storage.run({ running: new Map(), used: 0 }, work);
+  storage.getStore() ? work() : storage.run({ running: new Map(), used: 0, stats: { cache_hits: 0, cache_misses: 0, bytes: 0, hosts: {} } }, work);
 
 export function shareRunning<T>(key: string, start: () => Promise<T>): Promise<T> {
   const scope = storage.getStore();
@@ -38,3 +48,17 @@ export function useRequest(): boolean {
 }
 
 export const requestsUsed = (): number => storage.getStore()?.used ?? 0;
+
+export const requestStats = (): RequestStats | null => storage.getStore()?.stats ?? null;
+
+export function noteCache(hit: boolean): void {
+  const stats = storage.getStore()?.stats;
+  if (stats) stats[hit ? "cache_hits" : "cache_misses"] += 1;
+}
+
+export function noteDownload(host: string, bytes: number): void {
+  const stats = storage.getStore()?.stats;
+  if (!stats) return;
+  stats.bytes += bytes;
+  stats.hosts[host] = (stats.hosts[host] ?? 0) + 1;
+}
