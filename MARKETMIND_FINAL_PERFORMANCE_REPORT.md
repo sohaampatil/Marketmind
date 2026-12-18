@@ -18,7 +18,7 @@ All runs use the 65-question benchmark against the live public sources. The netw
 ## Time per question (as seen by the benchmark client)
 
 | | A (morning) | B (before, slow network) | C (local, slow network) | **D (after, staging)** | **E (production)** |
-|---|---|---|---|---|
+|---|---|---|---|---|---|
 | Mean | 3 460 ms | 10 184 ms | 8 805 ms | **5 431 ms** | **5 233 ms** |
 | Median | 1 723 ms | 4 950 ms | 4 022 ms | **2 577 ms** | **2 516 ms** |
 | p95 | 13 528 ms | 30 655 ms | 35 998 ms | **17 835 ms** | **16 298 ms** |
