@@ -12,6 +12,7 @@ Date: 18 December 2026. Only measured numbers are given. Where a comparison is n
 | C | `03c3e0e` plus F11 | Wrangler's local runtime on this computer | 12:10 | none (local log only) |
 | **D** | **`376639d` (final), version `27715c0a`** | **Staging** | **16:03** | **68 of 68** |
 | **E** | **same code, version `f8c6aca2`** | **Production** | **19:11** | **65 of 65** |
+| **F** | **same code, version `f8c6aca2`, new UAE reference** | **Production** | **23:17** | **66 of 66** |
 
 All runs use the 65-question benchmark against the live public sources. The network on this computer was very slow from about 11:00 to 15:00 UTC, which affects runs B and C.
 
@@ -36,7 +37,7 @@ Most of this time is spent waiting for public sources (Cloudflare's own measure 
 | Reused copies, `verify_claims` | n=15, mean 35, median 23 ms | n=15, mean 38, median 20 ms |
 | Replies cut off by Cloudflare | — | **0 of 68** |
 
-On production (run E): all 65 calls, mean 51, median 38, p95 128, max 167 ms; **0 of 65 cut off**. E has one call per question; D's 68 include questions the benchmark asked again after a busy source.
+On production (run E): all 65 calls, mean 51, median 38, p95 128, max 167 ms; **0 of 65 cut off**. Run F, a second production run: time per question mean 5 258, median 1 475, p95 22 717, slowest 27 501 ms; processing on Cloudflare mean 21, median 11, p95 76, max 94 ms over 66 calls, **0 cut off**; 9 outside requests per call on average; 61.3% of lookups reused data kept in memory. Its processing figures are lower than in E; more reuse of data in memory explains part of that, and Cloudflare's own measurement varies between runs, so treat the difference with care. E has one call per question; D's 68 include questions the benchmark asked again after a busy source.
 
 The new code costs about 12 ms more at the median for `research_question` on a reused server copy. That is likely the extra work to build the completeness record and the corporate groups, and larger replies. `verify_claims` and fresh copies show no increase. Run P covered only part of the question set, so the size of the increase is approximate. The free plan's nominal limit is 10 ms; every version since the first exceeds it and relies on Cloudflare enforcing it loosely, as recorded in the first audit (problem 16). No reply was cut off in run D.
 
