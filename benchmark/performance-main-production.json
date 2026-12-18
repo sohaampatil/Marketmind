@@ -1,0 +1,66 @@
+{
+  "label": "production",
+  "run_at": "2026-12-18T19:22:42.340Z",
+  "accuracy": {
+    "questions": 65,
+    "correct": 64,
+    "wrong": 1,
+    "not_answered": 0,
+    "answered": 65
+  },
+  "citations": {
+    "factual_claims": 350,
+    "coverage": 1,
+    "precision": 1,
+    "unsupported_claims": 0,
+    "figures_with_a_period": "218 of 218"
+  },
+  "time_per_question_ms": {
+    "mean": 5233,
+    "median": 2516,
+    "p95": 16298,
+    "max": 42947
+  },
+  "cloudflare": {
+    "tool_calls": 65,
+    "cut_off": 0,
+    "processing_ms": {
+      "mean": 51,
+      "median": 38,
+      "p95": 128,
+      "max": 167
+    },
+    "wall_ms": {
+      "mean": 4758,
+      "median": 1936,
+      "p95": 15846,
+      "max": 42413
+    }
+  },
+  "requests": {
+    "per_tool_call": {
+      "mean": 11,
+      "median": 11,
+      "p95": 23,
+      "max": 27
+    },
+    "total": 735,
+    "by_host": {
+      "www.wikidata.org": 95,
+      "query.wikidata.org": 114,
+      "data.sec.gov": 96,
+      "en.wikipedia.org": 129,
+      "api.worldbank.org": 152,
+      "rplumber.ilo.org": 43,
+      "api.imf.org": 23,
+      "api.gdeltproject.org": 1,
+      "comtradeapi.un.org": 4
+    },
+    "kilobytes_per_tool_call": 120
+  },
+  "cache": {
+    "hits": 2125,
+    "misses": 1645,
+    "hit_rate": 0.5636604774535809
+  }
+}

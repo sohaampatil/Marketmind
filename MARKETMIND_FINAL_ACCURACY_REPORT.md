@@ -8,21 +8,23 @@ The 65-question benchmark in [benchmark/questions.mjs](benchmark/questions.mjs) 
 
 ## Before and after
 
-| | Before | After (local) | **After (staging)** |
-|---|---|---|---|
-| Code | commit `5489c39` | commit `03c3e0e` plus F11 | commit `376639d` (final) |
-| Where it ran | Staging, version `3ab5a3b7` | Wrangler's local Worker runtime, same live sources | **Staging, version `27715c0a`** |
-| When (UTC) | 11:39 | 12:10 | 16:03 |
-| Correct | 62 | 64 | **64** |
-| Wrong | 1 | 1 | 1 |
-| Not answered | 2 | 0 | 0 |
-| Factual claims with a source and quoted evidence | 334 of 334 | 356 of 356 | 356 of 356 |
-| Figures whose number appears in the quoted evidence | 208 of 208 | 220 of 220 | 220 of 220 |
-| Figures with a reporting period | 208 of 208 | 220 of 220 | 220 of 220 |
-| Expected competitors among the first three (24 slots) | 18 | 19 | 18 |
-| Questions re-asked by the benchmark after a busy source | 9 | 5 | 4 |
+| | Before | After (local) | **After (staging)** | **Production** |
+|---|---|---|---|---|
+| Code | commit `5489c39` | commit `03c3e0e` plus F11 | commit `376639d` (final) | same code (`main` at `18a707b`) |
+| Where it ran | Staging, version `3ab5a3b7` | Wrangler's local Worker runtime, same live sources | **Staging, version `27715c0a`** | **Production, version `f8c6aca2`** |
+| When (UTC) | 11:39 | 12:10 | 16:03 | 19:11 |
+| Correct | 62 | 64 | **64** | **64** |
+| Wrong | 1 | 1 | 1 | 1 (the same UAE question) |
+| Not answered | 2 | 0 | 0 | 0 |
+| Factual claims with a source and quoted evidence | 334 of 334 | 356 of 356 | 356 of 356 | 350 of 350 |
+| Figures whose number appears in the quoted evidence | 208 of 208 | 220 of 220 | 220 of 220 | 218 of 218 |
+| Figures with a reporting period | 208 of 208 | 220 of 220 | 220 of 220 | 218 of 218 |
+| Expected competitors among the first three (24 slots) | 18 | 19 | 18 | 17 |
+| Questions re-asked by the benchmark after a busy source | 9 | 5 | 4 | 0 |
 
 By group, after on staging: company figures 13/13, country figures 10/11, freshness 3/3, true claims 6/6, false claims 10/10, competitors 8/8, cannot-be-answered 10/10, calculations 4/4. The local and staging runs of the new code agree on every graded answer.
+
+On production (run at 19:11 UTC on 18 December 2026, just after midnight on 19 December in Indian time) every group scored the same as on staging. Seven of the eight competitor lists were identical to staging. Mastercard's list had 3 names instead of 8, and that call took 21 seconds; Cloudflare's log shows Wikidata and Wikipedia busy or timing out during that part of the run, but cannot tie a failure to that one call. Asked again twice afterwards, production gave the same 8 names as staging, COMPLETE. The run also had fewer claims (350) because shorter answers came back while sources were busy; none of them lacked a source. Files: [benchmark/investigation/final-results-production.json](benchmark/investigation/final-results-production.json), [benchmark/performance-main-production.json](benchmark/performance-main-production.json).
 
 **How to read this.** The two "not answered" before were Nike net income and Meta revenue. Both failed with "fetch failed" on the client side: the network on this computer dropped the request, and MarketMind never answered. Both were answered correctly after. The difference between 62 and 64 is therefore network luck, not an accuracy gain. The fair conclusion is: **no question got worse, and the new failure reporting did not change any graded answer.**
 

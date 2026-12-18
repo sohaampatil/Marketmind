@@ -11,17 +11,18 @@ Date: 18 December 2026. Only measured numbers are given. Where a comparison is n
 | B | `5489c39`, version `3ab5a3b7` | Staging | 11:39 | 5 of 65 (the log connection dropped) |
 | C | `03c3e0e` plus F11 | Wrangler's local runtime on this computer | 12:10 | none (local log only) |
 | **D** | **`376639d` (final), version `27715c0a`** | **Staging** | **16:03** | **68 of 68** |
+| **E** | **same code, version `f8c6aca2`** | **Production** | **19:11** | **65 of 65** |
 
 All runs use the 65-question benchmark against the live public sources. The network on this computer was very slow from about 11:00 to 15:00 UTC, which affects runs B and C.
 
 ## Time per question (as seen by the benchmark client)
 
-| | A (morning) | B (before, slow network) | C (local, slow network) | **D (after, staging)** |
+| | A (morning) | B (before, slow network) | C (local, slow network) | **D (after, staging)** | **E (production)** |
 |---|---|---|---|---|
-| Mean | 3 460 ms | 10 184 ms | 8 805 ms | **5 431 ms** |
-| Median | 1 723 ms | 4 950 ms | 4 022 ms | **2 577 ms** |
-| p95 | 13 528 ms | 30 655 ms | 35 998 ms | **17 835 ms** |
-| Slowest | 18 635 ms | 57 990 ms | 58 553 ms | **34 324 ms** |
+| Mean | 3 460 ms | 10 184 ms | 8 805 ms | **5 431 ms** | **5 233 ms** |
+| Median | 1 723 ms | 4 950 ms | 4 022 ms | **2 577 ms** | **2 516 ms** |
+| p95 | 13 528 ms | 30 655 ms | 35 998 ms | **17 835 ms** | **16 298 ms** |
+| Slowest | 18 635 ms | 57 990 ms | 58 553 ms | **34 324 ms** | **42 947 ms** |
 
 Most of this time is spent waiting for public sources (Cloudflare's own measure of time per call in run D: median 2 015 ms, of which processing is under 0.2 s). The differences between runs follow the network and the sources' load at the time, so no speed-up or slow-down of the code is claimed from them.
 
@@ -34,6 +35,8 @@ Most of this time is spent waiting for public sources (Cloudflare's own measure 
 | Reused copies, `research_question` | n=18, mean 46, median 35 ms | n=38, mean 64, median 47 ms |
 | Reused copies, `verify_claims` | n=15, mean 35, median 23 ms | n=15, mean 38, median 20 ms |
 | Replies cut off by Cloudflare | — | **0 of 68** |
+
+On production (run E): all 65 calls, mean 51, median 38, p95 128, max 167 ms; **0 of 65 cut off**. E has one call per question; D's 68 include questions the benchmark asked again after a busy source.
 
 The new code costs about 12 ms more at the median for `research_question` on a reused server copy. That is likely the extra work to build the completeness record and the corporate groups, and larger replies. `verify_claims` and fresh copies show no increase. Run P covered only part of the question set, so the size of the increase is approximate. The free plan's nominal limit is 10 ms; every version since the first exceeds it and relies on Cloudflare enforcing it loosely, as recorded in the first audit (problem 16). No reply was cut off in run D.
 
