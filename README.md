@@ -121,6 +121,11 @@ The rest of the answer explains what was not counted:
 - `similar_companies_elsewhere`: companies that do the same thing but were not found to work in the same country. They are not competitors
 - `left_out`: companies that have probably closed, belong to the same group, or are the parent of a company already listed. For example, Eternal Limited owns Zomato, so only Zomato is listed
 - `owned_by`: the owner, where Wikipedia names one
+- `wikidata_id`: each company's Wikidata id, which stays the same when names differ
+- `completeness`: `complete` when every source answered. `incomplete` when one failed, so a short list may be missing competitors; `search_details.sources_failed` names the source. Asking again a minute later usually helps
+- `search_details`: when the search ran, the Wikidata ids it used, and its limits (10 competitors, 500 companies per category search and so on)
+
+The same data always gives the same list in the same order. Equal scores are ordered by Wikidata id.
 
 ### `generate_research_report`
 
@@ -199,6 +204,7 @@ The server understands the question, picks sources, collects and compares figure
 - [System audit](MARKETMIND_SYSTEM_AUDIT.md): what was wrong in version 0.1.0
 - [Performance report](MARKETMIND_PERFORMANCE_REPORT.md): processing time, requests and caching, measured before and after
 - [Extraction test](MARKETMIND_EXTRACTION_TEST.md): reading less data for competitor research, measured and reverted
+- [Performance investigation](MARKETMIND_PERFORMANCE_INVESTIGATION.md): where Cloudflare's processing time goes, and why competitor lists changed between runs
 
 ## Limitations
 

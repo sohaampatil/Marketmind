@@ -1,0 +1,7 @@
+{
+ "note": "10 fresh Node processes on the development computer, alternating old and new code, 18 Dec 2026. Each answered Burger King, Pfizer and Hilton in that order from the same recorded outside replies. Whole-request time in ms. Answer hashes (sha256 of the reply without retrieval times, first 12 characters) were identical in all runs.",
+ "old_code": { "Burger King": [424, 433, 427, 437, 429], "Pfizer": [61, 67, 60, 57, 57], "Hilton": [214, 194, 180, 179, 176] },
+ "new_code": { "Burger King": [391, 372, 417, 375, 409], "Pfizer": [53, 58, 62, 54, 54], "Hilton": [40, 38, 44, 40, 42] },
+ "answer_hashes": { "Burger King": "5a31a80c87ec", "Pfizer": "94872ae95e1a", "Hilton": "b9a5dcac0aec" },
+ "wikidata_search_time_s": { "note": "6 identical category searches each way, alternating", "sorted_by_relevance": [0.950, 1.069, 1.162, 1.217, 1.263, 1.390], "sorted_by_incoming_links": [1.036, 1.043, 1.122, 1.278, 1.347, 1.420] }
+}

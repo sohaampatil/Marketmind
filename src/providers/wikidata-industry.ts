@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { TtlCache } from "../utils/cache";
+import { byEntityId, sortedIds } from "../utils/entity-id";
 import { fetchJson } from "../utils/http";
 import { parseReply } from "../utils/parse-reply";
 import { cleanText } from "../utils/validation";
@@ -7,10 +8,10 @@ import { cleanText } from "../utils/validation";
 const PROVIDER = "Wikidata";
 const API_URL = "https://www.wikidata.org/w/api.php";
 const QUERY_URL = "https://query.wikidata.org/sparql";
-// The most that Wikidata returns in one search.
-const MAX_COMPANIES_CHECKED = 500;
+// The most that Wikidata returns in one search. Beyond this, the most linked-to entries are kept.
+export const MAX_COMPANIES_CHECKED = 500;
 // Only the best known of those are described, because describing hundreds is slow.
-const MAX_COMPANIES_DESCRIBED = 100;
+export const MAX_COMPANIES_DESCRIBED = 100;
 const MAX_ROWS = 2000;
 const HOUR_MS = 60 * 60 * 1000;
 const ORGANISATION_TYPE = /\b(company|companies|business|enterprise|institution|organi[sz]ation|firm|stores?)\b/i;
@@ -92,6 +93,10 @@ async function findTerms(term: string) {
   return search;
 }
 
+/**
+ * Lists entries matching a search. Sorting by relevance gave a different set of 500 out of 1,137 matches from one
+ * identical request to the next, so the most linked-to entries are asked for, which is the same set every time.
+ */
 function searchItems(query: string, limit: number) {
   return callApi(searchSchema, {
     action: "query",
@@ -99,6 +104,7 @@ function searchItems(query: string, limit: number) {
     srnamespace: "0",
     srprop: "",
     srlimit: String(limit),
+    srsort: "incoming_links_desc",
     srsearch: query,
   });
 }
@@ -138,7 +144,11 @@ export interface CompanyFilter {
 
 /** Lists companies matching any of the industries or types. Uses one search request and one small query. */
 export async function searchCompanies(filter: CompanyFilter): Promise<IndustryCompanies> {
-  const { industryIds, typeIds, countryIds, excludeIds = [] } = filter;
+  // The same ids in another order would be another search, and another entry in the cache.
+  const industryIds = sortedIds(filter.industryIds);
+  const typeIds = sortedIds(filter.typeIds);
+  const countryIds = sortedIds(filter.countryIds);
+  const excludeIds = sortedIds(filter.excludeIds ?? []);
   const result: IndustryCompanies = {
     totalListed: 0,
     companies: [],
@@ -166,7 +176,7 @@ export async function searchCompanies(filter: CompanyFilter): Promise<IndustryCo
   result.totalListed = query.searchinfo.totalhits - excluded;
   result.searchUrl = `https://www.wikidata.org/w/index.php?${new URLSearchParams({ search: statements, ns0: "1" })}`;
   if (companyIds.length > 0) {
-    const described = await describeCompanies(companyIds, filter);
+    const described = await describeCompanies(companyIds, { industryIds, typeIds, countryIds });
     result.companies = described.companies;
     result.partiallyRanked = described.truncated || result.totalListed > companyIds.length;
   }
@@ -205,10 +215,10 @@ async function describeCompanies(companyIds: string[], { industryIds, typeIds, c
   const query = `SELECT ?item ?itemLabel ?itemDescription ?prop ?industry ?industryLabel ?links WHERE {
   {
     SELECT ?item ?links WHERE {
-      VALUES ?item { ${list(companyIds)} }
+      VALUES ?item { ${list(sortedIds(companyIds))} }
       ?item wikibase:sitelinks ?links .
       ${inCountry}
-    } ORDER BY DESC(?links) LIMIT ${MAX_COMPANIES_DESCRIBED}
+    } ORDER BY DESC(?links) ?item LIMIT ${MAX_COMPANIES_DESCRIBED}
   }
   VALUES ?industry { ${list([...new Set([...industryIds, ...typeIds])])} }
   VALUES ?prop { wdt:P452 wdt:P31 }
@@ -249,8 +259,9 @@ async function describeCompanies(companyIds: string[], { industryIds, typeIds, c
     if (row.prop.value.endsWith("/P31") && typeIds.includes(industryId)) company.sharesType = true;
     companies.set(id, company);
   }
+  for (const company of companies.values()) company.matchedIndustries.sort();
   return {
-    companies: [...companies.values()].sort((a, b) => b.linkedPages - a.linkedPages || a.name.localeCompare(b.name)),
+    companies: [...companies.values()].sort((a, b) => b.linkedPages - a.linkedPages || a.name.localeCompare(b.name) || byEntityId(a.id, b.id)),
     truncated: rows.length >= MAX_ROWS,
   };
 }
@@ -273,7 +284,7 @@ const traitsSchema = z.object({
 
 /** Groups the facts into one row per entry and property, which keeps the reply small. */
 export async function getTraits(ids: string[]): Promise<Map<string, Traits>> {
-  const wanted = ids.filter((id) => /^Q\d+$/.test(id));
+  const wanted = sortedIds(ids.filter((id) => /^Q\d+$/.test(id)));
   const key = wanted.join();
   const cached = traitsCache.get(key);
   if (cached) return cached;
@@ -301,11 +312,12 @@ export async function getTraits(ids: string[]): Promise<Map<string, Traits>> {
       typeIds: [], typeLabels: [], industryIds: [], countryIds: [], ownerIds: [], isRegistered: false, isClosed: false,
     };
     traits.set(id, entry);
-    const values = row.ids.value.split(" ").filter(Boolean);
+    // Values joined by Wikidata come in no fixed order.
+    const values = row.ids.value.split(" ").filter(Boolean).sort(byEntityId);
     switch (row.prop.value.split("/").pop()) {
       case "P31":
         entry.typeIds = values;
-        entry.typeLabels = (row.labels?.value ?? "").split("|").filter(Boolean);
+        entry.typeLabels = (row.labels?.value ?? "").split("|").filter(Boolean).sort();
         break;
       case "P452":
         entry.industryIds = values;
@@ -324,6 +336,7 @@ export async function getTraits(ids: string[]): Promise<Map<string, Traits>> {
         entry.isRegistered = true;
     }
   }
+  for (const entry of traits.values()) entry.ownerIds = sortedIds(entry.ownerIds);
   traitsCache.set(key, traits);
   return traits;
 }

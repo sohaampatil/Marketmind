@@ -1,0 +1,637 @@
+{
+ "note": "Staging, new code, 18 Dec 2026. 10 tool lists, 10 status calls, 5 competitor questions each for Hilton, Burger King and Pfizer. client_ms is what the client measured, in the same order.",
+ "calls": [
+  {
+   "method": "tools/list",
+   "tool": null,
+   "cpu_ms": 25,
+   "worker_duration_ms": 25,
+   "outcome": "ok",
+   "copy_request_number": null,
+   "outside_requests": null,
+   "kilobytes": null,
+   "cache_hits": null
+  },
+  {
+   "method": "tools/list",
+   "tool": null,
+   "cpu_ms": 9,
+   "worker_duration_ms": 13,
+   "outcome": "ok",
+   "copy_request_number": null,
+   "outside_requests": null,
+   "kilobytes": null,
+   "cache_hits": null
+  },
+  {
+   "method": "tools/list",
+   "tool": null,
+   "cpu_ms": 8,
+   "worker_duration_ms": 8,
+   "outcome": "ok",
+   "copy_request_number": null,
+   "outside_requests": null,
+   "kilobytes": null,
+   "cache_hits": null
+  },
+  {
+   "method": "tools/list",
+   "tool": null,
+   "cpu_ms": 24,
+   "worker_duration_ms": 25,
+   "outcome": "ok",
+   "copy_request_number": null,
+   "outside_requests": null,
+   "kilobytes": null,
+   "cache_hits": null
+  },
+  {
+   "method": "tools/list",
+   "tool": null,
+   "cpu_ms": 6,
+   "worker_duration_ms": 7,
+   "outcome": "ok",
+   "copy_request_number": null,
+   "outside_requests": null,
+   "kilobytes": null,
+   "cache_hits": null
+  },
+  {
+   "method": "tools/list",
+   "tool": null,
+   "cpu_ms": 10,
+   "worker_duration_ms": 11,
+   "outcome": "ok",
+   "copy_request_number": null,
+   "outside_requests": null,
+   "kilobytes": null,
+   "cache_hits": null
+  },
+  {
+   "method": "tools/list",
+   "tool": null,
+   "cpu_ms": 27,
+   "worker_duration_ms": 27,
+   "outcome": "ok",
+   "copy_request_number": null,
+   "outside_requests": null,
+   "kilobytes": null,
+   "cache_hits": null
+  },
+  {
+   "method": "tools/list",
+   "tool": null,
+   "cpu_ms": 9,
+   "worker_duration_ms": 9,
+   "outcome": "ok",
+   "copy_request_number": null,
+   "outside_requests": null,
+   "kilobytes": null,
+   "cache_hits": null
+  },
+  {
+   "method": "tools/list",
+   "tool": null,
+   "cpu_ms": 6,
+   "worker_duration_ms": 7,
+   "outcome": "ok",
+   "copy_request_number": null,
+   "outside_requests": null,
+   "kilobytes": null,
+   "cache_hits": null
+  },
+  {
+   "method": "tools/list",
+   "tool": null,
+   "cpu_ms": 12,
+   "worker_duration_ms": 14,
+   "outcome": "ok",
+   "copy_request_number": null,
+   "outside_requests": null,
+   "kilobytes": null,
+   "cache_hits": null
+  },
+  {
+   "method": "tools/call",
+   "tool": "status",
+   "cpu_ms": 6,
+   "worker_duration_ms": 12,
+   "outcome": "ok",
+   "copy_request_number": null,
+   "outside_requests": 0,
+   "kilobytes": 0,
+   "cache_hits": 0
+  },
+  {
+   "method": "tools/call",
+   "tool": "status",
+   "cpu_ms": 9,
+   "worker_duration_ms": 10,
+   "outcome": "ok",
+   "copy_request_number": null,
+   "outside_requests": 0,
+   "kilobytes": 0,
+   "cache_hits": 0
+  },
+  {
+   "method": "tools/call",
+   "tool": "status",
+   "cpu_ms": 3,
+   "worker_duration_ms": 3,
+   "outcome": "ok",
+   "copy_request_number": null,
+   "outside_requests": 0,
+   "kilobytes": 0,
+   "cache_hits": 0
+  },
+  {
+   "method": "tools/call",
+   "tool": "status",
+   "cpu_ms": 4,
+   "worker_duration_ms": 4,
+   "outcome": "ok",
+   "copy_request_number": null,
+   "outside_requests": 0,
+   "kilobytes": 0,
+   "cache_hits": 0
+  },
+  {
+   "method": "tools/call",
+   "tool": "status",
+   "cpu_ms": 3,
+   "worker_duration_ms": 5,
+   "outcome": "ok",
+   "copy_request_number": null,
+   "outside_requests": 0,
+   "kilobytes": 0,
+   "cache_hits": 0
+  },
+  {
+   "method": "tools/call",
+   "tool": "status",
+   "cpu_ms": 5,
+   "worker_duration_ms": 5,
+   "outcome": "ok",
+   "copy_request_number": null,
+   "outside_requests": 0,
+   "kilobytes": 0,
+   "cache_hits": 0
+  },
+  {
+   "method": "tools/call",
+   "tool": "status",
+   "cpu_ms": 2,
+   "worker_duration_ms": 2,
+   "outcome": "ok",
+   "copy_request_number": null,
+   "outside_requests": 0,
+   "kilobytes": 0,
+   "cache_hits": 0
+  },
+  {
+   "method": "tools/call",
+   "tool": "status",
+   "cpu_ms": 2,
+   "worker_duration_ms": 2,
+   "outcome": "ok",
+   "copy_request_number": null,
+   "outside_requests": 0,
+   "kilobytes": 0,
+   "cache_hits": 0
+  },
+  {
+   "method": "tools/call",
+   "tool": "status",
+   "cpu_ms": 2,
+   "worker_duration_ms": 3,
+   "outcome": "ok",
+   "copy_request_number": null,
+   "outside_requests": 0,
+   "kilobytes": 0,
+   "cache_hits": 0
+  },
+  {
+   "method": "tools/call",
+   "tool": "status",
+   "cpu_ms": 5,
+   "worker_duration_ms": 7,
+   "outcome": "ok",
+   "copy_request_number": null,
+   "outside_requests": 0,
+   "kilobytes": 0,
+   "cache_hits": 0
+  },
+  {
+   "method": "tools/call",
+   "tool": "find_competitors",
+   "cpu_ms": 88,
+   "worker_duration_ms": 3200,
+   "outcome": "ok",
+   "copy_request_number": null,
+   "outside_requests": 15,
+   "kilobytes": 358,
+   "cache_hits": 169
+  },
+  {
+   "method": "tools/call",
+   "tool": "find_competitors",
+   "cpu_ms": 124,
+   "worker_duration_ms": 5869,
+   "outcome": "ok",
+   "copy_request_number": null,
+   "outside_requests": 15,
+   "kilobytes": 358,
+   "cache_hits": 169
+  },
+  {
+   "method": "tools/call",
+   "tool": "find_competitors",
+   "cpu_ms": 155,
+   "worker_duration_ms": 5761,
+   "outcome": "ok",
+   "copy_request_number": null,
+   "outside_requests": 15,
+   "kilobytes": 358,
+   "cache_hits": 169
+  },
+  {
+   "method": "tools/call",
+   "tool": "find_competitors",
+   "cpu_ms": 90,
+   "worker_duration_ms": 20858,
+   "outcome": "ok",
+   "copy_request_number": null,
+   "outside_requests": 15,
+   "kilobytes": 299,
+   "cache_hits": 169
+  },
+  {
+   "method": "tools/call",
+   "tool": "find_competitors",
+   "cpu_ms": 194,
+   "worker_duration_ms": 12398,
+   "outcome": "ok",
+   "copy_request_number": null,
+   "outside_requests": 15,
+   "kilobytes": 358,
+   "cache_hits": 169
+  },
+  {
+   "method": "tools/call",
+   "tool": "find_competitors",
+   "cpu_ms": 118,
+   "worker_duration_ms": 19487,
+   "outcome": "ok",
+   "copy_request_number": null,
+   "outside_requests": 17,
+   "kilobytes": 384,
+   "cache_hits": 169
+  },
+  {
+   "method": "tools/call",
+   "tool": "find_competitors",
+   "cpu_ms": 140,
+   "worker_duration_ms": 12631,
+   "outcome": "ok",
+   "copy_request_number": null,
+   "outside_requests": 17,
+   "kilobytes": 384,
+   "cache_hits": 169
+  },
+  {
+   "method": "tools/call",
+   "tool": "find_competitors",
+   "cpu_ms": 113,
+   "worker_duration_ms": 8532,
+   "outcome": "ok",
+   "copy_request_number": null,
+   "outside_requests": 17,
+   "kilobytes": 384,
+   "cache_hits": 169
+  },
+  {
+   "method": "tools/call",
+   "tool": "find_competitors",
+   "cpu_ms": 97,
+   "worker_duration_ms": 20430,
+   "outcome": "ok",
+   "copy_request_number": null,
+   "outside_requests": 17,
+   "kilobytes": 271,
+   "cache_hits": 75
+  },
+  {
+   "method": "tools/call",
+   "tool": "find_competitors",
+   "cpu_ms": 163,
+   "worker_duration_ms": 17776,
+   "outcome": "ok",
+   "copy_request_number": null,
+   "outside_requests": 16,
+   "kilobytes": 271,
+   "cache_hits": 75
+  },
+  {
+   "method": "tools/call",
+   "tool": "find_competitors",
+   "cpu_ms": 161,
+   "worker_duration_ms": 9219,
+   "outcome": "ok",
+   "copy_request_number": null,
+   "outside_requests": 17,
+   "kilobytes": 352,
+   "cache_hits": 139
+  },
+  {
+   "method": "tools/call",
+   "tool": "find_competitors",
+   "cpu_ms": 118,
+   "worker_duration_ms": 9282,
+   "outcome": "ok",
+   "copy_request_number": null,
+   "outside_requests": 15,
+   "kilobytes": 466,
+   "cache_hits": 169
+  },
+  {
+   "method": "tools/call",
+   "tool": "find_competitors",
+   "cpu_ms": 14,
+   "worker_duration_ms": 14,
+   "outcome": "ok",
+   "copy_request_number": null,
+   "outside_requests": 0,
+   "kilobytes": 0,
+   "cache_hits": 88
+  },
+  {
+   "method": "tools/call",
+   "tool": "find_competitors",
+   "cpu_ms": 17,
+   "worker_duration_ms": 18,
+   "outcome": "ok",
+   "copy_request_number": null,
+   "outside_requests": 0,
+   "kilobytes": 0,
+   "cache_hits": 88
+  },
+  {
+   "method": "tools/call",
+   "tool": "find_competitors",
+   "cpu_ms": 126,
+   "worker_duration_ms": 10949,
+   "outcome": "ok",
+   "copy_request_number": null,
+   "outside_requests": 15,
+   "kilobytes": 466,
+   "cache_hits": 169
+  }
+ ],
+ "client_ms": [
+  {
+   "label": "tools/list",
+   "at": "2026-12-18T09:22:51.619Z",
+   "client_ms": 1390,
+   "status": 200,
+   "bytes": 24042
+  },
+  {
+   "label": "tools/list",
+   "at": "2026-12-18T09:22:54.519Z",
+   "client_ms": 321,
+   "status": 200,
+   "bytes": 24042
+  },
+  {
+   "label": "tools/list",
+   "at": "2026-12-18T09:22:56.349Z",
+   "client_ms": 339,
+   "status": 200,
+   "bytes": 24042
+  },
+  {
+   "label": "tools/list",
+   "at": "2026-12-18T09:22:58.200Z",
+   "client_ms": 1674,
+   "status": 200,
+   "bytes": 24042
+  },
+  {
+   "label": "tools/list",
+   "at": "2026-12-18T09:23:01.389Z",
+   "client_ms": 863,
+   "status": 200,
+   "bytes": 24042
+  },
+  {
+   "label": "tools/list",
+   "at": "2026-12-18T09:23:03.756Z",
+   "client_ms": 676,
+   "status": 200,
+   "bytes": 24042
+  },
+  {
+   "label": "tools/list",
+   "at": "2026-12-18T09:23:05.933Z",
+   "client_ms": 885,
+   "status": 200,
+   "bytes": 24042
+  },
+  {
+   "label": "tools/list",
+   "at": "2026-12-18T09:23:08.324Z",
+   "client_ms": 1120,
+   "status": 200,
+   "bytes": 24042
+  },
+  {
+   "label": "tools/list",
+   "at": "2026-12-18T09:23:10.959Z",
+   "client_ms": 598,
+   "status": 200,
+   "bytes": 24042
+  },
+  {
+   "label": "tools/list",
+   "at": "2026-12-18T09:23:13.073Z",
+   "client_ms": 961,
+   "status": 200,
+   "bytes": 24042
+  },
+  {
+   "label": "status",
+   "at": "2026-12-18T09:23:15.543Z",
+   "client_ms": 243,
+   "status": 200,
+   "bytes": 960
+  },
+  {
+   "label": "status",
+   "at": "2026-12-18T09:23:17.299Z",
+   "client_ms": 388,
+   "status": 200,
+   "bytes": 960
+  },
+  {
+   "label": "status",
+   "at": "2026-12-18T09:23:19.202Z",
+   "client_ms": 253,
+   "status": 200,
+   "bytes": 960
+  },
+  {
+   "label": "status",
+   "at": "2026-12-18T09:23:20.962Z",
+   "client_ms": 426,
+   "status": 200,
+   "bytes": 960
+  },
+  {
+   "label": "status",
+   "at": "2026-12-18T09:23:22.920Z",
+   "client_ms": 386,
+   "status": 200,
+   "bytes": 960
+  },
+  {
+   "label": "status",
+   "at": "2026-12-18T09:23:24.818Z",
+   "client_ms": 268,
+   "status": 200,
+   "bytes": 960
+  },
+  {
+   "label": "status",
+   "at": "2026-12-18T09:23:26.598Z",
+   "client_ms": 260,
+   "status": 200,
+   "bytes": 960
+  },
+  {
+   "label": "status",
+   "at": "2026-12-18T09:23:28.360Z",
+   "client_ms": 307,
+   "status": 200,
+   "bytes": 960
+  },
+  {
+   "label": "status",
+   "at": "2026-12-18T09:23:30.173Z",
+   "client_ms": 361,
+   "status": 200,
+   "bytes": 960
+  },
+  {
+   "label": "status",
+   "at": "2026-12-18T09:23:32.036Z",
+   "client_ms": 258,
+   "status": 200,
+   "bytes": 960
+  },
+  {
+   "label": "rivals Hilton #1",
+   "at": "2026-12-18T09:23:33.795Z",
+   "client_ms": 3761,
+   "status": 200,
+   "bytes": 25387
+  },
+  {
+   "label": "rivals Hilton #2",
+   "at": "2026-12-18T09:23:41.563Z",
+   "client_ms": 7108,
+   "status": 200,
+   "bytes": 25387
+  },
+  {
+   "label": "rivals Hilton #3",
+   "at": "2026-12-18T09:23:52.679Z",
+   "client_ms": 6692,
+   "status": 200,
+   "bytes": 25387
+  },
+  {
+   "label": "rivals Hilton #4",
+   "at": "2026-12-18T09:24:03.382Z",
+   "client_ms": 21503,
+   "status": 200,
+   "bytes": 21592
+  },
+  {
+   "label": "rivals Hilton #5",
+   "at": "2026-12-18T09:24:28.891Z",
+   "client_ms": 13106,
+   "status": 200,
+   "bytes": 25387
+  },
+  {
+   "label": "rivals Burger King #1",
+   "at": "2026-12-18T09:24:46.007Z",
+   "client_ms": 20172,
+   "status": 200,
+   "bytes": 29249
+  },
+  {
+   "label": "rivals Burger King #2",
+   "at": "2026-12-18T09:25:10.181Z",
+   "client_ms": 13577,
+   "status": 200,
+   "bytes": 29236
+  },
+  {
+   "label": "rivals Burger King #3",
+   "at": "2026-12-18T09:25:27.762Z",
+   "client_ms": 9360,
+   "status": 200,
+   "bytes": 29236
+  },
+  {
+   "label": "rivals Burger King #4",
+   "at": "2026-12-18T09:25:41.131Z",
+   "client_ms": 21008,
+   "status": 200,
+   "bytes": 31026
+  },
+  {
+   "label": "rivals Burger King #5",
+   "at": "2026-12-18T09:26:06.147Z",
+   "client_ms": 18583,
+   "status": 200,
+   "bytes": 31026
+  },
+  {
+   "label": "rivals Pfizer #1",
+   "at": "2026-12-18T09:26:28.731Z",
+   "client_ms": 10114,
+   "status": 200,
+   "bytes": 22971
+  },
+  {
+   "label": "rivals Pfizer #2",
+   "at": "2026-12-18T09:26:42.852Z",
+   "client_ms": 10038,
+   "status": 200,
+   "bytes": 25642
+  },
+  {
+   "label": "rivals Pfizer #3",
+   "at": "2026-12-18T09:26:56.895Z",
+   "client_ms": 795,
+   "status": 200,
+   "bytes": 25642
+  },
+  {
+   "label": "rivals Pfizer #4",
+   "at": "2026-12-18T09:27:01.696Z",
+   "client_ms": 850,
+   "status": 200,
+   "bytes": 25642
+  },
+  {
+   "label": "rivals Pfizer #5",
+   "at": "2026-12-18T09:27:06.558Z",
+   "client_ms": 11317,
+   "status": 200,
+   "bytes": 25642
+  }
+ ]
+}

@@ -16,7 +16,6 @@ export const sentences = (text: string): string[] =>
     .map((sentence) => sentence.trim())
     .filter(Boolean);
 
-const escapeRegex = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /** Pure results kept for reuse: the same texts and names are checked many times while looking for competitors. */
 function remember<T>(store: Map<string, T>, key: string, make: () => T, max = 500): T {
@@ -27,15 +26,33 @@ function remember<T>(store: Map<string, T>, key: string, make: () => T, max = 50
   store.set(key, value);
   return value;
 }
-const namePatterns = new Map<string, RegExp | null>();
+const shortNames = new Map<string, string | null>();
+const LETTER_OR_DIGIT = /^[\p{L}\p{N}]$/u;
 
-/** Matches a whole name with its capital letters, so that "Target" is not found in "target". */
+/** The character just before this position, reading a character made of two code units as one. */
+const before = (text: string, at: number): string => {
+  const low = text.charCodeAt(at - 1);
+  return at >= 2 && low >= 0xdc00 && low <= 0xdfff ? text.slice(at - 2, at) : text.slice(at - 1, at);
+};
+const after = (text: string, at: number): string => {
+  const point = text.codePointAt(at);
+  return point === undefined ? "" : String.fromCodePoint(point);
+};
+
+/**
+ * Matches a whole name with its capital letters, so that "Target" is not found in "target".
+ * A plain search is used, because building a pattern for each new name took about 1.3 ms, and an answer checks hundreds.
+ */
 export function mentionsName(text: string, name: string): boolean {
-  const pattern = remember(namePatterns, name, () => {
-    const short = name.replace(/,? (?:Inc|Ltd|Limited|Corporation|Company|Group|Holdings|plc|LLC|AG|SE)\.?$/i, "").trim();
-    return short.length < 3 ? null : new RegExp(`(?<![\\p{L}\\p{N}])${escapeRegex(short)}(?![\\p{L}\\p{N}])`, "u");
+  const short = remember(shortNames, name, () => {
+    const trimmed = name.replace(/,? (?:Inc|Ltd|Limited|Corporation|Company|Group|Holdings|plc|LLC|AG|SE)\.?$/i, "").trim();
+    return trimmed.length < 3 ? null : trimmed;
   });
-  return pattern !== null && pattern.test(text);
+  if (short === null) return false;
+  for (let at = text.indexOf(short); at !== -1; at = text.indexOf(short, at + 1)) {
+    if (!LETTER_OR_DIGIT.test(before(text, at)) && !LETTER_OR_DIGIT.test(after(text, at + short.length))) return true;
+  }
+  return false;
 }
 
 /** Keeps only the sentences about competing in business. */
@@ -60,8 +77,11 @@ const RIVAL_PATTERNS = [
  * It can only match where these words appear, so other sentences skip it. The result is the same.
  */
 const NEEDS: (string | null)[] = [null, null, null, null, " and other "];
-/** A rival that was bought is now part of the same company. */
-const NOT_RIVALS_NOW = /\b((?:acquired|bought|purchased|merged with) (?:[\p{L}'’]+ ){0,4}(?:competitor|rival)s?|no longer|gave up|giving up|former|one-time|then-|(?:does|do|did) not (?:\p{Ll}+ )?compete)\b/iu;
+/**
+ * A rival that was bought is now part of the same company. A "rival firm" that a company hired, such as an advertising
+ * agency, is a rival of its old supplier, not of the company.
+ */
+const NOT_RIVALS_NOW = /\b((?:acquired|bought|purchased|merged with) (?:[\p{L}'’]+ ){0,4}(?:competitor|rival)s?|(?:hired|hires|hiring|retained|appointed) (?:[\p{L}'’]+ ){0,2}(?:competitor|rival)s?|no longer|gave up|giving up|former|one-time|then-|(?:does|do|did) not (?:\p{Ll}+ )?compete)\b/iu;
 
 const rivalsByText = new Map<string, ReadonlyMap<string, string>>();
 

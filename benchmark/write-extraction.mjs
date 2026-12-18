@@ -1,6 +1,7 @@
 /**
  * Writes MARKETMIND_EXTRACTION_TEST.md from performance-rivals-before.json, performance-rivals-after.json,
- * results-rivals-before.json, results-rivals-after.json and extraction-local-checks.json. Every number comes from those files.
+ * results-rivals-before.json, results-rivals-after.json, extraction-local-checks.json and
+ * investigation/cloudflare-24-competitor-questions.json. Every number comes from those files.
  */
 import { readFileSync, writeFileSync } from "node:fs";
 
@@ -20,6 +21,10 @@ const firstThree = (list) => list.reduce((sum, { first_three_expected = 0 }) => 
 const sameOutcome = answersBefore.filter((answer, index) => answer.outcome === answersAfter[index]?.outcome && answer.first_three_expected === answersAfter[index]?.first_three_expected).length;
 const range = (list) => `${Math.min(...list)}–${Math.max(...list)} ms`;
 const replay = local.processing_on_replayed_replies_ms;
+const copies = load("./investigation/cloudflare-24-competitor-questions.json").calls.filter(({ tool }) => tool);
+const fresh = copies.filter(({ copy_request_number }) => copy_request_number === 1).map(({ cpu_ms }) => cpu_ms);
+const reused = copies.filter(({ copy_request_number }) => copy_request_number > 1).map(({ cpu_ms }) => cpu_ms);
+const mean = (list) => Math.round(list.reduce((sum, value) => sum + value, 0) / list.length);
 const checks = local.real_answers_old_vs_csv;
 const json = local.same_query_json_vs_csv;
 
@@ -103,9 +108,17 @@ ${table(
   Object.keys(replay.old_code).map((name) => [name, `${replay.old_code_kb[name]} KB, ${range(replay.old_code[name])}`, `${replay.csv_code_kb[name]} KB, ${range(replay.csv_code[name])}`]),
 )}
 
-Less than half the data takes the same time to process, so reading the replies is a very small part of the work. This test did not measure where the rest goes: the server's own checks take about 25–50 ms here, and Cloudflare reports about 110 ms, so part of the time is spent outside the research code. The earlier finding that processing time rises with the amount downloaded was a correlation: questions about large companies download more *and* have more possible rivals to check.
+Less than half the data takes the same time to process, so reading the replies is a very small part of the work. This test did not measure where the rest goes: the server's own checks take about 25–50 ms here, and Cloudflare reports about 110 ms, so part of the time is spent outside the research code (the follow-up below measured it). The earlier finding that processing time rises with the amount downloaded was a correlation: questions about large companies download more *and* have more possible rivals to check.
 
 The longer waiting time in the second run was not caused by CSV. Asking Wikidata the same kind of query in both formats, alternating, gave a median of ${local.wikidata_reply_time_ms.median_json} ms for JSON and ${local.wikidata_reply_time_ms.median_csv} ms for CSV, with very slow replies in both formats and one refusal. Wikidata was slow and refused some requests throughout these tests.
+
+## Follow-up: where the 110 ms goes, and changing competitor lists
+
+A later investigation measured both questions this test left open. The full report, with every measurement, is [MARKETMIND_PERFORMANCE_INVESTIGATION.md](MARKETMIND_PERFORMANCE_INVESTIGATION.md). In short:
+
+- **The gap between ~35 ms and ~110 ms is preparation work in freshly started copies of the server**, not the research steps. In ${fresh.length} of ${fresh.length + reused.length} competitor requests on staging (24 questions and one retry), Cloudflare started a new copy. Those used ${mean(fresh)} ms of processing on average, against ${mean(reused)} ms on copies that had already answered a question. That explains why reading less data did not help.
+- **One slow step was fixed:** checking for company names built a new text pattern for every name (1.3 ms each). Hilton's question dropped from 176–214 ms to 38–44 ms on this computer, with byte-identical answers. Cloudflare's average stayed about the same (112 ms before, 110 ms after), because fresh copies vary more than the saving.
+- **Competitor lists are now the same for the same data**, and an answer says \`completeness: "incomplete"\` and names the failed source when a source does not answer. The six-competitor Burger King list was a failed Wikipedia check that the old answer did not mention.
 
 ## Requirements
 

@@ -1,0 +1,280 @@
+{
+ "note": "Staging, new code, 24-question competitor benchmark, 18 Dec 2026. copy_request_number 1 means the first request a freshly started copy of the Worker answered.",
+ "calls": [
+  {
+   "method": "tools/call",
+   "tool": "research_question",
+   "cpu_ms": 130,
+   "worker_duration_ms": 39562,
+   "outcome": "ok",
+   "copy_request_number": 1,
+   "outside_requests": 23,
+   "kilobytes": 354,
+   "cache_hits": 174
+  },
+  {
+   "method": "tools/call",
+   "tool": "research_question",
+   "cpu_ms": 203,
+   "worker_duration_ms": 4699,
+   "outcome": "ok",
+   "copy_request_number": 1,
+   "outside_requests": 23,
+   "kilobytes": 227,
+   "cache_hits": 88
+  },
+  {
+   "method": "tools/call",
+   "tool": "research_question",
+   "cpu_ms": 57,
+   "worker_duration_ms": 13803,
+   "outcome": "ok",
+   "copy_request_number": 2,
+   "outside_requests": 20,
+   "kilobytes": 364,
+   "cache_hits": 174
+  },
+  {
+   "method": "tools/call",
+   "tool": "research_question",
+   "cpu_ms": 94,
+   "worker_duration_ms": 10026,
+   "outcome": "ok",
+   "copy_request_number": 3,
+   "outside_requests": 22,
+   "kilobytes": 392,
+   "cache_hits": 174
+  },
+  {
+   "method": "tools/call",
+   "tool": "research_question",
+   "cpu_ms": 207,
+   "worker_duration_ms": 8390,
+   "outcome": "ok",
+   "copy_request_number": 1,
+   "outside_requests": 20,
+   "kilobytes": 506,
+   "cache_hits": 174
+  },
+  {
+   "method": "tools/call",
+   "tool": "research_question",
+   "cpu_ms": 119,
+   "worker_duration_ms": 17462,
+   "outcome": "ok",
+   "copy_request_number": 1,
+   "outside_requests": 19,
+   "kilobytes": 276,
+   "cache_hits": 174
+  },
+  {
+   "method": "tools/call",
+   "tool": "research_question",
+   "cpu_ms": 133,
+   "worker_duration_ms": 8935,
+   "outcome": "ok",
+   "copy_request_number": 1,
+   "outside_requests": 19,
+   "kilobytes": 244,
+   "cache_hits": 174
+  },
+  {
+   "method": "tools/call",
+   "tool": "research_question",
+   "cpu_ms": 110,
+   "worker_duration_ms": 11664,
+   "outcome": "ok",
+   "copy_request_number": 1,
+   "outside_requests": 19,
+   "kilobytes": 405,
+   "cache_hits": 174
+  },
+  {
+   "method": "tools/call",
+   "tool": "research_question",
+   "cpu_ms": 81,
+   "worker_duration_ms": 14159,
+   "outcome": "ok",
+   "copy_request_number": 2,
+   "outside_requests": 26,
+   "kilobytes": 448,
+   "cache_hits": 173
+  },
+  {
+   "method": "tools/call",
+   "tool": "research_question",
+   "cpu_ms": 37,
+   "worker_duration_ms": 5028,
+   "outcome": "ok",
+   "copy_request_number": 3,
+   "outside_requests": 17,
+   "kilobytes": 194,
+   "cache_hits": 170
+  },
+  {
+   "method": "tools/call",
+   "tool": "research_question",
+   "cpu_ms": 42,
+   "worker_duration_ms": 20492,
+   "outcome": "ok",
+   "copy_request_number": 2,
+   "outside_requests": 19,
+   "kilobytes": 312,
+   "cache_hits": 173
+  },
+  {
+   "method": "tools/call",
+   "tool": "research_question",
+   "cpu_ms": 239,
+   "worker_duration_ms": 15976,
+   "outcome": "ok",
+   "copy_request_number": 1,
+   "outside_requests": 21,
+   "kilobytes": 416,
+   "cache_hits": 173
+  },
+  {
+   "method": "tools/call",
+   "tool": "research_question",
+   "cpu_ms": 130,
+   "worker_duration_ms": 15507,
+   "outcome": "ok",
+   "copy_request_number": 1,
+   "outside_requests": 19,
+   "kilobytes": 512,
+   "cache_hits": 174
+  },
+  {
+   "method": "tools/call",
+   "tool": "research_question",
+   "cpu_ms": 77,
+   "worker_duration_ms": 21732,
+   "outcome": "ok",
+   "copy_request_number": 2,
+   "outside_requests": 22,
+   "kilobytes": 228,
+   "cache_hits": 173
+  },
+  {
+   "method": "tools/call",
+   "tool": "research_question",
+   "cpu_ms": 126,
+   "worker_duration_ms": 7864,
+   "outcome": "ok",
+   "copy_request_number": 1,
+   "outside_requests": 23,
+   "kilobytes": 364,
+   "cache_hits": 173
+  },
+  {
+   "method": "tools/call",
+   "tool": "research_question",
+   "cpu_ms": 155,
+   "worker_duration_ms": 18619,
+   "outcome": "ok",
+   "copy_request_number": 1,
+   "outside_requests": 22,
+   "kilobytes": 566,
+   "cache_hits": 174
+  },
+  {
+   "method": "tools/call",
+   "tool": "research_question",
+   "cpu_ms": 42,
+   "worker_duration_ms": 7614,
+   "outcome": "ok",
+   "copy_request_number": 2,
+   "outside_requests": 22,
+   "kilobytes": 263,
+   "cache_hits": 160
+  },
+  {
+   "method": "tools/call",
+   "tool": "research_question",
+   "cpu_ms": 59,
+   "worker_duration_ms": 7048,
+   "outcome": "ok",
+   "copy_request_number": 3,
+   "outside_requests": 18,
+   "kilobytes": 280,
+   "cache_hits": 174
+  },
+  {
+   "method": "tools/call",
+   "tool": "research_question",
+   "cpu_ms": 53,
+   "worker_duration_ms": 3509,
+   "outcome": "ok",
+   "copy_request_number": 2,
+   "outside_requests": 19,
+   "kilobytes": 364,
+   "cache_hits": 174
+  },
+  {
+   "method": "tools/call",
+   "tool": "research_question",
+   "cpu_ms": 128,
+   "worker_duration_ms": 4685,
+   "outcome": "ok",
+   "copy_request_number": 1,
+   "outside_requests": 24,
+   "kilobytes": 349,
+   "cache_hits": 168
+  },
+  {
+   "method": "tools/call",
+   "tool": "research_question",
+   "cpu_ms": 123,
+   "worker_duration_ms": 9733,
+   "outcome": "ok",
+   "copy_request_number": 2,
+   "outside_requests": 19,
+   "kilobytes": 466,
+   "cache_hits": 174
+  },
+  {
+   "method": "tools/call",
+   "tool": "research_question",
+   "cpu_ms": 126,
+   "worker_duration_ms": 9206,
+   "outcome": "ok",
+   "copy_request_number": 2,
+   "outside_requests": 24,
+   "kilobytes": 385,
+   "cache_hits": 174
+  },
+  {
+   "method": "tools/call",
+   "tool": "research_question",
+   "cpu_ms": 89,
+   "worker_duration_ms": 5454,
+   "outcome": "ok",
+   "copy_request_number": 3,
+   "outside_requests": 24,
+   "kilobytes": 331,
+   "cache_hits": 173
+  },
+  {
+   "method": "tools/call",
+   "tool": "research_question",
+   "cpu_ms": 123,
+   "worker_duration_ms": 7253,
+   "outcome": "ok",
+   "copy_request_number": 3,
+   "outside_requests": 22,
+   "kilobytes": 388,
+   "cache_hits": 174
+  },
+  {
+   "method": "tools/call",
+   "tool": "research_question",
+   "cpu_ms": 58,
+   "worker_duration_ms": 5055,
+   "outcome": "ok",
+   "copy_request_number": 3,
+   "outside_requests": 17,
+   "kilobytes": 322,
+   "cache_hits": 174
+  }
+ ]
+}

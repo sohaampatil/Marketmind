@@ -6,6 +6,8 @@ import {
   findIndustryIds,
   getTraits,
   type IndustryCompanies,
+  MAX_COMPANIES_CHECKED,
+  MAX_COMPANIES_DESCRIBED,
   searchCompanies,
   type Traits,
 } from "../providers/wikidata-industry";
@@ -20,10 +22,12 @@ import {
   getFullText,
   type LeftOut,
   MAX_ARTICLES,
+  MAX_SIMILAR,
   type SimilarArticles,
 } from "../providers/wikipedia";
 import type { Citation } from "../utils/citations";
-import { baseName } from "../utils/company-name";
+import { baseName, commonName } from "../utils/company-name";
+import { byEntityId } from "../utils/entity-id";
 import {
   activities,
   isHoldingCompany,
@@ -156,9 +160,11 @@ interface Candidate {
   isUnconfirmed: boolean;
 }
 
-/** Airtel India and Bharti Airtel, or BMW and BMW M, are one competitor and not two. */
+/** Airtel India and Bharti Airtel, BMW and BMW M, or BT Group and BT Consumer, are one competitor and not two. */
 function isSameCompetitor(a: Candidate, b: Candidate): boolean {
   if (sharesName(a.name, b.name) || sharesName(b.name, a.name)) return true;
+  const [nameA, nameB] = [commonName(a.name), commonName(b.name)];
+  if (nameA.length > 1 && nameB.length > 1 && (nameA === nameB || nameA.startsWith(`${nameB} `) || nameB.startsWith(`${nameA} `))) return true;
   const owns = (owner: Candidate, owned: Candidate) =>
     owned.ownerIds.includes(owner.id) || (owned.ownedBy !== null && mentionsName(owned.ownedBy, owner.name));
   if (!owns(a, b) && !owns(b, a)) return false;
@@ -381,10 +387,12 @@ export async function findCompetitors({ company_name, industry, country }: Input
   }
   for (const [id, stated] of rivalIds) candidates.get(id)!.stated = stated;
 
-  const byScore = (a: Candidate, b: Candidate) => score(b) - score(a);
+  // Equal scores are common, so the Wikidata id decides, and the same data always gives the same order.
+  const byScore = (a: Candidate, b: Candidate) => score(b) - score(a) || byEntityId(a.id, b.id);
   const shortlist = [...candidates.values()].sort(byScore).slice(0, MAX_CHECKED);
   // This only improves the order, so the results are still useful if it fails.
   const mentions = await countMentions([company.id, ...ownServices.ids], shortlist.map(({ id }) => id)).catch(() => null);
+  // Without it, rivals whose only second sign is a link drop out, so a shorter list must not look complete.
   for (const candidate of shortlist) candidate.mentions = mentions?.get(candidate.id) ?? 0;
   const ordered = shortlist.sort(byScore).slice(0, MAX_READ);
 
@@ -510,6 +518,7 @@ export async function findCompetitors({ company_name, industry, country }: Input
     "Only companies with evidence are listed, so some real competitors will be missing.",
     ...(industry || similar ? [] : ["Wikipedia could not be reached to find similar companies, so these results are weaker than usual."]),
     ...(missedStatements ? ["Some of what Wikipedia says about competitors could not be loaded, so important ones may be missing. Try again in a minute."] : []),
+    ...(mentions ? [] : ["Links between Wikipedia articles could not be checked, so competitors that need a link as evidence may be missing. Try again in a minute."]),
     closureNote(articles !== null),
     "Companies in the same group, or whose name starts with the same name, were left out.",
   ];
@@ -520,18 +529,32 @@ export async function findCompetitors({ company_name, industry, country }: Input
   if (categoryError) limitations.push("Wikidata's category search failed, so some companies may be missing. Try again later.");
   if (extra.error) limitations.push("Websites and industries could not be loaded. Try again later.");
   if (found?.partiallyRanked || services?.partiallyRanked) {
-    limitations.push("Wikidata lists more companies than this tool can rank, so some well-known ones may be missing.");
+    limitations.push(`Wikidata lists more companies than this tool can rank, so only the ${MAX_COMPANIES_CHECKED} most linked-to were checked, and some well-known ones may be missing.`);
+  }
+  // Missing data is not the same as missing competitors, so the answer says which sources failed.
+  const sourcesFailed = [
+    ...(industry || similar ? [] : ["similar Wikipedia articles"]),
+    ...(missedStatements ? ["what Wikipedia says about competitors"] : []),
+    ...(mentions ? [] : ["links between Wikipedia articles"]),
+    ...(articles ? [] : ["Wikipedia introductions"]),
+    ...(categoryError ? ["Wikidata category search"] : []),
+    ...(extra.error ? ["competitors' websites and industries"] : []),
+  ];
+  if (ranked.length === 0 && sourcesFailed.length > 0) {
+    limitations.push("No competitors were found, but some sources could not be loaded, so this does not show that there are none.");
   }
 
   return {
     query,
     status: ranked.length > 0 ? "found" : "none_found",
-    matched_company,
+    completeness: sourcesFailed.length > 0 ? "incomplete" : "complete",
+    matched_company: { ...matched_company, wikidata_id: company.id },
     searched_in: place || "All countries",
     potential_competitors: listed.map((candidate) => {
       const detail = details.get(candidate.id);
       return {
         name: candidate.name,
+        wikidata_id: candidate.id,
         description: candidate.description,
         website: pickWebsite(detail?.facts.websites, detail?.countryCodes),
         industry: detail?.facts.industries ?? [],
@@ -545,6 +568,7 @@ export async function findCompetitors({ company_name, industry, country }: Input
     }),
     similar_companies_elsewhere: elsewhere.map(({ id, name, description }) => ({
       name,
+      wikidata_id: id,
       description,
       note: `Does similar work, but was not found to work in ${place}.`,
       source: cite(entryUrl(id), search.retrievedAt, "Community-edited structured company data"),
@@ -557,6 +581,28 @@ export async function findCompetitors({ company_name, industry, country }: Input
       ...(similar?.source ? [similar.source] : []),
     ],
     limitations,
+    // What was searched and the limits used, so the same question can be checked or repeated.
+    search_details: {
+      retrieved_at: search.retrievedAt,
+      wikidata_ids: {
+        company: company.id,
+        industries: [...kinds.industryIds].sort(byEntityId),
+        types: [...kinds.typeIds].sort(byEntityId),
+        service_types: [...serviceTypeIds].sort(byEntityId),
+        countries: [...countryIds].sort(byEntityId),
+        left_out: [...excludeIds].sort(byEntityId),
+      },
+      limits: {
+        competitors_listed: MAX_COMPETITORS,
+        similar_companies_elsewhere: MAX_ELSEWHERE,
+        companies_per_category_search: MAX_COMPANIES_CHECKED,
+        companies_ranked_per_category_search: MAX_COMPANIES_DESCRIBED,
+        similar_articles: MAX_SIMILAR,
+        candidates_checked_for_links: MAX_CHECKED,
+        introductions_read: MAX_READ,
+      },
+      sources_failed: sourcesFailed,
+    },
   };
 }
 

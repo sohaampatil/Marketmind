@@ -2,6 +2,7 @@ import { bookTurn, recordOutcome } from "../data-sources/health";
 import { readSetting, sourceForHost } from "../data-sources/registry";
 import { ProviderError } from "./errors";
 import { noteDownload, shareRunning, useRequest } from "./request-scope";
+import { externalEnded, externalStarted } from "./timing";
 
 /**
  * Tells each service which app is calling. Wikidata and Wikipedia allow about 10 requests a minute
@@ -133,6 +134,15 @@ async function fetchOnce(url: URL, options: FetchJsonOptions): Promise<unknown> 
 }
 
 async function contact(url: URL, options: FetchJsonOptions): Promise<unknown> {
+  externalStarted();
+  try {
+    return await ask(url, options);
+  } finally {
+    externalEnded();
+  }
+}
+
+async function ask(url: URL, options: FetchJsonOptions): Promise<unknown> {
   const isQuick = QUICK_HOSTS.has(url.hostname);
   const { provider, init, timeoutMs = isQuick ? QUICK_TIMEOUT_MS : DEFAULT_TIMEOUT_MS, maxBytes = DEFAULT_MAX_BYTES } = options;
 

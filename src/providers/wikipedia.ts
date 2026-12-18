@@ -5,6 +5,7 @@ import { fetchJson } from "../utils/http";
 import { parseReply } from "../utils/parse-reply";
 import { commonName } from "../utils/company-name";
 import { cleanText } from "../utils/validation";
+import { sortedIds } from "../utils/entity-id";
 
 const PROVIDER = "Wikipedia";
 /** The most articles that Wikipedia introduces in one request. */
@@ -104,7 +105,7 @@ async function getTitles(ids: string[]): Promise<Map<string, string>> {
   if (unseen.length > 0) {
     const { entities } = await request(linksSchema, "www.wikidata.org", {
       action: "wbgetentities",
-      ids: unseen.join("|"),
+      ids: sortedIds(unseen).join("|"),
       props: "sitelinks",
       sitefilter: "enwiki",
     });
@@ -138,7 +139,7 @@ export async function getFullText(id: string): Promise<FullText | null> {
       titles: title,
     });
     const text = query?.pages[0]?.extract;
-    if (text) result = { text, source: toArticle(title, "", new Date().toISOString()).source };
+    if (text) result = { text, source: toArticle(title, "", new Date().toISOString(), "full article").source };
   }
   fullTextCache.set(id, result);
   return result;
@@ -267,6 +268,9 @@ export interface SimilarArticles {
 }
 
 /** Finds articles whose wording is most like the articles for these Wikidata entries. Uses up to two requests. */
+/** How many similar articles are asked for. */
+export const MAX_SIMILAR = 50;
+
 export async function findSimilarArticles(ids: string[]): Promise<SimilarArticles> {
   const key = ids.join();
   const cached = similarCache.get(key);
@@ -280,7 +284,7 @@ export async function findSimilarArticles(ids: string[]): Promise<SimilarArticle
       generator: "search",
       gsrsearch: search,
       gsrnamespace: "0",
-      gsrlimit: "50",
+      gsrlimit: String(MAX_SIMILAR),
       prop: "pageprops|description",
       ppprop: "wikibase_item",
     });
@@ -408,7 +412,7 @@ function summarise(intro: string): string {
   return end > 60 ? intro.slice(0, end + 1) : cleanText(intro, MAX_SUMMARY_LENGTH);
 }
 
-function toArticle(title: string, intro: string, retrievedAt: string): Article {
+function toArticle(title: string, intro: string, retrievedAt: string, part = "opening sentences, shortened"): Article {
   return {
     summary: summarise(intro),
     intro,
@@ -419,7 +423,7 @@ function toArticle(title: string, intro: string, retrievedAt: string): Article {
       retrieved_at: retrievedAt,
       data_type: "Community-edited encyclopedia article",
       evidence_status: "source_derived",
-      attribution: `Wikipedia contributors, "${cleanText(title)}", opening sentences, shortened. Licensed under CC BY-SA 4.0.`,
+      attribution: `Wikipedia contributors, "${cleanText(title)}", ${part}. Licensed under CC BY-SA 4.0.`,
     },
   };
 }

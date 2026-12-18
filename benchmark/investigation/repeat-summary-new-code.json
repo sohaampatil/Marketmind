@@ -1,0 +1,198 @@
+{
+ "Burger King": {
+  "runs": 20,
+  "errors": 0,
+  "statuses": {
+   "found/complete": 16,
+   "found/incomplete": 4
+  },
+  "counts": {
+   "10": 20
+  },
+  "different_ordered_lists": 3,
+  "different_sets": 3,
+  "runs_matching_most_common_order": 17,
+  "duplicate_ids": "0/200",
+  "ms_median": 11624,
+  "ms_p95": 44987,
+  "names_seen": {
+   "Wendy's": 20,
+   "McDonald's": 20,
+   "A&W Restaurants": 20,
+   "Carl's Jr.": 20,
+   "McGarryBowen": 19,
+   "KFC": 18,
+   "Subway": 18,
+   "Whataburger": 18,
+   "Wienerschnitzel": 18,
+   "Chick-fil-A": 18,
+   "Five Guys": 2,
+   "Hot 'n Now": 2,
+   "Hardee's": 2,
+   "Big Boy Restaurants": 2,
+   "El Pollo Loco": 2,
+   "Dairy Queen": 1
+  },
+  "warnings_seen": 5
+ },
+ "Pfizer": {
+  "runs": 20,
+  "errors": 0,
+  "statuses": {
+   "found/complete": 19,
+   "found/incomplete": 1
+  },
+  "counts": {
+   "10": 20
+  },
+  "different_ordered_lists": 1,
+  "different_sets": 1,
+  "runs_matching_most_common_order": 20,
+  "duplicate_ids": "0/200",
+  "ms_median": 7938,
+  "ms_p95": 21789,
+  "names_seen": {
+   "Amgen": 20,
+   "Moderna": 20,
+   "AbbVie": 20,
+   "Biogen": 20,
+   "Bristol-Myers Squibb": 20,
+   "AstraZeneca": 20,
+   "Jazz Pharmaceuticals": 20,
+   "Merck & Co.": 20,
+   "Eli Lilly and Company": 20,
+   "Gilead Sciences": 20
+  },
+  "warnings_seen": 3
+ },
+ "Hilton": {
+  "runs": 20,
+  "errors": 3,
+  "statuses": {
+   "found/incomplete": 3,
+   "found/complete": 14,
+   "error": 3
+  },
+  "counts": {
+   "9": 2,
+   "10": 15
+  },
+  "different_ordered_lists": 3,
+  "different_sets": 3,
+  "runs_matching_most_common_order": 14,
+  "duplicate_ids": "0/168",
+  "ms_median": 13304,
+  "ms_p95": 34257,
+  "names_seen": {
+   "Marriott International": 17,
+   "Sheraton Hotels and Resorts": 17,
+   "Wyndham Hotels & Resorts": 17,
+   "Best Western": 16,
+   "Hyatt Hotels Corporation": 16,
+   "Ritz-Carlton": 16,
+   "Four Seasons Hotels and Resorts": 15,
+   "Holiday Inn": 15,
+   "Park Hotels & Resorts": 15,
+   "Westin Hotels & Resorts": 15,
+   "Choice Hotels": 2,
+   "Radisson Hotel Group": 2,
+   "Aqua-Aston Hospitality": 2,
+   "Hyatt": 1,
+   "The Ritz-Carlton Hotel Company": 1,
+   "MGM Resorts International": 1
+  },
+  "warnings_seen": 5
+ },
+ "Vodafone": {
+  "runs": 20,
+  "errors": 2,
+  "statuses": {
+   "found/complete": 16,
+   "found/incomplete": 2,
+   "error": 2
+  },
+  "counts": {
+   "10": 18
+  },
+  "different_ordered_lists": 1,
+  "different_sets": 1,
+  "runs_matching_most_common_order": 18,
+  "duplicate_ids": "0/180",
+  "ms_median": 10882,
+  "ms_p95": 27510,
+  "names_seen": {
+   "Orange Group": 18,
+   "Eir": 18,
+   "Liberty Global": 18,
+   "O2": 18,
+   "BT Group": 18,
+   "EE": 18,
+   "Monaco Telecom": 18,
+   "TIM Group": 18,
+   "Bharti Airtel": 18,
+   "Lyca Mobile": 18
+  },
+  "warnings_seen": 3
+ },
+ "Canon": {
+  "runs": 20,
+  "errors": 2,
+  "statuses": {
+   "found/complete": 14,
+   "found/incomplete": 4,
+   "error": 2
+  },
+  "counts": {
+   "3": 1,
+   "8": 2,
+   "9": 15
+  },
+  "different_ordered_lists": 3,
+  "different_sets": 3,
+  "runs_matching_most_common_order": 15,
+  "duplicate_ids": "0/154",
+  "ms_median": 12768,
+  "ms_p95": 22431,
+  "names_seen": {
+   "Nikon": 18,
+   "Cosina": 18,
+   "Sony Group": 17,
+   "Panasonic Holdings Corporation": 17,
+   "Olympus Corporation": 17,
+   "Fujifilm Corporation": 17,
+   "Sigma Corporation": 17,
+   "Furuno": 17,
+   "Konica Minolta": 16
+  },
+  "warnings_seen": 5
+ },
+ "Ryanair": {
+  "runs": 20,
+  "errors": 1,
+  "statuses": {
+   "found/complete": 16,
+   "found/incomplete": 3,
+   "error": 1
+  },
+  "counts": {
+   "4": 1,
+   "7": 18
+  },
+  "different_ordered_lists": 2,
+  "different_sets": 2,
+  "runs_matching_most_common_order": 18,
+  "duplicate_ids": "0/130",
+  "ms_median": 10797,
+  "ms_p95": 31662,
+  "names_seen": {
+   "Aer Lingus": 19,
+   "Norwegian Air Shuttle": 19,
+   "TUI Airways": 19,
+   "Pegasus Airlines": 19,
+   "CityJet": 18,
+   "ASL Airlines Ireland": 18,
+   "Scandinavian Airlines Connect": 18
+  },
+  "warnings_seen": 4
+ }
+}

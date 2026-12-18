@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { clearWikidataCache } from "../src/providers/wikidata";
 import { clearIndustryCache } from "../src/providers/wikidata-industry";
-import { clearWikipediaCache, getArticles, isDescribedAsPast, removePastCompanies, withoutPronunciation } from "../src/providers/wikipedia";
+import { clearWikipediaCache, getArticles, getFullText, isDescribedAsPast, removePastCompanies, withoutPronunciation } from "../src/providers/wikipedia";
 import { analyseCompany } from "../src/tools/analyse-company";
 import { findCompetitors, industryFromDescription } from "../src/tools/find-competitors";
 
@@ -141,6 +141,12 @@ describe("Wikipedia", () => {
     const requests = fetchMock.mock.calls.length;
     await getArticles(["Q1", "Q2"]);
     expect(fetchMock).toHaveBeenCalledTimes(requests);
+  });
+
+  it("says which part of the article a quote comes from", async () => {
+    mockServices({ articles: { Q1: "Acme is a company." } });
+    expect((await getArticles(["Q1"])).get("Q1")?.source.attribution).toContain("opening sentences, shortened");
+    expect((await getFullText("Q1"))?.source.attribution).toBe('Wikipedia contributors, "Title Q1", full article. Licensed under CC BY-SA 4.0.');
   });
 
   it("removes nothing when Wikipedia cannot be reached, and says so", async () => {
@@ -303,5 +309,77 @@ describe("answers that use Wikipedia", () => {
     const result = await findCompetitors({ company_name: "Acme" });
     expect(result.potential_competitors[0]).toMatchObject({ name: "Rival", confidence: "low" });
     expect(result.limitations.join()).toContain('"food delivery" was taken from its description');
+  });
+
+  describe("the same data always gives the same answer", () => {
+    // Three airlines that are equal in every way, listed by Wikidata in name order.
+    const setup = () =>
+      mockServices({
+        names: [{ id: "Q1", label: "Acme", description: "American airline" }],
+        facts: [link("Q1", "P31", "Q51", "airline"), link("Q1", "P452", "Q52", "aviation"), link("Q1", "P17", "Q30", "United States")],
+        companies: [listed("Q4", "Beta Air", "Q51", "airline", 5), listed("Q3", "Gamma Air", "Q51", "airline", 5), listed("Q2", "Zeta Air", "Q51", "airline", 5)],
+        articles: {
+          Q1: "Acme is an American airline flying passengers.",
+          Q2: "Zeta Air is an American airline flying passengers.",
+          Q3: "Gamma Air is an American airline flying passengers.",
+          Q4: "Beta Air is an American airline flying passengers.",
+        },
+        linked: ["Q2", "Q3", "Q4"],
+      });
+    /** Wikidata returns rows and search results in no fixed order, so the test sends them the other way round. */
+    const reverseWikidata = () => {
+      const original = fetchMock.getMockImplementation()!;
+      fetchMock.mockImplementation(async (input, init) => {
+        const reply = await original(input, init);
+        if (!new URL(String(input)).hostname.endsWith("wikidata.org")) return reply;
+        const data = (await reply.json()) as { results?: { bindings?: unknown[] }; query?: { search?: unknown[] } };
+        data.results?.bindings?.reverse();
+        data.query?.search?.reverse();
+        return json(data);
+      });
+    };
+    const withoutTimes = (value: unknown) => JSON.parse(JSON.stringify(value, (key, v) => (key === "retrieved_at" ? undefined : v)));
+
+    it("breaks ties by Wikidata id, whatever order the rows arrive in", async () => {
+      setup();
+      const first = await findCompetitors({ company_name: "Acme" });
+      clearWikidataCache();
+      clearIndustryCache();
+      clearWikipediaCache();
+      setup();
+      reverseWikidata();
+      const second = await findCompetitors({ company_name: "Acme" });
+      expect(first.potential_competitors.map(({ wikidata_id }) => wikidata_id)).toEqual(["Q2", "Q3", "Q4"]);
+      expect(withoutTimes(second)).toEqual(withoutTimes(first));
+      expect(first).toMatchObject({ completeness: "complete", search_details: { wikidata_ids: { company: "Q1", types: ["Q51"], countries: ["Q30"] }, sources_failed: [] } });
+    });
+
+    it("lists parts of one group once, such as BT Group and BT Consumer", async () => {
+      mockServices({
+        names: [{ id: "Q1", label: "Acme", description: "American airline" }],
+        facts: [link("Q1", "P31", "Q51", "airline"), link("Q1", "P17", "Q30", "United States")],
+        companies: [listed("Q2", "Beta Group", "Q51", "airline", 9), listed("Q3", "Beta Consumer", "Q51", "airline", 5), listed("Q4", "Gamma Air", "Q51", "airline", 5)],
+        articles: {
+          Q1: "Acme is an American airline flying passengers.",
+          Q2: "Beta Group is an American airline flying passengers.",
+          Q3: "Beta Consumer is an American airline flying passengers.",
+          Q4: "Gamma Air is an American airline flying passengers.",
+        },
+        linked: ["Q2", "Q3", "Q4"],
+      });
+      const result = await findCompetitors({ company_name: "Acme" });
+      expect(result.potential_competitors.map(({ name }) => name)).toEqual(["Beta Group", "Gamma Air"]);
+    });
+
+    it("says so when links between articles could not be checked, instead of quietly listing fewer", async () => {
+      setup();
+      const original = fetchMock.getMockImplementation()!;
+      fetchMock.mockImplementation(async (input, init) =>
+        new URL(String(input)).searchParams.get("prop") === "links" ? new Response("", { status: 400 }) : original(input, init),
+      );
+      const result = await findCompetitors({ company_name: "Acme" });
+      expect(result).toMatchObject({ completeness: "incomplete", search_details: { sources_failed: ["links between Wikipedia articles"] } });
+      expect(result.limitations.join()).toContain("Links between Wikipedia articles could not be checked");
+    });
   });
 });

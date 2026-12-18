@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { TtlCache } from "../utils/cache";
 import { commonName } from "../utils/company-name";
+import { sortedIds } from "../utils/entity-id";
 import { fetchJson } from "../utils/http";
 import { parseReply } from "../utils/parse-reply";
 import { cleanText } from "../utils/validation";
@@ -189,9 +190,9 @@ export async function loadFacts(entries: Pick<WikidataEntity, "id" | "name" | "d
 const NOT_ENDED = "FILTER NOT EXISTS { ?statement pq:P582 ?end . FILTER(?end < NOW()) }";
 
 /** The ids were already checked against /^Q\d+$/, so user text never enters this query. */
-function fetchFacts(ids: string[]) {
+async function fetchFacts(ids: string[]): Promise<FactRow[]> {
   const query = `SELECT ?item ?prop ?value ?valueLabel ?iso ?pages WHERE {
-  VALUES ?item { ${ids.map((id) => `wd:${id}`).join(" ")} }
+  VALUES ?item { ${sortedIds(ids).map((id) => `wd:${id}`).join(" ")} }
   VALUES ?property { ${Object.keys(PROPERTIES).map((id) => `wd:${id}`).join(" ")} }
   ?property wikibase:directClaim ?prop ; wikibase:claim ?claim ; wikibase:statementProperty ?main .
   ?item ?claim ?statement ; wikibase:sitelinks ?pages .
@@ -201,7 +202,21 @@ function fetchFacts(ids: string[]) {
   SERVICE wikibase:label { bd:serviceParam wikibase:language "en,mul" }
 } LIMIT ${MAX_ROWS}`;
 
-  return runQuery(factsSchema, query);
+  return (await runQuery(factsSchema, query)).sort(byFact);
+}
+
+/**
+ * Wikidata returns rows in a different order each time, and the order decides which website or founding date comes
+ * first. Sorting by company, property and value makes the same data give the same answer every time.
+ */
+function byFact(a: FactRow, b: FactRow): number {
+  const id = (cell: { value: string }) => cell.value.split("/").pop() ?? "";
+  const number = (text: string) => (/^[PQ]\d+$/.test(text) ? Number(text.slice(1)) : Number.NaN);
+  const compare = (x: string, y: string) => {
+    const [nx, ny] = [number(x), number(y)];
+    return Number.isNaN(nx) || Number.isNaN(ny) ? x.localeCompare(y) : nx - ny;
+  };
+  return compare(id(a.item), id(b.item)) || compare(id(a.prop), id(b.prop)) || compare(id(a.value), id(b.value)) || a.valueLabel.value.localeCompare(b.valueLabel.value);
 }
 
 async function runQuery<T>(schema: z.ZodType<{ results: { bindings: T[] } }>, query: string): Promise<T[]> {

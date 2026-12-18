@@ -1,0 +1,191 @@
+{
+ "Burger King": {
+  "runs": 20,
+  "errors": 0,
+  "statuses": {
+   "found": 20
+  },
+  "counts": {
+   "10": 20
+  },
+  "different_ordered_lists": 2,
+  "different_sets": 2,
+  "runs_matching_most_common_order": 18,
+  "duplicate_ids": "0/200",
+  "ms_median": 15735,
+  "ms_p95": 36243,
+  "names_seen": {
+   "Wendy's": 20,
+   "McDonald's": 20,
+   "A&W Restaurants": 20,
+   "Carl's Jr.": 20,
+   "KFC": 20,
+   "Subway": 20,
+   "Whataburger": 20,
+   "Chick-fil-A": 20,
+   "Wienerschnitzel": 20,
+   "McGarryBowen": 18,
+   "Dairy Queen": 2
+  },
+  "warnings_seen": 4
+ },
+ "Pfizer": {
+  "runs": 20,
+  "errors": 3,
+  "statuses": {
+   "found": 17,
+   "error": 3
+  },
+  "counts": {
+   "10": 17
+  },
+  "different_ordered_lists": 2,
+  "different_sets": 2,
+  "runs_matching_most_common_order": 16,
+  "duplicate_ids": "0/170",
+  "ms_median": 13693,
+  "ms_p95": 30743,
+  "names_seen": {
+   "Amgen": 17,
+   "Moderna": 17,
+   "AbbVie": 17,
+   "Biogen": 17,
+   "AstraZeneca": 17,
+   "Jazz Pharmaceuticals": 17,
+   "Merck & Co.": 17,
+   "Eli Lilly and Company": 17,
+   "Bristol-Myers Squibb": 16,
+   "Gilead Sciences": 16,
+   "Bristol Myers Squibb": 1,
+   "Sanofi": 1
+  },
+  "warnings_seen": 4
+ },
+ "Hilton": {
+  "runs": 20,
+  "errors": 0,
+  "statuses": {
+   "found": 20
+  },
+  "counts": {
+   "9": 1,
+   "10": 19
+  },
+  "different_ordered_lists": 3,
+  "different_sets": 3,
+  "runs_matching_most_common_order": 18,
+  "duplicate_ids": "0/199",
+  "ms_median": 11898,
+  "ms_p95": 29935,
+  "names_seen": {
+   "Marriott International": 20,
+   "Wyndham Hotels & Resorts": 20,
+   "Sheraton Hotels and Resorts": 20,
+   "Hyatt Hotels Corporation": 19,
+   "Four Seasons Hotels and Resorts": 19,
+   "Ritz-Carlton": 19,
+   "Holiday Inn": 19,
+   "Park Hotels & Resorts": 19,
+   "Westin Hotels & Resorts": 19,
+   "Best Western": 19,
+   "Hyatt": 1,
+   "The Ritz-Carlton Hotel Company": 1,
+   "MGM Resorts International": 1,
+   "Choice Hotels": 1,
+   "Radisson Hotel Group": 1,
+   "Aqua-Aston Hospitality": 1
+  },
+  "warnings_seen": 5
+ },
+ "Vodafone": {
+  "runs": 20,
+  "errors": 1,
+  "statuses": {
+   "found": 19,
+   "error": 1
+  },
+  "counts": {
+   "9": 2,
+   "10": 17
+  },
+  "different_ordered_lists": 3,
+  "different_sets": 2,
+  "runs_matching_most_common_order": 16,
+  "duplicate_ids": "0/188",
+  "ms_median": 13620,
+  "ms_p95": 30207,
+  "names_seen": {
+   "Orange Group": 19,
+   "Eir": 19,
+   "Liberty Global": 19,
+   "O2": 19,
+   "BT Group": 19,
+   "EE": 19,
+   "Lyca Mobile": 19,
+   "Monaco Telecom": 17,
+   "TIM Group": 17,
+   "Bharti Airtel": 17,
+   "BT Consumer": 2,
+   "BT Enterprise": 2
+  },
+  "warnings_seen": 5
+ },
+ "Canon": {
+  "runs": 20,
+  "errors": 0,
+  "statuses": {
+   "found": 20
+  },
+  "counts": {
+   "3": 3,
+   "8": 2,
+   "9": 15
+  },
+  "different_ordered_lists": 3,
+  "different_sets": 3,
+  "runs_matching_most_common_order": 15,
+  "duplicate_ids": "0/160",
+  "ms_median": 15188,
+  "ms_p95": 29244,
+  "names_seen": {
+   "Nikon": 20,
+   "Cosina": 20,
+   "Konica Minolta": 18,
+   "Sony Group": 17,
+   "Panasonic Holdings Corporation": 17,
+   "Olympus Corporation": 17,
+   "Fujifilm Corporation": 17,
+   "Sigma Corporation": 17,
+   "Furuno": 17
+  },
+  "warnings_seen": 5
+ },
+ "Ryanair": {
+  "runs": 20,
+  "errors": 1,
+  "statuses": {
+   "found": 19,
+   "error": 1
+  },
+  "counts": {
+   "4": 2,
+   "7": 17
+  },
+  "different_ordered_lists": 2,
+  "different_sets": 2,
+  "runs_matching_most_common_order": 17,
+  "duplicate_ids": "0/127",
+  "ms_median": 15182,
+  "ms_p95": 40395,
+  "names_seen": {
+   "Aer Lingus": 19,
+   "CityJet": 19,
+   "ASL Airlines Ireland": 19,
+   "Scandinavian Airlines Connect": 19,
+   "Norwegian Air Shuttle": 17,
+   "TUI Airways": 17,
+   "Pegasus Airlines": 17
+  },
+  "warnings_seen": 3
+ }
+}

@@ -1,0 +1,5050 @@
+[
+ {
+  "run": 1,
+  "name": "Burger King",
+  "ms": 15735,
+  "ids": [
+   "Q550258",
+   "Q38076",
+   "Q868269",
+   "Q277641",
+   "Q1043486",
+   "Q524757",
+   "Q244457",
+   "Q376627",
+   "Q491516",
+   "Q324679"
+  ],
+  "names": [
+   "Wendy's",
+   "McDonald's",
+   "McGarryBowen",
+   "A&W Restaurants",
+   "Carl's Jr.",
+   "KFC",
+   "Subway",
+   "Whataburger",
+   "Chick-fil-A",
+   "Wienerschnitzel"
+  ],
+  "confidence": [
+   "high",
+   "high",
+   "high",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 1,
+  "name": "Pfizer",
+  "ms": 16996,
+  "ids": [
+   "Q470517",
+   "Q17081612",
+   "Q14662364",
+   "Q864338",
+   "Q266423",
+   "Q731938",
+   "Q16255113",
+   "Q247489",
+   "Q632240",
+   "Q663596"
+  ],
+  "names": [
+   "Amgen",
+   "Moderna",
+   "AbbVie",
+   "Biogen",
+   "Bristol-Myers Squibb",
+   "AstraZeneca",
+   "Jazz Pharmaceuticals",
+   "Merck & Co.",
+   "Eli Lilly and Company",
+   "Gilead Sciences"
+  ],
+  "confidence": [
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 1,
+  "name": "Hilton",
+  "ms": 13827,
+  "ids": [
+   "Q1141173",
+   "Q1425063",
+   "Q8040120",
+   "Q1424786",
+   "Q782200",
+   "Q634831",
+   "Q2717882",
+   "Q55075186",
+   "Q1969162",
+   "Q830334"
+  ],
+  "names": [
+   "Marriott International",
+   "Hyatt Hotels Corporation",
+   "Wyndham Hotels & Resorts",
+   "Four Seasons Hotels and Resorts",
+   "Ritz-Carlton",
+   "Sheraton Hotels and Resorts",
+   "Holiday Inn",
+   "Park Hotels & Resorts",
+   "Westin Hotels & Resorts",
+   "Best Western"
+  ],
+  "confidence": [
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 1,
+  "name": "Vodafone",
+  "ms": 10654,
+  "ids": [
+   "Q1431486",
+   "Q3049473",
+   "Q571779",
+   "Q1759255",
+   "Q593786",
+   "Q5322942",
+   "Q935874",
+   "Q144617",
+   "Q854867",
+   "Q2357706"
+  ],
+  "names": [
+   "Orange Group",
+   "Eir",
+   "Liberty Global",
+   "O2",
+   "BT Group",
+   "EE",
+   "Monaco Telecom",
+   "TIM Group",
+   "Bharti Airtel",
+   "Lyca Mobile"
+  ],
+  "confidence": [
+   "high",
+   "high",
+   "high",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out.",
+   "Websites and industries could not be loaded. Try again later."
+  ]
+ },
+ {
+  "run": 1,
+  "name": "Canon",
+  "ms": 21858,
+  "ids": [
+   "Q41187",
+   "Q53247",
+   "Q688619",
+   "Q1218180",
+   "Q164740",
+   "Q354764",
+   "Q23016621",
+   "Q1475219"
+  ],
+  "names": [
+   "Sony Group",
+   "Panasonic Holdings Corporation",
+   "Olympus Corporation",
+   "Nikon",
+   "Fujifilm Corporation",
+   "Sigma Corporation",
+   "Cosina",
+   "Furuno"
+  ],
+  "confidence": [
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Wikipedia could not be reached to find similar companies, so these results are weaker than usual.",
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 1,
+  "name": "Ryanair",
+  "ms": 6410,
+  "ids": [
+   "Q83716",
+   "Q215392",
+   "Q1156859",
+   "Q1100424",
+   "Q163625",
+   "Q407043",
+   "Q47526961"
+  ],
+  "names": [
+   "Aer Lingus",
+   "Norwegian Air Shuttle",
+   "TUI Airways",
+   "Pegasus Airlines",
+   "CityJet",
+   "ASL Airlines Ireland",
+   "Scandinavian Airlines Connect"
+  ],
+  "confidence": [
+   "high",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 2,
+  "name": "Burger King",
+  "ms": 6568,
+  "ids": [
+   "Q550258",
+   "Q38076",
+   "Q868269",
+   "Q277641",
+   "Q1043486",
+   "Q524757",
+   "Q244457",
+   "Q376627",
+   "Q491516",
+   "Q324679"
+  ],
+  "names": [
+   "Wendy's",
+   "McDonald's",
+   "McGarryBowen",
+   "A&W Restaurants",
+   "Carl's Jr.",
+   "KFC",
+   "Subway",
+   "Whataburger",
+   "Chick-fil-A",
+   "Wienerschnitzel"
+  ],
+  "confidence": [
+   "high",
+   "high",
+   "high",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 2,
+  "name": "Pfizer",
+  "ms": 10581,
+  "ids": [],
+  "names": [],
+  "confidence": [],
+  "status": "error",
+  "warnings": [],
+  "error": "ProviderError: Wikidata is limiting requests. Try again in 120 seconds."
+ },
+ {
+  "run": 2,
+  "name": "Hilton",
+  "ms": 7901,
+  "ids": [
+   "Q1141173",
+   "Q1425063",
+   "Q8040120",
+   "Q1424786",
+   "Q782200",
+   "Q634831",
+   "Q2717882",
+   "Q55075186",
+   "Q1969162",
+   "Q830334"
+  ],
+  "names": [
+   "Marriott International",
+   "Hyatt Hotels Corporation",
+   "Wyndham Hotels & Resorts",
+   "Four Seasons Hotels and Resorts",
+   "Ritz-Carlton",
+   "Sheraton Hotels and Resorts",
+   "Holiday Inn",
+   "Park Hotels & Resorts",
+   "Westin Hotels & Resorts",
+   "Best Western"
+  ],
+  "confidence": [
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 2,
+  "name": "Vodafone",
+  "ms": 20066,
+  "ids": [
+   "Q1431486",
+   "Q3049473",
+   "Q571779",
+   "Q1759255",
+   "Q593786",
+   "Q5322942",
+   "Q935874",
+   "Q144617",
+   "Q854867",
+   "Q2357706"
+  ],
+  "names": [
+   "Orange Group",
+   "Eir",
+   "Liberty Global",
+   "O2",
+   "BT Group",
+   "EE",
+   "Monaco Telecom",
+   "TIM Group",
+   "Bharti Airtel",
+   "Lyca Mobile"
+  ],
+  "confidence": [
+   "high",
+   "high",
+   "high",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 2,
+  "name": "Canon",
+  "ms": 6378,
+  "ids": [
+   "Q1218180",
+   "Q118911",
+   "Q23016621",
+   "Q41187",
+   "Q53247",
+   "Q688619",
+   "Q164740",
+   "Q354764",
+   "Q1475219"
+  ],
+  "names": [
+   "Nikon",
+   "Konica Minolta",
+   "Cosina",
+   "Sony Group",
+   "Panasonic Holdings Corporation",
+   "Olympus Corporation",
+   "Fujifilm Corporation",
+   "Sigma Corporation",
+   "Furuno"
+  ],
+  "confidence": [
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 2,
+  "name": "Ryanair",
+  "ms": 7692,
+  "ids": [
+   "Q83716",
+   "Q215392",
+   "Q1156859",
+   "Q1100424",
+   "Q163625",
+   "Q407043",
+   "Q47526961"
+  ],
+  "names": [
+   "Aer Lingus",
+   "Norwegian Air Shuttle",
+   "TUI Airways",
+   "Pegasus Airlines",
+   "CityJet",
+   "ASL Airlines Ireland",
+   "Scandinavian Airlines Connect"
+  ],
+  "confidence": [
+   "high",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 3,
+  "name": "Burger King",
+  "ms": 9425,
+  "ids": [
+   "Q550258",
+   "Q38076",
+   "Q868269",
+   "Q277641",
+   "Q1043486",
+   "Q524757",
+   "Q244457",
+   "Q376627",
+   "Q491516",
+   "Q324679"
+  ],
+  "names": [
+   "Wendy's",
+   "McDonald's",
+   "McGarryBowen",
+   "A&W Restaurants",
+   "Carl's Jr.",
+   "KFC",
+   "Subway",
+   "Whataburger",
+   "Chick-fil-A",
+   "Wienerschnitzel"
+  ],
+  "confidence": [
+   "high",
+   "high",
+   "high",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 3,
+  "name": "Pfizer",
+  "ms": 8889,
+  "ids": [
+   "Q470517",
+   "Q17081612",
+   "Q14662364",
+   "Q864338",
+   "Q266423",
+   "Q731938",
+   "Q16255113",
+   "Q247489",
+   "Q632240",
+   "Q663596"
+  ],
+  "names": [
+   "Amgen",
+   "Moderna",
+   "AbbVie",
+   "Biogen",
+   "Bristol-Myers Squibb",
+   "AstraZeneca",
+   "Jazz Pharmaceuticals",
+   "Merck & Co.",
+   "Eli Lilly and Company",
+   "Gilead Sciences"
+  ],
+  "confidence": [
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 3,
+  "name": "Hilton",
+  "ms": 29935,
+  "ids": [
+   "Q1141173",
+   "Q1425063",
+   "Q8040120",
+   "Q1424786",
+   "Q782200",
+   "Q634831",
+   "Q2717882",
+   "Q55075186",
+   "Q1969162",
+   "Q830334"
+  ],
+  "names": [
+   "Marriott International",
+   "Hyatt Hotels Corporation",
+   "Wyndham Hotels & Resorts",
+   "Four Seasons Hotels and Resorts",
+   "Ritz-Carlton",
+   "Sheraton Hotels and Resorts",
+   "Holiday Inn",
+   "Park Hotels & Resorts",
+   "Westin Hotels & Resorts",
+   "Best Western"
+  ],
+  "confidence": [
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out.",
+   "Websites and industries could not be loaded. Try again later."
+  ]
+ },
+ {
+  "run": 3,
+  "name": "Vodafone",
+  "ms": 11778,
+  "ids": [
+   "Q1431486",
+   "Q3049473",
+   "Q571779",
+   "Q1759255",
+   "Q593786",
+   "Q5322942",
+   "Q935874",
+   "Q144617",
+   "Q854867",
+   "Q2357706"
+  ],
+  "names": [
+   "Orange Group",
+   "Eir",
+   "Liberty Global",
+   "O2",
+   "BT Group",
+   "EE",
+   "Monaco Telecom",
+   "TIM Group",
+   "Bharti Airtel",
+   "Lyca Mobile"
+  ],
+  "confidence": [
+   "high",
+   "high",
+   "high",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 3,
+  "name": "Canon",
+  "ms": 20520,
+  "ids": [
+   "Q1218180",
+   "Q118911",
+   "Q23016621"
+  ],
+  "names": [
+   "Nikon",
+   "Konica Minolta",
+   "Cosina"
+  ],
+  "confidence": [
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out.",
+   "Wikidata's category search failed, so some companies may be missing. Try again later."
+  ]
+ },
+ {
+  "run": 3,
+  "name": "Ryanair",
+  "ms": 15924,
+  "ids": [
+   "Q83716",
+   "Q215392",
+   "Q1156859",
+   "Q1100424",
+   "Q163625",
+   "Q407043",
+   "Q47526961"
+  ],
+  "names": [
+   "Aer Lingus",
+   "Norwegian Air Shuttle",
+   "TUI Airways",
+   "Pegasus Airlines",
+   "CityJet",
+   "ASL Airlines Ireland",
+   "Scandinavian Airlines Connect"
+  ],
+  "confidence": [
+   "high",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 4,
+  "name": "Burger King",
+  "ms": 36243,
+  "ids": [
+   "Q550258",
+   "Q38076",
+   "Q868269",
+   "Q277641",
+   "Q1043486",
+   "Q524757",
+   "Q244457",
+   "Q376627",
+   "Q491516",
+   "Q324679"
+  ],
+  "names": [
+   "Wendy's",
+   "McDonald's",
+   "McGarryBowen",
+   "A&W Restaurants",
+   "Carl's Jr.",
+   "KFC",
+   "Subway",
+   "Whataburger",
+   "Chick-fil-A",
+   "Wienerschnitzel"
+  ],
+  "confidence": [
+   "high",
+   "high",
+   "high",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out.",
+   "Websites and industries could not be loaded. Try again later."
+  ]
+ },
+ {
+  "run": 4,
+  "name": "Pfizer",
+  "ms": 20033,
+  "ids": [
+   "Q470517",
+   "Q17081612",
+   "Q14662364",
+   "Q864338",
+   "Q266423",
+   "Q731938",
+   "Q16255113",
+   "Q247489",
+   "Q632240",
+   "Q663596"
+  ],
+  "names": [
+   "Amgen",
+   "Moderna",
+   "AbbVie",
+   "Biogen",
+   "Bristol-Myers Squibb",
+   "AstraZeneca",
+   "Jazz Pharmaceuticals",
+   "Merck & Co.",
+   "Eli Lilly and Company",
+   "Gilead Sciences"
+  ],
+  "confidence": [
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 4,
+  "name": "Hilton",
+  "ms": 17679,
+  "ids": [
+   "Q1141173",
+   "Q1425063",
+   "Q8040120",
+   "Q1424786",
+   "Q782200",
+   "Q634831",
+   "Q2717882",
+   "Q55075186",
+   "Q1969162",
+   "Q830334"
+  ],
+  "names": [
+   "Marriott International",
+   "Hyatt Hotels Corporation",
+   "Wyndham Hotels & Resorts",
+   "Four Seasons Hotels and Resorts",
+   "Ritz-Carlton",
+   "Sheraton Hotels and Resorts",
+   "Holiday Inn",
+   "Park Hotels & Resorts",
+   "Westin Hotels & Resorts",
+   "Best Western"
+  ],
+  "confidence": [
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 4,
+  "name": "Vodafone",
+  "ms": 18473,
+  "ids": [
+   "Q1431486",
+   "Q3049473",
+   "Q571779",
+   "Q1759255",
+   "Q593786",
+   "Q5322942",
+   "Q935874",
+   "Q144617",
+   "Q854867",
+   "Q2357706"
+  ],
+  "names": [
+   "Orange Group",
+   "Eir",
+   "Liberty Global",
+   "O2",
+   "BT Group",
+   "EE",
+   "Monaco Telecom",
+   "TIM Group",
+   "Bharti Airtel",
+   "Lyca Mobile"
+  ],
+  "confidence": [
+   "high",
+   "high",
+   "high",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 4,
+  "name": "Canon",
+  "ms": 16910,
+  "ids": [
+   "Q1218180",
+   "Q118911",
+   "Q23016621",
+   "Q41187",
+   "Q53247",
+   "Q688619",
+   "Q164740",
+   "Q354764",
+   "Q1475219"
+  ],
+  "names": [
+   "Nikon",
+   "Konica Minolta",
+   "Cosina",
+   "Sony Group",
+   "Panasonic Holdings Corporation",
+   "Olympus Corporation",
+   "Fujifilm Corporation",
+   "Sigma Corporation",
+   "Furuno"
+  ],
+  "confidence": [
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 4,
+  "name": "Ryanair",
+  "ms": 8454,
+  "ids": [
+   "Q83716",
+   "Q215392",
+   "Q1156859",
+   "Q1100424",
+   "Q163625",
+   "Q407043",
+   "Q47526961"
+  ],
+  "names": [
+   "Aer Lingus",
+   "Norwegian Air Shuttle",
+   "TUI Airways",
+   "Pegasus Airlines",
+   "CityJet",
+   "ASL Airlines Ireland",
+   "Scandinavian Airlines Connect"
+  ],
+  "confidence": [
+   "high",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 5,
+  "name": "Burger King",
+  "ms": 18710,
+  "ids": [
+   "Q550258",
+   "Q38076",
+   "Q868269",
+   "Q277641",
+   "Q1043486",
+   "Q524757",
+   "Q244457",
+   "Q376627",
+   "Q491516",
+   "Q324679"
+  ],
+  "names": [
+   "Wendy's",
+   "McDonald's",
+   "McGarryBowen",
+   "A&W Restaurants",
+   "Carl's Jr.",
+   "KFC",
+   "Subway",
+   "Whataburger",
+   "Chick-fil-A",
+   "Wienerschnitzel"
+  ],
+  "confidence": [
+   "high",
+   "high",
+   "high",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 5,
+  "name": "Pfizer",
+  "ms": 15712,
+  "ids": [
+   "Q470517",
+   "Q17081612",
+   "Q14662364",
+   "Q864338",
+   "Q266423",
+   "Q731938",
+   "Q16255113",
+   "Q247489",
+   "Q632240",
+   "Q663596"
+  ],
+  "names": [
+   "Amgen",
+   "Moderna",
+   "AbbVie",
+   "Biogen",
+   "Bristol-Myers Squibb",
+   "AstraZeneca",
+   "Jazz Pharmaceuticals",
+   "Merck & Co.",
+   "Eli Lilly and Company",
+   "Gilead Sciences"
+  ],
+  "confidence": [
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 5,
+  "name": "Hilton",
+  "ms": 21649,
+  "ids": [
+   "Q1141173",
+   "Q1425063",
+   "Q8040120",
+   "Q1424786",
+   "Q782200",
+   "Q634831",
+   "Q55075186",
+   "Q2717882",
+   "Q1969162",
+   "Q568532"
+  ],
+  "names": [
+   "Marriott International",
+   "Hyatt",
+   "Wyndham Hotels & Resorts",
+   "Four Seasons Hotels and Resorts",
+   "The Ritz-Carlton Hotel Company",
+   "Sheraton Hotels and Resorts",
+   "Park Hotels & Resorts",
+   "Holiday Inn",
+   "Westin Hotels & Resorts",
+   "MGM Resorts International"
+  ],
+  "confidence": [
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out.",
+   "Wikidata's category search failed, so some companies may be missing. Try again later."
+  ]
+ },
+ {
+  "run": 5,
+  "name": "Vodafone",
+  "ms": 19160,
+  "ids": [
+   "Q1431486",
+   "Q3049473",
+   "Q571779",
+   "Q1759255",
+   "Q593786",
+   "Q5322942",
+   "Q935874",
+   "Q144617",
+   "Q854867",
+   "Q2357706"
+  ],
+  "names": [
+   "Orange Group",
+   "Eir",
+   "Liberty Global",
+   "O2",
+   "BT Group",
+   "EE",
+   "Monaco Telecom",
+   "TIM Group",
+   "Bharti Airtel",
+   "Lyca Mobile"
+  ],
+  "confidence": [
+   "high",
+   "high",
+   "high",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 5,
+  "name": "Canon",
+  "ms": 10193,
+  "ids": [
+   "Q1218180",
+   "Q118911",
+   "Q23016621",
+   "Q41187",
+   "Q53247",
+   "Q688619",
+   "Q164740",
+   "Q354764",
+   "Q1475219"
+  ],
+  "names": [
+   "Nikon",
+   "Konica Minolta",
+   "Cosina",
+   "Sony Group",
+   "Panasonic Holdings Corporation",
+   "Olympus Corporation",
+   "Fujifilm Corporation",
+   "Sigma Corporation",
+   "Furuno"
+  ],
+  "confidence": [
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 5,
+  "name": "Ryanair",
+  "ms": 7640,
+  "ids": [
+   "Q83716",
+   "Q215392",
+   "Q1156859",
+   "Q1100424",
+   "Q163625",
+   "Q407043",
+   "Q47526961"
+  ],
+  "names": [
+   "Aer Lingus",
+   "Norwegian Air Shuttle",
+   "TUI Airways",
+   "Pegasus Airlines",
+   "CityJet",
+   "ASL Airlines Ireland",
+   "Scandinavian Airlines Connect"
+  ],
+  "confidence": [
+   "high",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 6,
+  "name": "Burger King",
+  "ms": 11997,
+  "ids": [
+   "Q550258",
+   "Q38076",
+   "Q868269",
+   "Q277641",
+   "Q1043486",
+   "Q524757",
+   "Q244457",
+   "Q376627",
+   "Q491516",
+   "Q324679"
+  ],
+  "names": [
+   "Wendy's",
+   "McDonald's",
+   "McGarryBowen",
+   "A&W Restaurants",
+   "Carl's Jr.",
+   "KFC",
+   "Subway",
+   "Whataburger",
+   "Chick-fil-A",
+   "Wienerschnitzel"
+  ],
+  "confidence": [
+   "high",
+   "high",
+   "high",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 6,
+  "name": "Pfizer",
+  "ms": 11906,
+  "ids": [
+   "Q470517",
+   "Q17081612",
+   "Q14662364",
+   "Q864338",
+   "Q266423",
+   "Q731938",
+   "Q16255113",
+   "Q247489",
+   "Q632240",
+   "Q663596"
+  ],
+  "names": [
+   "Amgen",
+   "Moderna",
+   "AbbVie",
+   "Biogen",
+   "Bristol-Myers Squibb",
+   "AstraZeneca",
+   "Jazz Pharmaceuticals",
+   "Merck & Co.",
+   "Eli Lilly and Company",
+   "Gilead Sciences"
+  ],
+  "confidence": [
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 6,
+  "name": "Hilton",
+  "ms": 12287,
+  "ids": [
+   "Q1141173",
+   "Q1425063",
+   "Q8040120",
+   "Q1424786",
+   "Q782200",
+   "Q634831",
+   "Q2717882",
+   "Q55075186",
+   "Q1969162",
+   "Q830334"
+  ],
+  "names": [
+   "Marriott International",
+   "Hyatt Hotels Corporation",
+   "Wyndham Hotels & Resorts",
+   "Four Seasons Hotels and Resorts",
+   "Ritz-Carlton",
+   "Sheraton Hotels and Resorts",
+   "Holiday Inn",
+   "Park Hotels & Resorts",
+   "Westin Hotels & Resorts",
+   "Best Western"
+  ],
+  "confidence": [
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 6,
+  "name": "Vodafone",
+  "ms": 30207,
+  "ids": [
+   "Q1431486",
+   "Q3049473",
+   "Q571779",
+   "Q1759255",
+   "Q593786",
+   "Q5322942",
+   "Q935874",
+   "Q144617",
+   "Q854867",
+   "Q2357706"
+  ],
+  "names": [
+   "Orange Group",
+   "Eir",
+   "Liberty Global",
+   "O2",
+   "BT Group",
+   "EE",
+   "Monaco Telecom",
+   "TIM Group",
+   "Bharti Airtel",
+   "Lyca Mobile"
+  ],
+  "confidence": [
+   "high",
+   "high",
+   "high",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 6,
+  "name": "Canon",
+  "ms": 15188,
+  "ids": [
+   "Q1218180",
+   "Q118911",
+   "Q23016621",
+   "Q41187",
+   "Q53247",
+   "Q688619",
+   "Q164740",
+   "Q354764",
+   "Q1475219"
+  ],
+  "names": [
+   "Nikon",
+   "Konica Minolta",
+   "Cosina",
+   "Sony Group",
+   "Panasonic Holdings Corporation",
+   "Olympus Corporation",
+   "Fujifilm Corporation",
+   "Sigma Corporation",
+   "Furuno"
+  ],
+  "confidence": [
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 6,
+  "name": "Ryanair",
+  "ms": 18405,
+  "ids": [
+   "Q83716",
+   "Q215392",
+   "Q1156859",
+   "Q1100424",
+   "Q163625",
+   "Q407043",
+   "Q47526961"
+  ],
+  "names": [
+   "Aer Lingus",
+   "Norwegian Air Shuttle",
+   "TUI Airways",
+   "Pegasus Airlines",
+   "CityJet",
+   "ASL Airlines Ireland",
+   "Scandinavian Airlines Connect"
+  ],
+  "confidence": [
+   "high",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 7,
+  "name": "Burger King",
+  "ms": 17960,
+  "ids": [
+   "Q550258",
+   "Q38076",
+   "Q868269",
+   "Q277641",
+   "Q1043486",
+   "Q524757",
+   "Q244457",
+   "Q376627",
+   "Q491516",
+   "Q324679"
+  ],
+  "names": [
+   "Wendy's",
+   "McDonald's",
+   "McGarryBowen",
+   "A&W Restaurants",
+   "Carl's Jr.",
+   "KFC",
+   "Subway",
+   "Whataburger",
+   "Chick-fil-A",
+   "Wienerschnitzel"
+  ],
+  "confidence": [
+   "high",
+   "high",
+   "high",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 7,
+  "name": "Pfizer",
+  "ms": 15779,
+  "ids": [],
+  "names": [],
+  "confidence": [],
+  "status": "error",
+  "warnings": [],
+  "error": "ProviderError: Wikidata did not respond in time. Try again later."
+ },
+ {
+  "run": 7,
+  "name": "Hilton",
+  "ms": 21684,
+  "ids": [
+   "Q1141173",
+   "Q1425063",
+   "Q8040120",
+   "Q1424786",
+   "Q782200",
+   "Q634831",
+   "Q2717882",
+   "Q55075186",
+   "Q1969162",
+   "Q830334"
+  ],
+  "names": [
+   "Marriott International",
+   "Hyatt Hotels Corporation",
+   "Wyndham Hotels & Resorts",
+   "Four Seasons Hotels and Resorts",
+   "Ritz-Carlton",
+   "Sheraton Hotels and Resorts",
+   "Holiday Inn",
+   "Park Hotels & Resorts",
+   "Westin Hotels & Resorts",
+   "Best Western"
+  ],
+  "confidence": [
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 7,
+  "name": "Vodafone",
+  "ms": 20426,
+  "ids": [
+   "Q1431486",
+   "Q3049473",
+   "Q571779",
+   "Q1759255",
+   "Q593786",
+   "Q5322942",
+   "Q935874",
+   "Q144617",
+   "Q854867",
+   "Q2357706"
+  ],
+  "names": [
+   "Orange Group",
+   "Eir",
+   "Liberty Global",
+   "O2",
+   "BT Group",
+   "EE",
+   "Monaco Telecom",
+   "TIM Group",
+   "Bharti Airtel",
+   "Lyca Mobile"
+  ],
+  "confidence": [
+   "high",
+   "high",
+   "high",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 7,
+  "name": "Canon",
+  "ms": 10443,
+  "ids": [
+   "Q1218180",
+   "Q118911",
+   "Q23016621",
+   "Q41187",
+   "Q53247",
+   "Q688619",
+   "Q164740",
+   "Q354764",
+   "Q1475219"
+  ],
+  "names": [
+   "Nikon",
+   "Konica Minolta",
+   "Cosina",
+   "Sony Group",
+   "Panasonic Holdings Corporation",
+   "Olympus Corporation",
+   "Fujifilm Corporation",
+   "Sigma Corporation",
+   "Furuno"
+  ],
+  "confidence": [
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 7,
+  "name": "Ryanair",
+  "ms": 25814,
+  "ids": [
+   "Q83716",
+   "Q215392",
+   "Q1156859",
+   "Q1100424",
+   "Q163625",
+   "Q407043",
+   "Q47526961"
+  ],
+  "names": [
+   "Aer Lingus",
+   "Norwegian Air Shuttle",
+   "TUI Airways",
+   "Pegasus Airlines",
+   "CityJet",
+   "ASL Airlines Ireland",
+   "Scandinavian Airlines Connect"
+  ],
+  "confidence": [
+   "high",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 8,
+  "name": "Burger King",
+  "ms": 20019,
+  "ids": [
+   "Q550258",
+   "Q38076",
+   "Q868269",
+   "Q277641",
+   "Q1043486",
+   "Q524757",
+   "Q244457",
+   "Q376627",
+   "Q491516",
+   "Q324679"
+  ],
+  "names": [
+   "Wendy's",
+   "McDonald's",
+   "McGarryBowen",
+   "A&W Restaurants",
+   "Carl's Jr.",
+   "KFC",
+   "Subway",
+   "Whataburger",
+   "Chick-fil-A",
+   "Wienerschnitzel"
+  ],
+  "confidence": [
+   "high",
+   "high",
+   "high",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 8,
+  "name": "Pfizer",
+  "ms": 7385,
+  "ids": [
+   "Q470517",
+   "Q17081612",
+   "Q14662364",
+   "Q864338",
+   "Q266423",
+   "Q731938",
+   "Q16255113",
+   "Q247489",
+   "Q632240",
+   "Q663596"
+  ],
+  "names": [
+   "Amgen",
+   "Moderna",
+   "AbbVie",
+   "Biogen",
+   "Bristol-Myers Squibb",
+   "AstraZeneca",
+   "Jazz Pharmaceuticals",
+   "Merck & Co.",
+   "Eli Lilly and Company",
+   "Gilead Sciences"
+  ],
+  "confidence": [
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 8,
+  "name": "Hilton",
+  "ms": 8217,
+  "ids": [
+   "Q1141173",
+   "Q1425063",
+   "Q8040120",
+   "Q1424786",
+   "Q782200",
+   "Q634831",
+   "Q2717882",
+   "Q55075186",
+   "Q1969162",
+   "Q830334"
+  ],
+  "names": [
+   "Marriott International",
+   "Hyatt Hotels Corporation",
+   "Wyndham Hotels & Resorts",
+   "Four Seasons Hotels and Resorts",
+   "Ritz-Carlton",
+   "Sheraton Hotels and Resorts",
+   "Holiday Inn",
+   "Park Hotels & Resorts",
+   "Westin Hotels & Resorts",
+   "Best Western"
+  ],
+  "confidence": [
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 8,
+  "name": "Vodafone",
+  "ms": 12712,
+  "ids": [
+   "Q1431486",
+   "Q3049473",
+   "Q571779",
+   "Q1759255",
+   "Q593786",
+   "Q5322942",
+   "Q935874",
+   "Q144617",
+   "Q854867",
+   "Q2357706"
+  ],
+  "names": [
+   "Orange Group",
+   "Eir",
+   "Liberty Global",
+   "O2",
+   "BT Group",
+   "EE",
+   "Monaco Telecom",
+   "TIM Group",
+   "Bharti Airtel",
+   "Lyca Mobile"
+  ],
+  "confidence": [
+   "high",
+   "high",
+   "high",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 8,
+  "name": "Canon",
+  "ms": 6280,
+  "ids": [
+   "Q1218180",
+   "Q118911",
+   "Q23016621",
+   "Q41187",
+   "Q53247",
+   "Q688619",
+   "Q164740",
+   "Q354764",
+   "Q1475219"
+  ],
+  "names": [
+   "Nikon",
+   "Konica Minolta",
+   "Cosina",
+   "Sony Group",
+   "Panasonic Holdings Corporation",
+   "Olympus Corporation",
+   "Fujifilm Corporation",
+   "Sigma Corporation",
+   "Furuno"
+  ],
+  "confidence": [
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 8,
+  "name": "Ryanair",
+  "ms": 9573,
+  "ids": [
+   "Q83716",
+   "Q215392",
+   "Q1156859",
+   "Q1100424",
+   "Q163625",
+   "Q407043",
+   "Q47526961"
+  ],
+  "names": [
+   "Aer Lingus",
+   "Norwegian Air Shuttle",
+   "TUI Airways",
+   "Pegasus Airlines",
+   "CityJet",
+   "ASL Airlines Ireland",
+   "Scandinavian Airlines Connect"
+  ],
+  "confidence": [
+   "high",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 9,
+  "name": "Burger King",
+  "ms": 11722,
+  "ids": [
+   "Q550258",
+   "Q38076",
+   "Q868269",
+   "Q277641",
+   "Q1043486",
+   "Q524757",
+   "Q244457",
+   "Q376627",
+   "Q491516",
+   "Q324679"
+  ],
+  "names": [
+   "Wendy's",
+   "McDonald's",
+   "McGarryBowen",
+   "A&W Restaurants",
+   "Carl's Jr.",
+   "KFC",
+   "Subway",
+   "Whataburger",
+   "Chick-fil-A",
+   "Wienerschnitzel"
+  ],
+  "confidence": [
+   "high",
+   "high",
+   "high",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 9,
+  "name": "Pfizer",
+  "ms": 18754,
+  "ids": [
+   "Q470517",
+   "Q17081612",
+   "Q14662364",
+   "Q864338",
+   "Q266423",
+   "Q731938",
+   "Q16255113",
+   "Q247489",
+   "Q632240",
+   "Q663596"
+  ],
+  "names": [
+   "Amgen",
+   "Moderna",
+   "AbbVie",
+   "Biogen",
+   "Bristol-Myers Squibb",
+   "AstraZeneca",
+   "Jazz Pharmaceuticals",
+   "Merck & Co.",
+   "Eli Lilly and Company",
+   "Gilead Sciences"
+  ],
+  "confidence": [
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 9,
+  "name": "Hilton",
+  "ms": 11898,
+  "ids": [
+   "Q1141173",
+   "Q1425063",
+   "Q8040120",
+   "Q1424786",
+   "Q782200",
+   "Q634831",
+   "Q2717882",
+   "Q55075186",
+   "Q1969162",
+   "Q830334"
+  ],
+  "names": [
+   "Marriott International",
+   "Hyatt Hotels Corporation",
+   "Wyndham Hotels & Resorts",
+   "Four Seasons Hotels and Resorts",
+   "Ritz-Carlton",
+   "Sheraton Hotels and Resorts",
+   "Holiday Inn",
+   "Park Hotels & Resorts",
+   "Westin Hotels & Resorts",
+   "Best Western"
+  ],
+  "confidence": [
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 9,
+  "name": "Vodafone",
+  "ms": 15930,
+  "ids": [],
+  "names": [],
+  "confidence": [],
+  "status": "error",
+  "warnings": [],
+  "error": "ProviderError: Wikidata did not respond in time. Try again later."
+ },
+ {
+  "run": 9,
+  "name": "Canon",
+  "ms": 13578,
+  "ids": [
+   "Q1218180",
+   "Q118911",
+   "Q23016621",
+   "Q41187",
+   "Q53247",
+   "Q688619",
+   "Q164740",
+   "Q354764",
+   "Q1475219"
+  ],
+  "names": [
+   "Nikon",
+   "Konica Minolta",
+   "Cosina",
+   "Sony Group",
+   "Panasonic Holdings Corporation",
+   "Olympus Corporation",
+   "Fujifilm Corporation",
+   "Sigma Corporation",
+   "Furuno"
+  ],
+  "confidence": [
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 9,
+  "name": "Ryanair",
+  "ms": 35408,
+  "ids": [
+   "Q83716",
+   "Q163625",
+   "Q407043",
+   "Q47526961"
+  ],
+  "names": [
+   "Aer Lingus",
+   "CityJet",
+   "ASL Airlines Ireland",
+   "Scandinavian Airlines Connect"
+  ],
+  "confidence": [
+   "high",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Wikipedia could not be reached to find similar companies, so these results are weaker than usual.",
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 10,
+  "name": "Burger King",
+  "ms": 32639,
+  "ids": [
+   "Q550258",
+   "Q277641",
+   "Q1043486",
+   "Q38076",
+   "Q524757",
+   "Q244457",
+   "Q376627",
+   "Q491516",
+   "Q324679",
+   "Q1141226"
+  ],
+  "names": [
+   "Wendy's",
+   "A&W Restaurants",
+   "Carl's Jr.",
+   "McDonald's",
+   "KFC",
+   "Subway",
+   "Whataburger",
+   "Chick-fil-A",
+   "Wienerschnitzel",
+   "Dairy Queen"
+  ],
+  "confidence": [
+   "high",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Some of what Wikipedia says about competitors could not be loaded, so important ones may be missing. Try again in a minute.",
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 10,
+  "name": "Pfizer",
+  "ms": 12847,
+  "ids": [
+   "Q470517",
+   "Q17081612",
+   "Q14662364",
+   "Q864338",
+   "Q266423",
+   "Q731938",
+   "Q16255113",
+   "Q247489",
+   "Q632240",
+   "Q663596"
+  ],
+  "names": [
+   "Amgen",
+   "Moderna",
+   "AbbVie",
+   "Biogen",
+   "Bristol-Myers Squibb",
+   "AstraZeneca",
+   "Jazz Pharmaceuticals",
+   "Merck & Co.",
+   "Eli Lilly and Company",
+   "Gilead Sciences"
+  ],
+  "confidence": [
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 10,
+  "name": "Hilton",
+  "ms": 14552,
+  "ids": [
+   "Q1141173",
+   "Q1425063",
+   "Q8040120",
+   "Q1424786",
+   "Q782200",
+   "Q634831",
+   "Q2717882",
+   "Q55075186",
+   "Q1969162",
+   "Q830334"
+  ],
+  "names": [
+   "Marriott International",
+   "Hyatt Hotels Corporation",
+   "Wyndham Hotels & Resorts",
+   "Four Seasons Hotels and Resorts",
+   "Ritz-Carlton",
+   "Sheraton Hotels and Resorts",
+   "Holiday Inn",
+   "Park Hotels & Resorts",
+   "Westin Hotels & Resorts",
+   "Best Western"
+  ],
+  "confidence": [
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 10,
+  "name": "Vodafone",
+  "ms": 14890,
+  "ids": [
+   "Q1431486",
+   "Q3049473",
+   "Q571779",
+   "Q1759255",
+   "Q593786",
+   "Q5322942",
+   "Q935874",
+   "Q144617",
+   "Q854867",
+   "Q2357706"
+  ],
+  "names": [
+   "Orange Group",
+   "Eir",
+   "Liberty Global",
+   "O2",
+   "BT Group",
+   "EE",
+   "Monaco Telecom",
+   "TIM Group",
+   "Bharti Airtel",
+   "Lyca Mobile"
+  ],
+  "confidence": [
+   "high",
+   "high",
+   "high",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 10,
+  "name": "Canon",
+  "ms": 7436,
+  "ids": [
+   "Q1218180",
+   "Q118911",
+   "Q23016621",
+   "Q41187",
+   "Q53247",
+   "Q688619",
+   "Q164740",
+   "Q354764",
+   "Q1475219"
+  ],
+  "names": [
+   "Nikon",
+   "Konica Minolta",
+   "Cosina",
+   "Sony Group",
+   "Panasonic Holdings Corporation",
+   "Olympus Corporation",
+   "Fujifilm Corporation",
+   "Sigma Corporation",
+   "Furuno"
+  ],
+  "confidence": [
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 10,
+  "name": "Ryanair",
+  "ms": 9240,
+  "ids": [
+   "Q83716",
+   "Q215392",
+   "Q1156859",
+   "Q1100424",
+   "Q163625",
+   "Q407043",
+   "Q47526961"
+  ],
+  "names": [
+   "Aer Lingus",
+   "Norwegian Air Shuttle",
+   "TUI Airways",
+   "Pegasus Airlines",
+   "CityJet",
+   "ASL Airlines Ireland",
+   "Scandinavian Airlines Connect"
+  ],
+  "confidence": [
+   "high",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 11,
+  "name": "Burger King",
+  "ms": 14417,
+  "ids": [
+   "Q550258",
+   "Q38076",
+   "Q868269",
+   "Q277641",
+   "Q1043486",
+   "Q524757",
+   "Q244457",
+   "Q376627",
+   "Q491516",
+   "Q324679"
+  ],
+  "names": [
+   "Wendy's",
+   "McDonald's",
+   "McGarryBowen",
+   "A&W Restaurants",
+   "Carl's Jr.",
+   "KFC",
+   "Subway",
+   "Whataburger",
+   "Chick-fil-A",
+   "Wienerschnitzel"
+  ],
+  "confidence": [
+   "high",
+   "high",
+   "high",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 11,
+  "name": "Pfizer",
+  "ms": 16062,
+  "ids": [
+   "Q470517",
+   "Q17081612",
+   "Q14662364",
+   "Q864338",
+   "Q266423",
+   "Q731938",
+   "Q16255113",
+   "Q247489",
+   "Q632240",
+   "Q663596"
+  ],
+  "names": [
+   "Amgen",
+   "Moderna",
+   "AbbVie",
+   "Biogen",
+   "Bristol-Myers Squibb",
+   "AstraZeneca",
+   "Jazz Pharmaceuticals",
+   "Merck & Co.",
+   "Eli Lilly and Company",
+   "Gilead Sciences"
+  ],
+  "confidence": [
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 11,
+  "name": "Hilton",
+  "ms": 6104,
+  "ids": [
+   "Q1141173",
+   "Q1425063",
+   "Q8040120",
+   "Q1424786",
+   "Q782200",
+   "Q634831",
+   "Q2717882",
+   "Q55075186",
+   "Q1969162",
+   "Q830334"
+  ],
+  "names": [
+   "Marriott International",
+   "Hyatt Hotels Corporation",
+   "Wyndham Hotels & Resorts",
+   "Four Seasons Hotels and Resorts",
+   "Ritz-Carlton",
+   "Sheraton Hotels and Resorts",
+   "Holiday Inn",
+   "Park Hotels & Resorts",
+   "Westin Hotels & Resorts",
+   "Best Western"
+  ],
+  "confidence": [
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 11,
+  "name": "Vodafone",
+  "ms": 8979,
+  "ids": [
+   "Q1431486",
+   "Q3049473",
+   "Q571779",
+   "Q1759255",
+   "Q593786",
+   "Q5322942",
+   "Q935874",
+   "Q144617",
+   "Q854867",
+   "Q2357706"
+  ],
+  "names": [
+   "Orange Group",
+   "Eir",
+   "Liberty Global",
+   "O2",
+   "BT Group",
+   "EE",
+   "Monaco Telecom",
+   "TIM Group",
+   "Bharti Airtel",
+   "Lyca Mobile"
+  ],
+  "confidence": [
+   "high",
+   "high",
+   "high",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 11,
+  "name": "Canon",
+  "ms": 12469,
+  "ids": [
+   "Q1218180",
+   "Q118911",
+   "Q23016621",
+   "Q41187",
+   "Q53247",
+   "Q688619",
+   "Q164740",
+   "Q354764",
+   "Q1475219"
+  ],
+  "names": [
+   "Nikon",
+   "Konica Minolta",
+   "Cosina",
+   "Sony Group",
+   "Panasonic Holdings Corporation",
+   "Olympus Corporation",
+   "Fujifilm Corporation",
+   "Sigma Corporation",
+   "Furuno"
+  ],
+  "confidence": [
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 11,
+  "name": "Ryanair",
+  "ms": 12061,
+  "ids": [
+   "Q83716",
+   "Q215392",
+   "Q1156859",
+   "Q1100424",
+   "Q163625",
+   "Q407043",
+   "Q47526961"
+  ],
+  "names": [
+   "Aer Lingus",
+   "Norwegian Air Shuttle",
+   "TUI Airways",
+   "Pegasus Airlines",
+   "CityJet",
+   "ASL Airlines Ireland",
+   "Scandinavian Airlines Connect"
+  ],
+  "confidence": [
+   "high",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 12,
+  "name": "Burger King",
+  "ms": 16238,
+  "ids": [
+   "Q550258",
+   "Q38076",
+   "Q868269",
+   "Q277641",
+   "Q1043486",
+   "Q524757",
+   "Q244457",
+   "Q376627",
+   "Q491516",
+   "Q324679"
+  ],
+  "names": [
+   "Wendy's",
+   "McDonald's",
+   "McGarryBowen",
+   "A&W Restaurants",
+   "Carl's Jr.",
+   "KFC",
+   "Subway",
+   "Whataburger",
+   "Chick-fil-A",
+   "Wienerschnitzel"
+  ],
+  "confidence": [
+   "high",
+   "high",
+   "high",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 12,
+  "name": "Pfizer",
+  "ms": 19410,
+  "ids": [
+   "Q470517",
+   "Q17081612",
+   "Q14662364",
+   "Q864338",
+   "Q266423",
+   "Q731938",
+   "Q16255113",
+   "Q247489",
+   "Q632240",
+   "Q663596"
+  ],
+  "names": [
+   "Amgen",
+   "Moderna",
+   "AbbVie",
+   "Biogen",
+   "Bristol-Myers Squibb",
+   "AstraZeneca",
+   "Jazz Pharmaceuticals",
+   "Merck & Co.",
+   "Eli Lilly and Company",
+   "Gilead Sciences"
+  ],
+  "confidence": [
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out.",
+   "Websites and industries could not be loaded. Try again later."
+  ]
+ },
+ {
+  "run": 12,
+  "name": "Hilton",
+  "ms": 15047,
+  "ids": [
+   "Q1141173",
+   "Q1425063",
+   "Q8040120",
+   "Q1424786",
+   "Q782200",
+   "Q634831",
+   "Q2717882",
+   "Q55075186",
+   "Q1969162",
+   "Q830334"
+  ],
+  "names": [
+   "Marriott International",
+   "Hyatt Hotels Corporation",
+   "Wyndham Hotels & Resorts",
+   "Four Seasons Hotels and Resorts",
+   "Ritz-Carlton",
+   "Sheraton Hotels and Resorts",
+   "Holiday Inn",
+   "Park Hotels & Resorts",
+   "Westin Hotels & Resorts",
+   "Best Western"
+  ],
+  "confidence": [
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 12,
+  "name": "Vodafone",
+  "ms": 18480,
+  "ids": [
+   "Q1431486",
+   "Q3049473",
+   "Q571779",
+   "Q1759255",
+   "Q593786",
+   "Q5322942",
+   "Q935874",
+   "Q144617",
+   "Q854867",
+   "Q2357706"
+  ],
+  "names": [
+   "Orange Group",
+   "Eir",
+   "Liberty Global",
+   "O2",
+   "BT Group",
+   "EE",
+   "Monaco Telecom",
+   "TIM Group",
+   "Bharti Airtel",
+   "Lyca Mobile"
+  ],
+  "confidence": [
+   "high",
+   "high",
+   "high",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 12,
+  "name": "Canon",
+  "ms": 15895,
+  "ids": [
+   "Q1218180",
+   "Q118911",
+   "Q23016621",
+   "Q41187",
+   "Q53247",
+   "Q688619",
+   "Q164740",
+   "Q354764",
+   "Q1475219"
+  ],
+  "names": [
+   "Nikon",
+   "Konica Minolta",
+   "Cosina",
+   "Sony Group",
+   "Panasonic Holdings Corporation",
+   "Olympus Corporation",
+   "Fujifilm Corporation",
+   "Sigma Corporation",
+   "Furuno"
+  ],
+  "confidence": [
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 12,
+  "name": "Ryanair",
+  "ms": 12350,
+  "ids": [
+   "Q83716",
+   "Q163625",
+   "Q407043",
+   "Q47526961"
+  ],
+  "names": [
+   "Aer Lingus",
+   "CityJet",
+   "ASL Airlines Ireland",
+   "Scandinavian Airlines Connect"
+  ],
+  "confidence": [
+   "high",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Wikipedia could not be reached to find similar companies, so these results are weaker than usual.",
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 13,
+  "name": "Burger King",
+  "ms": 7643,
+  "ids": [
+   "Q550258",
+   "Q38076",
+   "Q868269",
+   "Q277641",
+   "Q1043486",
+   "Q524757",
+   "Q244457",
+   "Q376627",
+   "Q491516",
+   "Q324679"
+  ],
+  "names": [
+   "Wendy's",
+   "McDonald's",
+   "McGarryBowen",
+   "A&W Restaurants",
+   "Carl's Jr.",
+   "KFC",
+   "Subway",
+   "Whataburger",
+   "Chick-fil-A",
+   "Wienerschnitzel"
+  ],
+  "confidence": [
+   "high",
+   "high",
+   "high",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 13,
+  "name": "Pfizer",
+  "ms": 9646,
+  "ids": [
+   "Q470517",
+   "Q17081612",
+   "Q14662364",
+   "Q864338",
+   "Q266423",
+   "Q731938",
+   "Q16255113",
+   "Q247489",
+   "Q632240",
+   "Q663596"
+  ],
+  "names": [
+   "Amgen",
+   "Moderna",
+   "AbbVie",
+   "Biogen",
+   "Bristol-Myers Squibb",
+   "AstraZeneca",
+   "Jazz Pharmaceuticals",
+   "Merck & Co.",
+   "Eli Lilly and Company",
+   "Gilead Sciences"
+  ],
+  "confidence": [
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 13,
+  "name": "Hilton",
+  "ms": 9489,
+  "ids": [
+   "Q1141173",
+   "Q634831",
+   "Q830334",
+   "Q1425063",
+   "Q782200",
+   "Q1075788",
+   "Q8040120",
+   "Q19724671",
+   "Q4782585"
+  ],
+  "names": [
+   "Marriott International",
+   "Sheraton Hotels and Resorts",
+   "Best Western",
+   "Hyatt Hotels Corporation",
+   "Ritz-Carlton",
+   "Choice Hotels",
+   "Wyndham Hotels & Resorts",
+   "Radisson Hotel Group",
+   "Aqua-Aston Hospitality"
+  ],
+  "confidence": [
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Wikipedia could not be reached to find similar companies, so these results are weaker than usual.",
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 13,
+  "name": "Vodafone",
+  "ms": 9074,
+  "ids": [
+   "Q571779",
+   "Q1759255",
+   "Q1431486",
+   "Q593786",
+   "Q5322942",
+   "Q935874",
+   "Q144617",
+   "Q854867",
+   "Q3049473",
+   "Q2357706"
+  ],
+  "names": [
+   "Liberty Global",
+   "O2",
+   "Orange Group",
+   "BT Group",
+   "EE",
+   "Monaco Telecom",
+   "TIM Group",
+   "Bharti Airtel",
+   "Eir",
+   "Lyca Mobile"
+  ],
+  "confidence": [
+   "high",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Some of what Wikipedia says about competitors could not be loaded, so important ones may be missing. Try again in a minute.",
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 13,
+  "name": "Canon",
+  "ms": 5565,
+  "ids": [
+   "Q1218180",
+   "Q118911",
+   "Q23016621",
+   "Q41187",
+   "Q53247",
+   "Q688619",
+   "Q164740",
+   "Q354764",
+   "Q1475219"
+  ],
+  "names": [
+   "Nikon",
+   "Konica Minolta",
+   "Cosina",
+   "Sony Group",
+   "Panasonic Holdings Corporation",
+   "Olympus Corporation",
+   "Fujifilm Corporation",
+   "Sigma Corporation",
+   "Furuno"
+  ],
+  "confidence": [
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 13,
+  "name": "Ryanair",
+  "ms": 17865,
+  "ids": [
+   "Q83716",
+   "Q215392",
+   "Q1156859",
+   "Q1100424",
+   "Q163625",
+   "Q407043",
+   "Q47526961"
+  ],
+  "names": [
+   "Aer Lingus",
+   "Norwegian Air Shuttle",
+   "TUI Airways",
+   "Pegasus Airlines",
+   "CityJet",
+   "ASL Airlines Ireland",
+   "Scandinavian Airlines Connect"
+  ],
+  "confidence": [
+   "high",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 14,
+  "name": "Burger King",
+  "ms": 10145,
+  "ids": [
+   "Q550258",
+   "Q38076",
+   "Q868269",
+   "Q277641",
+   "Q1043486",
+   "Q524757",
+   "Q244457",
+   "Q376627",
+   "Q491516",
+   "Q324679"
+  ],
+  "names": [
+   "Wendy's",
+   "McDonald's",
+   "McGarryBowen",
+   "A&W Restaurants",
+   "Carl's Jr.",
+   "KFC",
+   "Subway",
+   "Whataburger",
+   "Chick-fil-A",
+   "Wienerschnitzel"
+  ],
+  "confidence": [
+   "high",
+   "high",
+   "high",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 14,
+  "name": "Pfizer",
+  "ms": 10469,
+  "ids": [
+   "Q470517",
+   "Q17081612",
+   "Q14662364",
+   "Q864338",
+   "Q266423",
+   "Q731938",
+   "Q16255113",
+   "Q247489",
+   "Q632240",
+   "Q663596"
+  ],
+  "names": [
+   "Amgen",
+   "Moderna",
+   "AbbVie",
+   "Biogen",
+   "Bristol-Myers Squibb",
+   "AstraZeneca",
+   "Jazz Pharmaceuticals",
+   "Merck & Co.",
+   "Eli Lilly and Company",
+   "Gilead Sciences"
+  ],
+  "confidence": [
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 14,
+  "name": "Hilton",
+  "ms": 8386,
+  "ids": [
+   "Q1141173",
+   "Q1425063",
+   "Q8040120",
+   "Q1424786",
+   "Q782200",
+   "Q634831",
+   "Q2717882",
+   "Q55075186",
+   "Q1969162",
+   "Q830334"
+  ],
+  "names": [
+   "Marriott International",
+   "Hyatt Hotels Corporation",
+   "Wyndham Hotels & Resorts",
+   "Four Seasons Hotels and Resorts",
+   "Ritz-Carlton",
+   "Sheraton Hotels and Resorts",
+   "Holiday Inn",
+   "Park Hotels & Resorts",
+   "Westin Hotels & Resorts",
+   "Best Western"
+  ],
+  "confidence": [
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 14,
+  "name": "Vodafone",
+  "ms": 12563,
+  "ids": [
+   "Q1431486",
+   "Q3049473",
+   "Q571779",
+   "Q1759255",
+   "Q593786",
+   "Q5322942",
+   "Q935874",
+   "Q144617",
+   "Q854867",
+   "Q2357706"
+  ],
+  "names": [
+   "Orange Group",
+   "Eir",
+   "Liberty Global",
+   "O2",
+   "BT Group",
+   "EE",
+   "Monaco Telecom",
+   "TIM Group",
+   "Bharti Airtel",
+   "Lyca Mobile"
+  ],
+  "confidence": [
+   "high",
+   "high",
+   "high",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 14,
+  "name": "Canon",
+  "ms": 23238,
+  "ids": [
+   "Q41187",
+   "Q53247",
+   "Q688619",
+   "Q1218180",
+   "Q164740",
+   "Q354764",
+   "Q23016621",
+   "Q1475219"
+  ],
+  "names": [
+   "Sony Group",
+   "Panasonic Holdings Corporation",
+   "Olympus Corporation",
+   "Nikon",
+   "Fujifilm Corporation",
+   "Sigma Corporation",
+   "Cosina",
+   "Furuno"
+  ],
+  "confidence": [
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Wikipedia could not be reached to find similar companies, so these results are weaker than usual.",
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 14,
+  "name": "Ryanair",
+  "ms": 10150,
+  "ids": [
+   "Q83716",
+   "Q215392",
+   "Q1156859",
+   "Q1100424",
+   "Q163625",
+   "Q407043",
+   "Q47526961"
+  ],
+  "names": [
+   "Aer Lingus",
+   "Norwegian Air Shuttle",
+   "TUI Airways",
+   "Pegasus Airlines",
+   "CityJet",
+   "ASL Airlines Ireland",
+   "Scandinavian Airlines Connect"
+  ],
+  "confidence": [
+   "high",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 15,
+  "name": "Burger King",
+  "ms": 33700,
+  "ids": [
+   "Q550258",
+   "Q38076",
+   "Q868269",
+   "Q277641",
+   "Q1043486",
+   "Q524757",
+   "Q244457",
+   "Q376627",
+   "Q491516",
+   "Q324679"
+  ],
+  "names": [
+   "Wendy's",
+   "McDonald's",
+   "McGarryBowen",
+   "A&W Restaurants",
+   "Carl's Jr.",
+   "KFC",
+   "Subway",
+   "Whataburger",
+   "Chick-fil-A",
+   "Wienerschnitzel"
+  ],
+  "confidence": [
+   "high",
+   "high",
+   "high",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 15,
+  "name": "Pfizer",
+  "ms": 12382,
+  "ids": [
+   "Q470517",
+   "Q17081612",
+   "Q14662364",
+   "Q864338",
+   "Q266423",
+   "Q731938",
+   "Q16255113",
+   "Q247489",
+   "Q632240",
+   "Q663596"
+  ],
+  "names": [
+   "Amgen",
+   "Moderna",
+   "AbbVie",
+   "Biogen",
+   "Bristol-Myers Squibb",
+   "AstraZeneca",
+   "Jazz Pharmaceuticals",
+   "Merck & Co.",
+   "Eli Lilly and Company",
+   "Gilead Sciences"
+  ],
+  "confidence": [
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 15,
+  "name": "Hilton",
+  "ms": 9729,
+  "ids": [
+   "Q1141173",
+   "Q1425063",
+   "Q8040120",
+   "Q1424786",
+   "Q782200",
+   "Q634831",
+   "Q2717882",
+   "Q55075186",
+   "Q1969162",
+   "Q830334"
+  ],
+  "names": [
+   "Marriott International",
+   "Hyatt Hotels Corporation",
+   "Wyndham Hotels & Resorts",
+   "Four Seasons Hotels and Resorts",
+   "Ritz-Carlton",
+   "Sheraton Hotels and Resorts",
+   "Holiday Inn",
+   "Park Hotels & Resorts",
+   "Westin Hotels & Resorts",
+   "Best Western"
+  ],
+  "confidence": [
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 15,
+  "name": "Vodafone",
+  "ms": 13620,
+  "ids": [
+   "Q1431486",
+   "Q3049473",
+   "Q571779",
+   "Q593786",
+   "Q1759255",
+   "Q5322942",
+   "Q2357706",
+   "Q16971956",
+   "Q111951732"
+  ],
+  "names": [
+   "Orange Group",
+   "Eir",
+   "Liberty Global",
+   "BT Group",
+   "O2",
+   "EE",
+   "Lyca Mobile",
+   "BT Consumer",
+   "BT Enterprise"
+  ],
+  "confidence": [
+   "high",
+   "high",
+   "high",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Wikipedia could not be reached to find similar companies, so these results are weaker than usual.",
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 15,
+  "name": "Canon",
+  "ms": 28960,
+  "ids": [
+   "Q1218180",
+   "Q118911",
+   "Q23016621"
+  ],
+  "names": [
+   "Nikon",
+   "Konica Minolta",
+   "Cosina"
+  ],
+  "confidence": [
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out.",
+   "Wikidata's category search failed, so some companies may be missing. Try again later."
+  ]
+ },
+ {
+  "run": 15,
+  "name": "Ryanair",
+  "ms": 40395,
+  "ids": [
+   "Q83716",
+   "Q215392",
+   "Q1156859",
+   "Q1100424",
+   "Q163625",
+   "Q407043",
+   "Q47526961"
+  ],
+  "names": [
+   "Aer Lingus",
+   "Norwegian Air Shuttle",
+   "TUI Airways",
+   "Pegasus Airlines",
+   "CityJet",
+   "ASL Airlines Ireland",
+   "Scandinavian Airlines Connect"
+  ],
+  "confidence": [
+   "high",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 16,
+  "name": "Burger King",
+  "ms": 13820,
+  "ids": [
+   "Q550258",
+   "Q277641",
+   "Q1043486",
+   "Q38076",
+   "Q524757",
+   "Q244457",
+   "Q376627",
+   "Q491516",
+   "Q324679",
+   "Q1141226"
+  ],
+  "names": [
+   "Wendy's",
+   "A&W Restaurants",
+   "Carl's Jr.",
+   "McDonald's",
+   "KFC",
+   "Subway",
+   "Whataburger",
+   "Chick-fil-A",
+   "Wienerschnitzel",
+   "Dairy Queen"
+  ],
+  "confidence": [
+   "high",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Some of what Wikipedia says about competitors could not be loaded, so important ones may be missing. Try again in a minute.",
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 16,
+  "name": "Pfizer",
+  "ms": 16121,
+  "ids": [],
+  "names": [],
+  "confidence": [],
+  "status": "error",
+  "warnings": [],
+  "error": "ProviderError: Wikidata did not respond in time. Try again later."
+ },
+ {
+  "run": 16,
+  "name": "Hilton",
+  "ms": 17043,
+  "ids": [
+   "Q1141173",
+   "Q1425063",
+   "Q8040120",
+   "Q1424786",
+   "Q782200",
+   "Q634831",
+   "Q2717882",
+   "Q55075186",
+   "Q1969162",
+   "Q830334"
+  ],
+  "names": [
+   "Marriott International",
+   "Hyatt Hotels Corporation",
+   "Wyndham Hotels & Resorts",
+   "Four Seasons Hotels and Resorts",
+   "Ritz-Carlton",
+   "Sheraton Hotels and Resorts",
+   "Holiday Inn",
+   "Park Hotels & Resorts",
+   "Westin Hotels & Resorts",
+   "Best Western"
+  ],
+  "confidence": [
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 16,
+  "name": "Vodafone",
+  "ms": 7619,
+  "ids": [
+   "Q1431486",
+   "Q3049473",
+   "Q571779",
+   "Q1759255",
+   "Q593786",
+   "Q5322942",
+   "Q935874",
+   "Q144617",
+   "Q854867",
+   "Q2357706"
+  ],
+  "names": [
+   "Orange Group",
+   "Eir",
+   "Liberty Global",
+   "O2",
+   "BT Group",
+   "EE",
+   "Monaco Telecom",
+   "TIM Group",
+   "Bharti Airtel",
+   "Lyca Mobile"
+  ],
+  "confidence": [
+   "high",
+   "high",
+   "high",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 16,
+  "name": "Canon",
+  "ms": 5250,
+  "ids": [
+   "Q1218180",
+   "Q118911",
+   "Q23016621",
+   "Q41187",
+   "Q53247",
+   "Q688619",
+   "Q164740",
+   "Q354764",
+   "Q1475219"
+  ],
+  "names": [
+   "Nikon",
+   "Konica Minolta",
+   "Cosina",
+   "Sony Group",
+   "Panasonic Holdings Corporation",
+   "Olympus Corporation",
+   "Fujifilm Corporation",
+   "Sigma Corporation",
+   "Furuno"
+  ],
+  "confidence": [
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 16,
+  "name": "Ryanair",
+  "ms": 15419,
+  "ids": [],
+  "names": [],
+  "confidence": [],
+  "status": "error",
+  "warnings": [],
+  "error": "ProviderError: Wikidata did not respond in time. Try again later."
+ },
+ {
+  "run": 17,
+  "name": "Burger King",
+  "ms": 25663,
+  "ids": [
+   "Q550258",
+   "Q38076",
+   "Q868269",
+   "Q277641",
+   "Q1043486",
+   "Q524757",
+   "Q244457",
+   "Q376627",
+   "Q491516",
+   "Q324679"
+  ],
+  "names": [
+   "Wendy's",
+   "McDonald's",
+   "McGarryBowen",
+   "A&W Restaurants",
+   "Carl's Jr.",
+   "KFC",
+   "Subway",
+   "Whataburger",
+   "Chick-fil-A",
+   "Wienerschnitzel"
+  ],
+  "confidence": [
+   "high",
+   "high",
+   "high",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 17,
+  "name": "Pfizer",
+  "ms": 13693,
+  "ids": [
+   "Q470517",
+   "Q17081612",
+   "Q14662364",
+   "Q864338",
+   "Q266423",
+   "Q731938",
+   "Q16255113",
+   "Q247489",
+   "Q632240",
+   "Q663596"
+  ],
+  "names": [
+   "Amgen",
+   "Moderna",
+   "AbbVie",
+   "Biogen",
+   "Bristol-Myers Squibb",
+   "AstraZeneca",
+   "Jazz Pharmaceuticals",
+   "Merck & Co.",
+   "Eli Lilly and Company",
+   "Gilead Sciences"
+  ],
+  "confidence": [
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 17,
+  "name": "Hilton",
+  "ms": 10094,
+  "ids": [
+   "Q1141173",
+   "Q1425063",
+   "Q8040120",
+   "Q1424786",
+   "Q782200",
+   "Q634831",
+   "Q2717882",
+   "Q55075186",
+   "Q1969162",
+   "Q830334"
+  ],
+  "names": [
+   "Marriott International",
+   "Hyatt Hotels Corporation",
+   "Wyndham Hotels & Resorts",
+   "Four Seasons Hotels and Resorts",
+   "Ritz-Carlton",
+   "Sheraton Hotels and Resorts",
+   "Holiday Inn",
+   "Park Hotels & Resorts",
+   "Westin Hotels & Resorts",
+   "Best Western"
+  ],
+  "confidence": [
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 17,
+  "name": "Vodafone",
+  "ms": 15046,
+  "ids": [
+   "Q1431486",
+   "Q3049473",
+   "Q571779",
+   "Q1759255",
+   "Q593786",
+   "Q5322942",
+   "Q935874",
+   "Q144617",
+   "Q854867",
+   "Q2357706"
+  ],
+  "names": [
+   "Orange Group",
+   "Eir",
+   "Liberty Global",
+   "O2",
+   "BT Group",
+   "EE",
+   "Monaco Telecom",
+   "TIM Group",
+   "Bharti Airtel",
+   "Lyca Mobile"
+  ],
+  "confidence": [
+   "high",
+   "high",
+   "high",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 17,
+  "name": "Canon",
+  "ms": 23494,
+  "ids": [
+   "Q1218180",
+   "Q118911",
+   "Q23016621",
+   "Q41187",
+   "Q53247",
+   "Q688619",
+   "Q164740",
+   "Q354764",
+   "Q1475219"
+  ],
+  "names": [
+   "Nikon",
+   "Konica Minolta",
+   "Cosina",
+   "Sony Group",
+   "Panasonic Holdings Corporation",
+   "Olympus Corporation",
+   "Fujifilm Corporation",
+   "Sigma Corporation",
+   "Furuno"
+  ],
+  "confidence": [
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out.",
+   "Websites and industries could not be loaded. Try again later."
+  ]
+ },
+ {
+  "run": 17,
+  "name": "Ryanair",
+  "ms": 16239,
+  "ids": [
+   "Q83716",
+   "Q215392",
+   "Q1156859",
+   "Q1100424",
+   "Q163625",
+   "Q407043",
+   "Q47526961"
+  ],
+  "names": [
+   "Aer Lingus",
+   "Norwegian Air Shuttle",
+   "TUI Airways",
+   "Pegasus Airlines",
+   "CityJet",
+   "ASL Airlines Ireland",
+   "Scandinavian Airlines Connect"
+  ],
+  "confidence": [
+   "high",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 18,
+  "name": "Burger King",
+  "ms": 17633,
+  "ids": [
+   "Q550258",
+   "Q38076",
+   "Q868269",
+   "Q277641",
+   "Q1043486",
+   "Q524757",
+   "Q244457",
+   "Q376627",
+   "Q491516",
+   "Q324679"
+  ],
+  "names": [
+   "Wendy's",
+   "McDonald's",
+   "McGarryBowen",
+   "A&W Restaurants",
+   "Carl's Jr.",
+   "KFC",
+   "Subway",
+   "Whataburger",
+   "Chick-fil-A",
+   "Wienerschnitzel"
+  ],
+  "confidence": [
+   "high",
+   "high",
+   "high",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 18,
+  "name": "Pfizer",
+  "ms": 8446,
+  "ids": [
+   "Q470517",
+   "Q17081612",
+   "Q14662364",
+   "Q864338",
+   "Q266423",
+   "Q731938",
+   "Q16255113",
+   "Q247489",
+   "Q632240",
+   "Q663596"
+  ],
+  "names": [
+   "Amgen",
+   "Moderna",
+   "AbbVie",
+   "Biogen",
+   "Bristol-Myers Squibb",
+   "AstraZeneca",
+   "Jazz Pharmaceuticals",
+   "Merck & Co.",
+   "Eli Lilly and Company",
+   "Gilead Sciences"
+  ],
+  "confidence": [
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 18,
+  "name": "Hilton",
+  "ms": 8912,
+  "ids": [
+   "Q1141173",
+   "Q1425063",
+   "Q8040120",
+   "Q1424786",
+   "Q782200",
+   "Q634831",
+   "Q2717882",
+   "Q55075186",
+   "Q1969162",
+   "Q830334"
+  ],
+  "names": [
+   "Marriott International",
+   "Hyatt Hotels Corporation",
+   "Wyndham Hotels & Resorts",
+   "Four Seasons Hotels and Resorts",
+   "Ritz-Carlton",
+   "Sheraton Hotels and Resorts",
+   "Holiday Inn",
+   "Park Hotels & Resorts",
+   "Westin Hotels & Resorts",
+   "Best Western"
+  ],
+  "confidence": [
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out.",
+   "Websites and industries could not be loaded. Try again later."
+  ]
+ },
+ {
+  "run": 18,
+  "name": "Vodafone",
+  "ms": 11753,
+  "ids": [
+   "Q1431486",
+   "Q3049473",
+   "Q571779",
+   "Q1759255",
+   "Q593786",
+   "Q5322942",
+   "Q935874",
+   "Q144617",
+   "Q854867",
+   "Q2357706"
+  ],
+  "names": [
+   "Orange Group",
+   "Eir",
+   "Liberty Global",
+   "O2",
+   "BT Group",
+   "EE",
+   "Monaco Telecom",
+   "TIM Group",
+   "Bharti Airtel",
+   "Lyca Mobile"
+  ],
+  "confidence": [
+   "high",
+   "high",
+   "high",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 18,
+  "name": "Canon",
+  "ms": 29244,
+  "ids": [
+   "Q1218180",
+   "Q118911",
+   "Q23016621"
+  ],
+  "names": [
+   "Nikon",
+   "Konica Minolta",
+   "Cosina"
+  ],
+  "confidence": [
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out.",
+   "Wikidata's category search failed, so some companies may be missing. Try again later."
+  ]
+ },
+ {
+  "run": 18,
+  "name": "Ryanair",
+  "ms": 15004,
+  "ids": [
+   "Q83716",
+   "Q215392",
+   "Q1156859",
+   "Q1100424",
+   "Q163625",
+   "Q407043",
+   "Q47526961"
+  ],
+  "names": [
+   "Aer Lingus",
+   "Norwegian Air Shuttle",
+   "TUI Airways",
+   "Pegasus Airlines",
+   "CityJet",
+   "ASL Airlines Ireland",
+   "Scandinavian Airlines Connect"
+  ],
+  "confidence": [
+   "high",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 19,
+  "name": "Burger King",
+  "ms": 11746,
+  "ids": [
+   "Q550258",
+   "Q38076",
+   "Q868269",
+   "Q277641",
+   "Q1043486",
+   "Q524757",
+   "Q244457",
+   "Q376627",
+   "Q491516",
+   "Q324679"
+  ],
+  "names": [
+   "Wendy's",
+   "McDonald's",
+   "McGarryBowen",
+   "A&W Restaurants",
+   "Carl's Jr.",
+   "KFC",
+   "Subway",
+   "Whataburger",
+   "Chick-fil-A",
+   "Wienerschnitzel"
+  ],
+  "confidence": [
+   "high",
+   "high",
+   "high",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 19,
+  "name": "Pfizer",
+  "ms": 9252,
+  "ids": [
+   "Q470517",
+   "Q17081612",
+   "Q14662364",
+   "Q864338",
+   "Q266423",
+   "Q731938",
+   "Q16255113",
+   "Q247489",
+   "Q632240",
+   "Q663596"
+  ],
+  "names": [
+   "Amgen",
+   "Moderna",
+   "AbbVie",
+   "Biogen",
+   "Bristol-Myers Squibb",
+   "AstraZeneca",
+   "Jazz Pharmaceuticals",
+   "Merck & Co.",
+   "Eli Lilly and Company",
+   "Gilead Sciences"
+  ],
+  "confidence": [
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 19,
+  "name": "Hilton",
+  "ms": 10604,
+  "ids": [
+   "Q1141173",
+   "Q1425063",
+   "Q8040120",
+   "Q1424786",
+   "Q782200",
+   "Q634831",
+   "Q2717882",
+   "Q55075186",
+   "Q1969162",
+   "Q830334"
+  ],
+  "names": [
+   "Marriott International",
+   "Hyatt Hotels Corporation",
+   "Wyndham Hotels & Resorts",
+   "Four Seasons Hotels and Resorts",
+   "Ritz-Carlton",
+   "Sheraton Hotels and Resorts",
+   "Holiday Inn",
+   "Park Hotels & Resorts",
+   "Westin Hotels & Resorts",
+   "Best Western"
+  ],
+  "confidence": [
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 19,
+  "name": "Vodafone",
+  "ms": 9391,
+  "ids": [
+   "Q1431486",
+   "Q3049473",
+   "Q571779",
+   "Q593786",
+   "Q1759255",
+   "Q5322942",
+   "Q2357706",
+   "Q16971956",
+   "Q111951732"
+  ],
+  "names": [
+   "Orange Group",
+   "Eir",
+   "Liberty Global",
+   "BT Group",
+   "O2",
+   "EE",
+   "Lyca Mobile",
+   "BT Consumer",
+   "BT Enterprise"
+  ],
+  "confidence": [
+   "high",
+   "high",
+   "high",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Wikipedia could not be reached to find similar companies, so these results are weaker than usual.",
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 19,
+  "name": "Canon",
+  "ms": 21966,
+  "ids": [
+   "Q1218180",
+   "Q118911",
+   "Q23016621",
+   "Q41187",
+   "Q53247",
+   "Q688619",
+   "Q164740",
+   "Q354764",
+   "Q1475219"
+  ],
+  "names": [
+   "Nikon",
+   "Konica Minolta",
+   "Cosina",
+   "Sony Group",
+   "Panasonic Holdings Corporation",
+   "Olympus Corporation",
+   "Fujifilm Corporation",
+   "Sigma Corporation",
+   "Furuno"
+  ],
+  "confidence": [
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 19,
+  "name": "Ryanair",
+  "ms": 21124,
+  "ids": [
+   "Q83716",
+   "Q215392",
+   "Q1156859",
+   "Q1100424",
+   "Q163625",
+   "Q407043",
+   "Q47526961"
+  ],
+  "names": [
+   "Aer Lingus",
+   "Norwegian Air Shuttle",
+   "TUI Airways",
+   "Pegasus Airlines",
+   "CityJet",
+   "ASL Airlines Ireland",
+   "Scandinavian Airlines Connect"
+  ],
+  "confidence": [
+   "high",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 20,
+  "name": "Burger King",
+  "ms": 12766,
+  "ids": [
+   "Q550258",
+   "Q38076",
+   "Q868269",
+   "Q277641",
+   "Q1043486",
+   "Q524757",
+   "Q244457",
+   "Q376627",
+   "Q491516",
+   "Q324679"
+  ],
+  "names": [
+   "Wendy's",
+   "McDonald's",
+   "McGarryBowen",
+   "A&W Restaurants",
+   "Carl's Jr.",
+   "KFC",
+   "Subway",
+   "Whataburger",
+   "Chick-fil-A",
+   "Wienerschnitzel"
+  ],
+  "confidence": [
+   "high",
+   "high",
+   "high",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 20,
+  "name": "Pfizer",
+  "ms": 30743,
+  "ids": [
+   "Q470517",
+   "Q14662364",
+   "Q17081612",
+   "Q864338",
+   "Q731938",
+   "Q266423",
+   "Q16255113",
+   "Q247489",
+   "Q632240",
+   "Q158205"
+  ],
+  "names": [
+   "Amgen",
+   "AbbVie",
+   "Moderna",
+   "Biogen",
+   "AstraZeneca",
+   "Bristol Myers Squibb",
+   "Jazz Pharmaceuticals",
+   "Merck & Co.",
+   "Eli Lilly and Company",
+   "Sanofi"
+  ],
+  "confidence": [
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out.",
+   "Wikidata's category search failed, so some companies may be missing. Try again later."
+  ]
+ },
+ {
+  "run": 20,
+  "name": "Hilton",
+  "ms": 10573,
+  "ids": [
+   "Q1141173",
+   "Q1425063",
+   "Q8040120",
+   "Q1424786",
+   "Q782200",
+   "Q634831",
+   "Q2717882",
+   "Q55075186",
+   "Q1969162",
+   "Q830334"
+  ],
+  "names": [
+   "Marriott International",
+   "Hyatt Hotels Corporation",
+   "Wyndham Hotels & Resorts",
+   "Four Seasons Hotels and Resorts",
+   "Ritz-Carlton",
+   "Sheraton Hotels and Resorts",
+   "Holiday Inn",
+   "Park Hotels & Resorts",
+   "Westin Hotels & Resorts",
+   "Best Western"
+  ],
+  "confidence": [
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 20,
+  "name": "Vodafone",
+  "ms": 13032,
+  "ids": [
+   "Q1431486",
+   "Q3049473",
+   "Q571779",
+   "Q1759255",
+   "Q593786",
+   "Q5322942",
+   "Q935874",
+   "Q144617",
+   "Q854867",
+   "Q2357706"
+  ],
+  "names": [
+   "Orange Group",
+   "Eir",
+   "Liberty Global",
+   "O2",
+   "BT Group",
+   "EE",
+   "Monaco Telecom",
+   "TIM Group",
+   "Bharti Airtel",
+   "Lyca Mobile"
+  ],
+  "confidence": [
+   "high",
+   "high",
+   "high",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 20,
+  "name": "Canon",
+  "ms": 7915,
+  "ids": [
+   "Q1218180",
+   "Q118911",
+   "Q23016621",
+   "Q41187",
+   "Q53247",
+   "Q688619",
+   "Q164740",
+   "Q354764",
+   "Q1475219"
+  ],
+  "names": [
+   "Nikon",
+   "Konica Minolta",
+   "Cosina",
+   "Sony Group",
+   "Panasonic Holdings Corporation",
+   "Olympus Corporation",
+   "Fujifilm Corporation",
+   "Sigma Corporation",
+   "Furuno"
+  ],
+  "confidence": [
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ },
+ {
+  "run": 20,
+  "name": "Ryanair",
+  "ms": 15182,
+  "ids": [
+   "Q83716",
+   "Q215392",
+   "Q1156859",
+   "Q1100424",
+   "Q163625",
+   "Q407043",
+   "Q47526961"
+  ],
+  "names": [
+   "Aer Lingus",
+   "Norwegian Air Shuttle",
+   "TUI Airways",
+   "Pegasus Airlines",
+   "CityJet",
+   "ASL Airlines Ireland",
+   "Scandinavian Airlines Connect"
+  ],
+  "confidence": [
+   "high",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium",
+   "medium"
+  ],
+  "status": "found",
+  "warnings": [
+   "Companies that Wikipedia describes in the past tense were left out. Others may still have closed, especially those without a Wikipedia article.",
+   "Companies in the same group, or whose name starts with the same name, were left out."
+  ]
+ }
+]
