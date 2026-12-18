@@ -197,6 +197,7 @@ The server understands the question, picks sources, collects and compares figure
 - [Research methodology](MARKETMIND_RESEARCH_METHODOLOGY.md): statuses, tolerances and rules
 - [Accuracy report](MARKETMIND_ACCURACY_REPORT.md): measured results and weaknesses
 - [System audit](MARKETMIND_SYSTEM_AUDIT.md): what was wrong in version 0.1.0
+- [Performance report](MARKETMIND_PERFORMANCE_REPORT.md): processing time, requests and caching, measured before and after
 
 ## Limitations
 

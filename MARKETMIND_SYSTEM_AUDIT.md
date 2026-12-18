@@ -52,6 +52,7 @@ Version 0.2.0 was put on a separate staging server on 17 December 2026 and teste
 | 14 | A question about an industry without a country or company was refused | A country or company was required | Medium | A recognised industry is enough. Reading material is returned, and the answer says that figures need a country |
 | 15 | Academic papers were not fetched when asked for | Papers were only fetched for questions about customers or growth | Low | Words such as papers, studies and academic now fetch them. They stay reading material, never evidence |
 | 16 | Some replies were cut off and arrived empty | Cloudflare's free plan allows 10 ms of processing time per request. MarketMind uses about 10 to 140 ms. Cloudflare usually allows this, but sometimes stops a request, even as it starts | High for reliability, not for accuracy: no wrong figure results, but the question goes unanswered | Not fixed. The live version uses a similar amount, so it is exposed too |
+| 17 | Figures built from data kept in memory were dated as if just fetched, so a copy up to 12 hours old looked live | The time was stamped when the figure was built, not when the data arrived | Medium: misleading dates, not wrong figures | Fixed. Data in memory keeps its real fetch time, answers say when data was reused, and news is kept for 15 minutes instead of 12 hours |
 
 The fixes were measured with a list of 20 brand names, 3 made-up names and 6 questions, chosen before the fixes were deployed. The results are in the accuracy report.
 
