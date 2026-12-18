@@ -27,6 +27,11 @@ const QUICK_TIMEOUT_MS = 7_000;
 const DEFAULT_MAX_BYTES = 1_000_000;
 /** A failure that is usually brief is tried at most this many times in all. */
 export const MAX_ATTEMPTS = 3;
+/**
+ * A timed-out lookup has already waited 7 seconds, so it is tried only once more. Three tries after timeouts would make
+ * one step wait about 22 seconds, and answers that take several steps could run past the time AI apps wait.
+ */
+export const MAX_ATTEMPTS_AFTER_TIMEOUT = 2;
 const BASE_DELAY_MS = 400;
 const MAX_DELAY_MS = 3_000;
 /** How long to wait for a turn with a source that limits how often it can be asked. */
@@ -110,8 +115,8 @@ export interface FetchJsonOptions {
 
 /**
  * Fetches JSON from an approved source, with a time limit, a size limit and clear errors.
- * Tries up to three times in all after a dropped connection, a server error or a quick lookup that hangs, waiting longer
- * each time. After a rate limit it tries again only if the source itself says that it will be ready within three seconds.
+ * Tries up to three times in all after a dropped connection or a server error, and twice after a quick lookup that hangs,
+ * waiting longer each time. After a rate limit it tries again only if the source itself says that it will be ready within three seconds.
  * A failure that remains is recorded for the answer, with the provider and the operation.
  */
 export function fetchJson(url: URL, options: FetchJsonOptions): Promise<unknown> {
@@ -129,7 +134,8 @@ async function fetchWithRetry(url: URL, options: FetchJsonOptions): Promise<unkn
       return data;
     } catch (error) {
       logFailure(error, operation, attempt);
-      if (!(error instanceof TemporaryError) || attempt >= MAX_ATTEMPTS) {
+      const limit = error instanceof ProviderError && error.kind === "timeout" ? MAX_ATTEMPTS_AFTER_TIMEOUT : MAX_ATTEMPTS;
+      if (!(error instanceof TemporaryError) || attempt >= limit) {
         recordFailure(error, options.provider, operation);
         // "Not found" is a proper answer, so the source is working. A refusal to ask was not an answer from the source.
         if (!isOwnRefusal(error)) recordOutcome(url.hostname, error instanceof ProviderError && error.kind === "not_found" ? null : error instanceof ProviderError ? error.kind : "unavailable");

@@ -145,9 +145,10 @@ describe("failures", () => {
     await expect(failure()).rejects.toMatchObject({ kind: "unavailable" });
     expect(fetchMock).toHaveBeenCalledTimes(3);
     fetchMock.mockReset();
+    // A lookup that timed out has already waited, so it is tried only twice in all, to keep the answer within time.
     fetchMock.mockRejectedValue(new DOMException("slow", "TimeoutError"));
     await expect(failure()).rejects.toMatchObject({ kind: "timeout" });
-    expect(fetchMock).toHaveBeenCalledTimes(3);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
   it("tries once more after a brief failure or a lookup that hangs, but not after a rate limit", async () => {

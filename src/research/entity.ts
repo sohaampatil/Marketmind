@@ -56,9 +56,13 @@ export function corporateGroups(entities: readonly EntityFacts[]): Map<string, C
       const found = other.id === entity.id ? null : relationOf(entity, other);
       return found ? [{ name: other.name, wikidata_id: other.id, ...found }] : [];
     });
+    // A parent may record the link only on its own side (P355), so a listed parent counts as a parent here too.
+    const parents = new Map(entity.parents.map(({ id, label }) => [id, label]));
+    for (const { wikidata_id, name, relation } of related) if (relation === "subsidiary_of") parents.set(wikidata_id, name);
+    const parentLinks = [...parents].map(([id, label]) => ({ id, label }));
     groups.set(entity.id, {
-      entity_type: entityType(entity),
-      parent_organisations: entity.parents.map(({ id, label }) => ({ name: label, wikidata_id: id })).sort(byId),
+      entity_type: entityType({ types: entity.types, parents: parentLinks }),
+      parent_organisations: parentLinks.map(({ id, label }) => ({ name: label, wikidata_id: id })).sort(byId),
       related_listed_companies: related.sort(byId),
     });
   }

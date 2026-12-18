@@ -1,0 +1,56 @@
+{
+  "label": "main-after-local",
+  "run_at": "2026-12-18T12:10:35.028Z",
+  "accuracy": {
+    "questions": 65,
+    "correct": 64,
+    "wrong": 1,
+    "not_answered": 0,
+    "answered": 65
+  },
+  "citations": {
+    "factual_claims": 356,
+    "coverage": 1,
+    "precision": 1,
+    "unsupported_claims": 0,
+    "figures_with_a_period": "220 of 220"
+  },
+  "time_per_question_ms": {
+    "mean": 8805,
+    "median": 4022,
+    "p95": 35998,
+    "max": 58553
+  },
+  "cloudflare": {
+    "tool_calls": 0,
+    "cut_off": 0,
+    "processing_ms": {
+      "mean": null,
+      "median": null,
+      "p95": null,
+      "max": null
+    },
+    "wall_ms": {
+      "mean": null,
+      "median": null,
+      "p95": null,
+      "max": null
+    }
+  },
+  "requests": {
+    "per_tool_call": {
+      "mean": null,
+      "median": null,
+      "p95": null,
+      "max": null
+    },
+    "total": 0,
+    "by_host": {},
+    "kilobytes_per_tool_call": null
+  },
+  "cache": {
+    "hits": 0,
+    "misses": 0,
+    "hit_rate": null
+  }
+}

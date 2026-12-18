@@ -1,0 +1,58 @@
+# MarketMind V2: final accuracy report
+
+Date: 18 December 2026. All numbers below come from runs made on this date; the raw files are listed at the end. No accuracy percentage is given beyond what was counted.
+
+## The benchmark
+
+The 65-question benchmark in [benchmark/questions.mjs](benchmark/questions.mjs) is unchanged. It has 8 groups: company figures (13), country figures (11), freshness (3), true claims (6), false claims (10), competitors (8), questions that cannot be answered from public data (10) and calculations (4). Each answer is graded by [benchmark/run.mjs](benchmark/run.mjs) against a dated reference. The grader and references were not changed in this work.
+
+## Before and after
+
+| | Before | After |
+|---|---|---|
+| Code | commit `5489c39` | commit `03c3e0e` plus the subsidiary-link fix (F11), in the final commit |
+| Where it ran | Staging on Cloudflare (`marketmind-mcp-staging`, version `3ab5a3b7`) | Wrangler's local Worker runtime on this computer, calling the same live public sources. Staging could not be updated (see [deployment readiness](MARKETMIND_DEPLOYMENT_READINESS.md)) |
+| Correct | 62 | **64** |
+| Wrong | 1 | 1 |
+| Not answered | 2 | 0 |
+| Factual claims with a source and quoted evidence | 334 of 334 | 356 of 356 |
+| Figures whose number appears in the quoted evidence | 208 of 208 | 220 of 220 |
+| Figures with a reporting period | 208 of 208 | 220 of 220 |
+| Expected competitors among the first three (24 slots) | 18 | 19 |
+| Questions re-asked by the benchmark after a busy source | 9 | 5 |
+
+By group, after: company figures 13/13, country figures 10/11, freshness 3/3, true claims 6/6, false claims 10/10, competitors 8/8, cannot-be-answered 10/10, calculations 4/4.
+
+**How to read this.** The two "not answered" before were Nike net income and Meta revenue. Both failed with "fetch failed" on the client side: the network on this computer dropped the request, and MarketMind never answered. Both were answered correctly after. The difference between 62 and 64 is therefore network luck, not an accuracy gain. The fair conclusion is: **no question got worse, and the new failure reporting did not change any graded answer.**
+
+Earlier runs of the same benchmark, for history: 64/1/0 and 61/1/3 (17 December, 3 network drops), recorded in [MARKETMIND_PERFORMANCE_INVESTIGATION.md](MARKETMIND_PERFORMANCE_INVESTIGATION.md) and [benchmark/investigation/](benchmark/investigation/).
+
+## The one wrong answer
+
+"How fast did the UAE economy grow in 2024?" The reference is 4.0% from the UAE Ministry of Economy (June 2025). MarketMind answers 6.56% from the World Bank, which revised its figure on 16 December 2026 and now matches the IMF. MarketMind cannot reach the UAE's own statistics service (it refuses automated access), so it cannot settle which figure is current. The reference was **not** changed to make the answer pass. This was already recorded in [the earlier accuracy report](MARKETMIND_ACCURACY_REPORT.md).
+
+## Citation accuracy
+
+For every factual claim the benchmark checks that a source and quoted evidence are present, and for every figure that the number appears in the quoted evidence (allowing for "thousand", "million" and similar). After: 356 of 356 claims and 220 of 220 figures passed. Claims marked INFERRED (66 after) are conclusions drawn by fixed rules; they have no source by design and are labelled as inferences.
+
+## How answer labels map to the brief's categories
+
+| Brief | MarketMind label |
+|---|---|
+| VERIFIED FACT | `VERIFIED` (matches an official source) or `PARTIALLY_VERIFIED` (one source, or a volunteer-edited one) |
+| ESTIMATE | `ESTIMATED` (calculator results, with formulas and the inputs it was given) |
+| INFERENCE | `INFERRED` (fixed rule, with the claims it rests on) |
+| UNVERIFIED CLAIM | `UNVERIFIED` |
+| CONFLICTING EVIDENCE | `CONFLICTING` (every disagreeing figure is shown) |
+| STRATEGIC RECOMMENDATION | The report's "recommendations" section, which only suggests what to check next; MarketMind does not give business advice |
+
+Each answer also has one overall `evidence_completeness` state (COMPLETE, PARTIAL, INCOMPLETE, CONFLICTING, UNVERIFIED, NO_RELIABLE_DATA).
+
+## Failure attribution
+
+Checked with mocked failures (tests listed in the [test report](MARKETMIND_FINAL_TEST_REPORT.md)): a failing Wikidata traits query, a failing Wikidata title lookup and three sources failing at once are each reported with the right provider and operation, never as a different provider. During the "after" run the server log recorded real failures as, for example, `World Bank, indicator history, unavailable` and `Wikipedia, article introductions, timeout`.
+
+## Raw files
+
+- Before: [benchmark/performance-main-before.json](benchmark/performance-main-before.json) and, question by question, [benchmark/investigation/final-results-before.json](benchmark/investigation/final-results-before.json).
+- After: [benchmark/performance-main-after-local.json](benchmark/performance-main-after-local.json) and [benchmark/investigation/final-results-after-local.json](benchmark/investigation/final-results-after-local.json).

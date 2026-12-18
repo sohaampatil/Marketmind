@@ -213,6 +213,13 @@ describe("corporate groups (mocked Wikidata facts)", () => {
     expect(groupMembers([bt, ee, three], groups)).toEqual([["Q12", "Q34"], ["Q56"]]);
   });
 
+  it("makes an entity a subsidiary when only its parent records the link (P355), as Wikidata does for EE", () => {
+    const eeWithoutParent = facts("Q34", "EE");
+    const groups = corporateGroups([bt, eeWithoutParent]);
+    expect(groups.get("Q34")).toMatchObject({ entity_type: "subsidiary", parent_organisations: [{ name: "BT Group", wikidata_id: "Q12" }] });
+    expect(groups.get("Q12")?.entity_type).toBe("company");
+  });
+
   it("treats a shareholder that is not in the list as an owner only, and does not make the company a subsidiary", () => {
     expect(entityType(bt)).toBe("company");
     expect(corporateGroups([bt]).get("Q12")?.parent_organisations).toEqual([]);

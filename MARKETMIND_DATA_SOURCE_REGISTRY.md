@@ -228,10 +228,20 @@ A failed test can be temporary. GDELT and the World Bank are often slow or busy,
 
 ## How requests are handled
 
-- Replies are kept in memory for up to 12 hours (a day for World Bank figures).
-- Each reply is checked against the expected shape before it is used.
-- A dropped connection or server error is tried once more. After a "too many requests" reply, that happens only if the source says it will be ready within three seconds.
-- A source that fails repeatedly rests for 30 seconds.
+- Replies are kept in memory for a fixed time, then fetched again. An expired copy is never used.
+
+  | Data | Kept for |
+  | --- | --- |
+  | GDELT news | 15 minutes |
+  | Wikidata and Wikipedia lookups | 1 hour (country lists of Wikidata categories: 24 hours) |
+  | Statistics and filings loaded through the shared loader (IMF, Eurostat, ILOSTAT, Comtrade, Census, SEC, OpenAlex, Enterprise Surveys, Companies House) | 12 hours |
+  | World Bank indicators | 24 hours |
+
+- Every answer has `evidence_completeness.data_freshness`: for each provider, whether its data was fetched now (`live`), reused from memory (`reused_from_memory`) or both, with the time the reused copy was fetched.
+- Each reply is checked against the expected shape before it is used. A reply that arrives (HTTP 200) but has the wrong shape counts as a failure of that provider (`invalid_response`), not as evidence.
+- Retries: up to three attempts in all after a dropped connection or a server error, and two after a quick Wikidata or Wikipedia lookup that timed out (it has already waited 7 seconds). The wait grows each time (about 200–400 ms, then 400–800 ms; never more than 3 seconds), with random spread so that many requests do not retry at once. After a "too many requests" reply, a retry happens only if the source says it will be ready within three seconds. Refusals such as 404 or 400 are not retried.
+- A source that fails 12 times in a row rests for 30 seconds. Each request counts once, after its retries.
+- Every failure that remains is recorded with the **provider that failed** and the **operation** (for example "Wikidata, company traits (SPARQL)" or "Wikipedia, similar-article search"). Answers list these in `evidence_completeness.failed_operations`, and error replies list them too. The provider is taken from the host that failed, so a Wikidata lookup made while reading Wikipedia is reported as Wikidata.
 - Two parts of one answer that need the same data share one request.
 - Last success and last failure are shown by the `list_data_sources` tool. They are kept in memory only, so they start again when the server restarts.
 
