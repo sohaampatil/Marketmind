@@ -131,15 +131,23 @@ describe("failures", () => {
   });
 
   it("reports API errors, redirects, lost connections and timeouts", async () => {
-    fetchMock.mockResolvedValueOnce(new Response("", { status: 503 }));
+    // A server error is brief more often than not, so it is tried three times in all before it is reported.
+    fetchMock.mockImplementation(async () => new Response("", { status: 503 }));
     await expect(failure()).rejects.toMatchObject({ kind: "unavailable" });
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+    fetchMock.mockReset();
+    // A redirect is never followed, because it could lead to another host, and it is not tried again.
     fetchMock.mockResolvedValueOnce(new Response("", { status: 302, headers: { Location: "http://127.0.0.1" } }));
     await expect(failure()).rejects.toMatchObject({ kind: "unavailable" });
-    fetchMock.mockRejectedValueOnce(new TypeError("network"));
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    fetchMock.mockReset();
+    fetchMock.mockRejectedValue(new TypeError("network"));
     await expect(failure()).rejects.toMatchObject({ kind: "unavailable" });
-    const slow = new DOMException("slow", "TimeoutError");
-    fetchMock.mockRejectedValueOnce(slow).mockRejectedValueOnce(slow);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+    fetchMock.mockReset();
+    fetchMock.mockRejectedValue(new DOMException("slow", "TimeoutError"));
     await expect(failure()).rejects.toMatchObject({ kind: "timeout" });
+    expect(fetchMock).toHaveBeenCalledTimes(3);
   });
 
   it("tries once more after a brief failure or a lookup that hangs, but not after a rate limit", async () => {

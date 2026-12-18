@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { ProviderError } from "../utils/errors";
+import { cleanText } from "../utils/validation";
 import { codesFor } from "./country-codes";
 import { basisForYear, type Figure, figure } from "./figure";
 import type { Industry } from "./industries";
@@ -7,7 +8,8 @@ import { load } from "./load";
 
 const schema = z.array(
   z.object({
-    source: z.string().optional(),
+    // Outside text: cleaned, so that it cannot carry instructions to an AI app.
+    source: z.string().transform((value) => cleanText(value, 120)).optional(),
     classif1: z.string().optional(),
     classif2: z.string().optional(),
     time: z.string().regex(/^\d{4}$/),
@@ -30,7 +32,7 @@ async function ask(id: string, country: string, extra: Record<string, string>) {
     format: ".json",
   }).toString();
   try {
-    return await load("ilostat", schema, url, { timeoutMs: 12_000, maxBytes: 300_000 });
+    return await load("ilostat", schema, url, { operation: "labour statistics", timeoutMs: 12_000, maxBytes: 300_000 });
   } catch (error) {
     if (error instanceof ProviderError && error.kind === "not_found") return [];
     throw error;

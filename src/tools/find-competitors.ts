@@ -39,7 +39,8 @@ import {
   worksWorldwide,
 } from "../utils/competition";
 import { findCountries, resolveCountryCode } from "../utils/country";
-import { InputError } from "../utils/errors";
+import { InputError, ProviderError } from "../utils/errors";
+import { corporateGroups, type EntityFacts, entityType, groupMembers } from "../research/entity";
 import { runTool } from "../utils/tool-result";
 import { cleanText, companyNameSchema, countrySchema, industrySchema } from "../utils/validation";
 import { COMPANY_TYPE, looksLikeCompany, matchCountry, pickWebsite } from "./search-company";
@@ -291,20 +292,22 @@ export async function findCompetitors({ company_name, industry, country }: Input
     return searchCompanies({ ...filter, countryIds: [] });
   };
   // Similar articles ignore the industry that was asked for, so they are not used when there is one.
-  let missedStatements = false;
-  const missed = () => {
-    missedStatements = true;
+  // Each failure keeps the provider that failed, so the answer never blames the wrong one.
+  const missedStatements: unknown[] = [];
+  const missed = (error: unknown) => {
+    missedStatements.push(error);
     return null;
   };
   const shortName = company.name.replace(/,? (Inc|Ltd|Limited|Corporation|Company|plc|LLC|AG|SE)\.?$/i, "").replace(/ (Communications|Technologies)$/, "");
-  const [foundResult, servicesResult, similar, fullText, mentioning] = await Promise.all([
+  const [foundResult, servicesResult, similarResult, fullText, mentioning] = await Promise.all([
     settle(searchCompanies({ ...kinds, countryIds, excludeIds })),
     settle(serviceTypeIds.length > 0 ? searchServices() : Promise.resolve(null)),
-    industry ? Promise.resolve(null) : loadSimilar([company.id, ...ownServices.ids]),
+    industry ? Promise.resolve({ value: null, error: null }) : loadSimilar([company.id, ...ownServices.ids]),
     getFullText(company.id).catch(missed),
     industry ? Promise.resolve([]) : findRivalMentions(shortName).catch(missed),
   ]);
 
+  const similar = similarResult.value;
   // One slow source should not lose the whole answer, but there must be something to show.
   const categoryError = foundResult.error ?? servicesResult.error;
   if (categoryError && !similar?.articles.length) throw categoryError;
@@ -355,8 +358,9 @@ export async function findCompetitors({ company_name, industry, country }: Input
     return says ? [{ ...mention, isClear: says === "clear" && namedRivals(mention.snippet).has(shortName) }] : [];
   });
   const rivals = [...(fullText ? namedRivals(fullText.text) : [])].filter(([name]) => !mentionsName(name, company.name) && !sharesName(name, company.name));
-  const rivalArticles = industry ? null : await loadNamed(rivals.map(([name]) => name), callers.map(({ id }) => id));
-  if (!industry && !rivalArticles) missed();
+  const namedResult = industry ? { value: null, error: null } : await loadNamed(rivals.map(([name]) => name), callers.map(({ id }) => id));
+  const rivalArticles = namedResult.value;
+  if (namedResult.error) missed(namedResult.error);
   /** Adds a company that Wikipedia names as a rival, unless it is already there. Returns false if it does not belong in the list. */
   const addRival = (article: { id: string; name: string; description: string | null }): boolean => {
     if (candidates.has(article.id)) return true;
@@ -391,12 +395,14 @@ export async function findCompetitors({ company_name, industry, country }: Input
   const byScore = (a: Candidate, b: Candidate) => score(b) - score(a) || byEntityId(a.id, b.id);
   const shortlist = [...candidates.values()].sort(byScore).slice(0, MAX_CHECKED);
   // This only improves the order, so the results are still useful if it fails.
-  const mentions = await countMentions([company.id, ...ownServices.ids], shortlist.map(({ id }) => id)).catch(() => null);
+  const mentionsResult = await settle(countMentions([company.id, ...ownServices.ids], shortlist.map(({ id }) => id)));
+  const mentions = mentionsResult.value;
   // Without it, rivals whose only second sign is a link drop out, so a shorter list must not look complete.
   for (const candidate of shortlist) candidate.mentions = mentions?.get(candidate.id) ?? 0;
   const ordered = shortlist.sort(byScore).slice(0, MAX_READ);
 
-  const articles: Map<string, Article> | null = await getArticles([company.id, ...ordered.map(({ id }) => id)].slice(0, MAX_READ)).catch(() => null);
+  const articlesResult = await settle(getArticles([company.id, ...ordered.map(({ id }) => id)].slice(0, MAX_READ)));
+  const articles: Map<string, Article> | null = articlesResult.value;
   const introOf = (id: string) => articles?.get(id)?.intro ?? "";
   const ownIntro = { name: company.name, intro: introOf(company.id) || (fullText?.text.slice(0, 1500) ?? "") };
   const ownActivities = activities(`${ownIntro.intro} . ${company.description ?? ""}`);
@@ -489,6 +495,23 @@ export async function findCompetitors({ company_name, industry, country }: Input
     if (!listed.some((other) => isSameCompetitor(candidate, other))) listed.push(candidate);
   }
 
+  // BT Group and EE can both be listed, as brands that customers choose between, but they are one corporate group.
+  const entityFacts = (entity: WikidataEntity): EntityFacts => ({
+    id: entity.id,
+    name: entity.name,
+    types: entity.facts.types ?? [],
+    parents: entity.links.parent_organisations ?? [],
+    owners: entity.links.owners ?? [],
+    subsidiaries: entity.links.subsidiaries ?? [],
+  });
+  const listedFacts = extra.value ? listed.flatMap((candidate) => { const detail = details.get(candidate.id); return detail ? [entityFacts(detail)] : []; }) : [];
+  const groups = corporateGroups(listedFacts);
+  const sharedGroups = groupMembers(listedFacts, groups).filter((members) => members.length > 1);
+  const nameOf = (id: string) => listed.find((candidate) => candidate.id === id)?.name ?? id;
+  const groupNotes = sharedGroups.map(
+    (members) => `${members.map(nameOf).join(" and ")} belong to one corporate group, according to Wikidata. They are listed separately as brands, but they are not independent competitors.`,
+  );
+
   const place = countryCode
     ? (new Intl.DisplayNames(["en"], { type: "region" }).of(countryCode) ?? countryCode)
     : (company.facts.countries ?? []).join(" or ");
@@ -516,29 +539,30 @@ export async function findCompetitors({ company_name, industry, country }: Input
   const limitations = [
     "'High' means that Wikipedia says the two companies compete. 'Medium' and 'low' mean they do similar work, which does not prove it.",
     "Only companies with evidence are listed, so some real competitors will be missing.",
-    ...(industry || similar ? [] : ["Wikipedia could not be reached to find similar companies, so these results are weaker than usual."]),
-    ...(missedStatements ? ["Some of what Wikipedia says about competitors could not be loaded, so important ones may be missing. Try again in a minute."] : []),
-    ...(mentions ? [] : ["Links between Wikipedia articles could not be checked, so competitors that need a link as evidence may be missing. Try again in a minute."]),
+    ...(similarResult.error ? [`${failedProvider(similarResult.error)} failed while finding similar companies, so these results are weaker than usual.`] : []),
+    ...(missedStatements.length > 0 ? [`${failedProvider(...missedStatements)} failed while reading what Wikipedia says about competitors, so important ones may be missing. Try again in a minute.`] : []),
+    ...(mentionsResult.error ? [`${failedProvider(mentionsResult.error)} failed while checking links between Wikipedia articles, so competitors that need a link as evidence may be missing. Try again in a minute.`] : []),
     closureNote(articles !== null),
     "Companies in the same group, or whose name starts with the same name, were left out.",
   ];
+  limitations.push(...groupNotes);
   if (inferred) {
     limitations.push(`Wikidata lists no industry for this company, so "${inferred}" was taken from its description.`);
   }
   if (!place) limitations.push("Wikidata lists no country for this company, so companies in every country were searched.");
-  if (categoryError) limitations.push("Wikidata's category search failed, so some companies may be missing. Try again later.");
-  if (extra.error) limitations.push("Websites and industries could not be loaded. Try again later.");
+  if (categoryError) limitations.push(`${failedProvider(categoryError)} failed during the category search, so some companies may be missing. Try again later.`);
+  if (extra.error) limitations.push(`${failedProvider(extra.error)} failed, so websites and industries could not be loaded. Try again later.`);
   if (found?.partiallyRanked || services?.partiallyRanked) {
     limitations.push(`Wikidata lists more companies than this tool can rank, so only the ${MAX_COMPANIES_CHECKED} most linked-to were checked, and some well-known ones may be missing.`);
   }
   // Missing data is not the same as missing competitors, so the answer says which sources failed.
   const sourcesFailed = [
-    ...(industry || similar ? [] : ["similar Wikipedia articles"]),
-    ...(missedStatements ? ["what Wikipedia says about competitors"] : []),
-    ...(mentions ? [] : ["links between Wikipedia articles"]),
-    ...(articles ? [] : ["Wikipedia introductions"]),
-    ...(categoryError ? ["Wikidata category search"] : []),
-    ...(extra.error ? ["competitors' websites and industries"] : []),
+    ...(similarResult.error ? [`similar companies (${failedProvider(similarResult.error)})`] : []),
+    ...(missedStatements.length > 0 ? [`what Wikipedia says about competitors (${failedProvider(...missedStatements)})`] : []),
+    ...(mentionsResult.error ? [`links between Wikipedia articles (${failedProvider(mentionsResult.error)})`] : []),
+    ...(articlesResult.error ? [`Wikipedia introductions (${failedProvider(articlesResult.error)})`] : []),
+    ...(categoryError ? [`category search (${failedProvider(categoryError)})`] : []),
+    ...(extra.error ? [`competitors' websites and industries (${failedProvider(extra.error)})`] : []),
   ];
   if (ranked.length === 0 && sourcesFailed.length > 0) {
     limitations.push("No competitors were found, but some sources could not be loaded, so this does not show that there are none.");
@@ -548,7 +572,11 @@ export async function findCompetitors({ company_name, industry, country }: Input
     query,
     status: ranked.length > 0 ? "found" : "none_found",
     completeness: sourcesFailed.length > 0 ? "incomplete" : "complete",
-    matched_company: { ...matched_company, wikidata_id: company.id },
+    matched_company: {
+      ...matched_company,
+      wikidata_id: company.id,
+      corporate_group: { entity_type: entityType(entityFacts(company)), parent_organisations: (company.links.parent_organisations ?? []).map(({ id, label }) => ({ name: label, wikidata_id: id })) },
+    },
     searched_in: place || "All countries",
     potential_competitors: listed.map((candidate) => {
       const detail = details.get(candidate.id);
@@ -560,6 +588,8 @@ export async function findCompetitors({ company_name, industry, country }: Input
         industry: detail?.facts.industries ?? [],
         relationship: candidate.stated ? "stated_competitor" : "potential_competitor",
         owned_by: candidate.ownedBy,
+        // Null when Wikidata's facts could not be loaded, so the relationship is unknown, not absent.
+        corporate_group: groups.get(candidate.id) ?? null,
         reason: explain(candidate),
         confidence: confidence(candidate),
         ...(candidate.stated ? { evidence: candidate.stated.source } : {}),
@@ -574,6 +604,11 @@ export async function findCompetitors({ company_name, industry, country }: Input
       source: cite(entryUrl(id), search.retrievedAt, "Community-edited structured company data"),
     })),
     left_out: leftOut,
+    corporate_groups: {
+      independent_groups: extra.value ? listed.length - sharedGroups.reduce((sum, members) => sum + members.length - 1, 0) : null,
+      shared: sharedGroups.map((members) => members.map((id) => ({ name: nameOf(id), wikidata_id: id }))),
+      basis: "Wikidata's parent organisation (P749), owner (P127) and subsidiary (P355) statements. Volunteers edit Wikidata, so check these against the companies' annual reports.",
+    },
     sources: [
       ...[services, found].flatMap((list) =>
         list?.searchUrl ? [cite(list.searchUrl, list.retrievedAt, "Wikidata search by category and country")] : [],
@@ -613,25 +648,31 @@ const settle = <T>(work: Promise<T>): Promise<{ value: T | null; error: unknown 
     (error: unknown) => ({ value: null, error }),
   );
 
-/** Returns null if it fails, because the category search still works without it. */
-async function loadSimilar(ids: string[]): Promise<(SimilarArticles & { traits: Map<string, Traits> }) | null> {
-  try {
-    const similar = await findSimilarArticles(ids);
-    return { ...similar, traits: await getTraits(similar.articles.map(({ id }) => id)) };
-  } catch {
-    return null;
-  }
+/** The providers that failed, such as "Wikidata" or "Wikipedia and Wikidata", taken from the errors themselves. */
+function failedProvider(...errors: unknown[]): string {
+  const names = [...new Set(errors.map((error) => (error instanceof ProviderError ? error.provider : "A source")))].sort();
+  return names.join(" and ");
 }
 
-/** Looks up names found in a text. Returns null if it fails, because there are other ways to find companies. */
-async function loadNamed(names: string[], otherIds: string[]) {
-  try {
-    const found = await findByName(names);
-    const ids = [...new Set([...[...found.values()].flat().map(({ id }) => id), ...otherIds])];
-    return { found, traits: ids.length > 0 ? await getTraits(ids) : new Map<string, Traits>() };
-  } catch {
-    return null;
-  }
+/** Gives no value if it fails, because the category search still works without it. The error says which provider failed. */
+function loadSimilar(ids: string[]) {
+  return settle(
+    (async (): Promise<SimilarArticles & { traits: Map<string, Traits> }> => {
+      const similar = await findSimilarArticles(ids);
+      return { ...similar, traits: await getTraits(similar.articles.map(({ id }) => id)) };
+    })(),
+  );
+}
+
+/** Looks up names found in a text. Gives no value if it fails, because there are other ways to find companies. */
+function loadNamed(names: string[], otherIds: string[]) {
+  return settle(
+    (async () => {
+      const found = await findByName(names);
+      const ids = [...new Set([...[...found.values()].flat().map(({ id }) => id), ...otherIds])];
+      return { found, traits: ids.length > 0 ? await getTraits(ids) : new Map<string, Traits>() };
+    })(),
+  );
 }
 
 export function registerFindCompetitors(server: McpServer): void {

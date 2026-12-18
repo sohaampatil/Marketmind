@@ -64,7 +64,7 @@ const DAY = 86_400_000;
 async function getConcept(cik: string, taxonomy: string, tag: string): Promise<Company | null> {
   const url = new URL(`https://data.sec.gov/api/xbrl/companyconcept/CIK${cik}/${taxonomy}/${tag}.json`);
   try {
-    return await load("sec_edgar", schema, url, { maxBytes: 600_000 });
+    return await load("sec_edgar", schema, url, { operation: "company filings", maxBytes: 600_000 });
   } catch (error) {
     if (error instanceof ProviderError && error.kind === "not_found") return null;
     throw error;

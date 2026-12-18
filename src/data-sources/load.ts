@@ -2,7 +2,7 @@ import type { z } from "zod";
 import { TtlCache } from "../utils/cache";
 import { type FetchJsonOptions, fetchJson } from "../utils/http";
 import { parseReply } from "../utils/parse-reply";
-import { noteRetrieval } from "../utils/request-scope";
+import { noteRetrieval, noteReuse } from "../utils/request-scope";
 import { getSource, type SourceId } from "./registry";
 
 const HOUR = 60 * 60 * 1000;
@@ -33,10 +33,11 @@ export async function load<T>(
   const cached = store.get(key);
   if (cached !== undefined) {
     noteRetrieval(id, cached.at);
+    noteReuse(getSource(id).name, cached.at);
     return cached.data as T;
   }
   const provider = getSource(id).name;
-  const data = parseReply(provider, schema, await fetchJson(url, { provider, ...rest }));
+  const data = parseReply(provider, schema, await fetchJson(url, { provider, ...rest }), rest.operation);
   const at = new Date().toISOString();
   store.set(key, { data, at });
   noteRetrieval(id, at);

@@ -2,6 +2,7 @@ import { z } from "zod";
 import { TtlCache } from "../utils/cache";
 import type { Citation, EvidenceStatus } from "../utils/citations";
 import { ProviderError } from "../utils/errors";
+import { noteFailure } from "../utils/request-scope";
 import { fetchJson } from "../utils/http";
 import { cleanText } from "../utils/validation";
 
@@ -71,9 +72,9 @@ const dataSchema = z.tuple([
 ]);
 
 // Figures change only a few times a year, so a day-old copy is fine. `null` means "no figure".
-const cache = new TtlCache<IndicatorValue | null>(24 * 60 * 60 * 1000, 500);
+const cache = new TtlCache<IndicatorValue | null>(24 * 60 * 60 * 1000, 500, PROVIDER);
 
-const yearsCache = new TtlCache<IndicatorValue[]>(24 * 60 * 60 * 1000, 300);
+const yearsCache = new TtlCache<IndicatorValue[]>(24 * 60 * 60 * 1000, 300, PROVIDER);
 
 /** The latest figure, if it is still in memory. Never asks the World Bank. */
 export function knownLatest(countryCode: string, key: string): IndicatorValue | null | undefined {
@@ -117,7 +118,7 @@ async function getIndicator(countryCode: string, indicator: Indicator): Promise<
 
   // mrnev=1 asks for the most recent year that has a value.
   const url = new URL(`${API_URL}/country/${countryCode}/indicator/${indicator.id}?format=json&mrnev=1`);
-  const data = await fetchJson(url, { provider: PROVIDER, timeoutMs: TIMEOUT_MS, maxBytes: 50_000 });
+  const data = await fetchJson(url, { provider: PROVIDER, operation: "latest indicator value", timeoutMs: TIMEOUT_MS, maxBytes: 50_000 });
   const value = toValue(data, countryCode, indicator);
   cache.set(cacheKey, value);
   return value;
@@ -132,7 +133,7 @@ export async function getIndicatorYears(countryCode: string, key: string, from: 
   if (cached) return cached;
   const url = new URL(`${API_URL}/country/${countryCode}/indicator/${indicator.id}?format=json&date=${from === to ? from : `${from}:${to}`}&per_page=100`);
   // These are usually a second opinion on the IMF's figures, so they are not worth a long wait.
-  const data = await fetchJson(url, { provider: PROVIDER, timeoutMs: YEARS_TIMEOUT_MS, maxBytes: 50_000 });
+  const data = await fetchJson(url, { provider: PROVIDER, operation: "indicator history", timeoutMs: YEARS_TIMEOUT_MS, maxBytes: 50_000 });
   const rows = dataSchema.safeParse(data).data?.[1] ?? [];
   // Each row goes through the same checks as a single figure.
   const values = (rows.length > 0 ? rows : [null]).flatMap((row) => {
@@ -150,7 +151,9 @@ function toValue(data: unknown, countryCode: string, indicator: Indicator): Indi
 
   const parsed = dataSchema.safeParse(data);
   if (!parsed.success) {
-    throw new ProviderError(PROVIDER, "invalid_response", `${PROVIDER} returned data in an unexpected format.`);
+    const message = `${PROVIDER} returned data in an unexpected format.`;
+    noteFailure({ provider: PROVIDER, operation: "reading the reply", failure: "invalid_response", message });
+    throw new ProviderError(PROVIDER, "invalid_response", message);
   }
   const latest = parsed.data[1]?.[0];
   if (!latest || latest.value === null) return null;

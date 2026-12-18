@@ -313,6 +313,23 @@ describe("growth framework", () => {
     const added = list.claims.find(({ id }) => id === swot.opportunities.claim_ids[0]);
     expect(added).toMatchObject({ verification: "INFERRED", evidence: "Based on C1.", source: null });
   });
+  it("counts a parent and its subsidiary as one competitor, not two (mocked claims)", () => {
+    const rivalClaim = (name: string) => ({
+      claim: `${name} competes with Acme.`, verification: "PARTIALLY_VERIFIED" as const, verification_reason: "", source: null, evidence: "",
+      published: null, retrieved_at: null, geographic_scope: null, reporting_period: null, checked_against: [], notes: [],
+    });
+    const build = (names: string[], groupOf?: (name: string) => string) => {
+      const list = new ClaimList();
+      for (const name of names) list.add(rivalClaim(name));
+      return { list, swot: growthInputs(list, [], "Testland", "Acme", groupOf).swot };
+    };
+    // BT Group and EE are one corporate group, so only two independent competitors are named: no threat is inferred.
+    const grouped = build(["BT Group", "EE", "Other Mobile"], (name) => (name === "EE" ? "BT Group" : name));
+    expect(grouped.swot.threats.claim_ids).toEqual([]);
+    const separate = build(["BT Group", "Other Mobile", "Third Mobile"]);
+    const threat = separate.list.claims.find(({ id }) => id === separate.swot.threats.claim_ids[0]);
+    expect(threat?.claim).toBe("Acme has at least 3 independent named competitors.");
+  });
 });
 
 describe("safety", () => {

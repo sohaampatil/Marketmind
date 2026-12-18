@@ -200,9 +200,12 @@ async function companyDraft(input: Input, references: References): Promise<Draft
   } else {
     const { potential_competitors, limitations: notes } = rivals.value;
     competitors = included(
-      potential_competitors.map(({ name, description, reason, confidence, source }) =>
-        references.state(`${name}${description ? ` (${description})` : ""}. Confidence: ${confidence}. ${reason}`, [source]),
-      ),
+      potential_competitors.map(({ name, description, reason, confidence, source, corporate_group }) => {
+        const related = corporate_group?.related_listed_companies.map((company) => company.name) ?? [];
+        // A parent and its subsidiary are listed apart, as brands, but are not independent competitors.
+        const group = related.length > 0 ? ` Same corporate group as ${related.join(", ")}, according to Wikidata.` : "";
+        return references.state(`${name}${description ? ` (${description})` : ""}. Confidence: ${confidence}. ${reason}${group}`, [source]);
+      }),
       notes[0] ?? "No potential competitors were found.",
       "High confidence means that Wikipedia says they compete. The others do similar work, which does not prove it.",
     );

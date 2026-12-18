@@ -22,7 +22,7 @@ export async function findSurveys(country: string) {
     sort_order: "desc",
     format: "json",
   }).toString();
-  const { result } = await load("enterprise_surveys", schema, url, { timeoutMs: 10_000, maxBytes: 100_000 });
+  const { result } = await load("enterprise_surveys", schema, url, { operation: "survey indicators", timeoutMs: 10_000, maxBytes: 100_000 });
   return result.rows
     .filter((row) => row.url.startsWith("https://microdata.worldbank.org/"))
     .map((row) => ({

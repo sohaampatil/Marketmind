@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { ProviderError } from "../utils/errors";
+import { cleanText } from "../utils/validation";
 import { type Figure, figure, type Metric } from "./figure";
 import type { Industry } from "./industries";
 import { load } from "./load";
@@ -49,14 +50,15 @@ export async function getEuropeanIndustry(country: string, countryName: string, 
 
   let reply: z.infer<typeof schema>;
   try {
-    reply = await load("eurostat", schema, url, { timeoutMs: 12_000, maxBytes: 200_000 });
+    reply = await load("eurostat", schema, url, { operation: "industry statistics", timeoutMs: 12_000, maxBytes: 200_000 });
   } catch (error) {
     if (error instanceof ProviderError && error.kind === "not_found") return [];
     throw error;
   }
 
   const years = reply.dimension.time?.category.index ?? {};
-  const naceLabel = reply.dimension.nace_r2?.category.label?.[nace] ?? industry.name;
+  // Outside text: cleaned, so that it cannot carry instructions to an AI app.
+  const naceLabel = cleanText(reply.dimension.nace_r2?.category.label?.[nace] ?? industry.name, 150);
   // Figures are in one long list, ordered by each dimension in turn. All but two dimensions have a single value here.
   const step = reply.size[reply.id.indexOf("time")] ?? 1;
   return Object.entries(reply.dimension.indic_sbs?.category.index ?? {}).flatMap(([id, row]) =>
@@ -65,7 +67,7 @@ export async function getEuropeanIndustry(country: string, countryName: string, 
       const position = String(row * step + column);
       const raw = reply.value[position];
       if (!indicator || typeof raw !== "number" || !/^\d{4}$/.test(year)) return [];
-      const flag = reply.status?.[position] ?? "";
+      const flag = cleanText(reply.status?.[position] ?? "", 10);
       const isProvisional = /[pe]/.test(flag);
       return [
         figure({

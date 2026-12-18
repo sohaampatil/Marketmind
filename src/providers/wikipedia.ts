@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { TtlCache } from "../utils/cache";
 import type { Citation } from "../utils/citations";
-import { fetchJson } from "../utils/http";
+import { describeOperation, fetchJson } from "../utils/http";
 import { parseReply } from "../utils/parse-reply";
 import { commonName } from "../utils/company-name";
 import { cleanText } from "../utils/validation";
@@ -55,12 +55,13 @@ const similarSchema = z.object({
     .optional(),
 });
 
-const rivalCache = new TtlCache<RivalMention[]>(60 * 60 * 1000, 100);
-const cache = new TtlCache<Article | null>(60 * 60 * 1000, 500);
-const titleCache = new TtlCache<string | null>(60 * 60 * 1000, 500);
-const mentionsCache = new TtlCache<Map<string, number>>(60 * 60 * 1000, 100);
-const fullTextCache = new TtlCache<FullText | null>(60 * 60 * 1000, 20);
-const similarCache = new TtlCache<SimilarArticles>(60 * 60 * 1000, 100);
+const rivalCache = new TtlCache<RivalMention[]>(60 * 60 * 1000, 100, PROVIDER);
+const cache = new TtlCache<Article | null>(60 * 60 * 1000, 500, PROVIDER);
+/** Article titles come from Wikidata's links to Wikipedia. */
+const titleCache = new TtlCache<string | null>(60 * 60 * 1000, 500, "Wikidata");
+const mentionsCache = new TtlCache<Map<string, number>>(60 * 60 * 1000, 100, PROVIDER);
+const fullTextCache = new TtlCache<FullText | null>(60 * 60 * 1000, 20, PROVIDER);
+const similarCache = new TtlCache<SimilarArticles>(60 * 60 * 1000, 100, PROVIDER);
 
 export function clearWikipediaCache(): void {
   cache.clear();
@@ -428,10 +429,14 @@ function toArticle(title: string, intro: string, retrievedAt: string, part = "op
   };
 }
 
+/** The provider is named after the host that is asked, so a Wikidata failure is never reported as Wikipedia's. */
+const providerFor = (host: string) => (host === "www.wikidata.org" ? "Wikidata" : PROVIDER);
+
 async function request<T>(schema: z.ZodType<T>, host: string, params: Record<string, string>): Promise<T> {
   const url = new URL(`https://${host}/w/api.php`);
   url.search = new URLSearchParams({ ...params, format: "json", formatversion: "2" }).toString();
-  return parseReply(PROVIDER, schema, await fetchJson(url, { provider: PROVIDER }));
+  const provider = providerFor(host);
+  return parseReply(provider, schema, await fetchJson(url, { provider }), describeOperation(url));
 }
 
 export interface LeftOut {

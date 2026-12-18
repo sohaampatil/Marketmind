@@ -1,4 +1,5 @@
 import { AsyncLocalStorage } from "node:async_hooks";
+import type { ProviderErrorKind } from "./errors";
 
 /** Cloudflare's free plan allows 50 outside requests for each question. A few are kept spare for retries. */
 export const MAX_OUTSIDE_REQUESTS = 46;
@@ -11,6 +12,18 @@ interface Scope {
   stats: RequestStats;
   /** For each source, the earliest time that the data used in this answer was actually fetched. */
   retrieved: Map<string, string>;
+  /** Outside requests that failed for good, after any retries. */
+  failures: SourceFailure[];
+  /** For each provider, how much of its data was fetched now and how much was reused from memory. */
+  freshness: Map<string, { live: number; reused: number; oldestReuse: string | null }>;
+}
+
+/** One failed operation, such as "Wikidata: company traits (SPARQL)". The message is safe to show users. */
+export interface SourceFailure {
+  provider: string;
+  operation: string;
+  failure: ProviderErrorKind;
+  message: string;
 }
 
 export interface RequestStats {
@@ -28,7 +41,10 @@ const storage = new AsyncLocalStorage<Scope>();
  * Cloudflare does not let one caller wait for another caller's request.
  */
 export const withRequestScope = <T>(work: () => Promise<T>): Promise<T> =>
-  storage.getStore() ? work() : storage.run({ running: new Map(), used: 0, stats: { cache_hits: 0, cache_misses: 0, bytes: 0, hosts: {} }, retrieved: new Map() }, work);
+  storage.getStore() ? work() : storage.run(
+        { running: new Map(), used: 0, stats: { cache_hits: 0, cache_misses: 0, bytes: 0, hosts: {} }, retrieved: new Map(), failures: [], freshness: new Map() },
+        work,
+      );
 
 export function shareRunning<T>(key: string, start: () => Promise<T>): Promise<T> {
   const scope = storage.getStore();
@@ -74,3 +90,40 @@ export function noteDownload(host: string, bytes: number): void {
   stats.bytes += bytes;
   stats.hosts[host] = (stats.hosts[host] ?? 0) + 1;
 }
+
+/** Remembers a failure for the answer. The same failure of the same operation is listed once. */
+export function noteFailure(failure: SourceFailure): void {
+  const failures = storage.getStore()?.failures;
+  if (!failures) return;
+  const isKnown = failures.some((other) => other.provider === failure.provider && other.operation === failure.operation && other.failure === failure.failure);
+  if (!isKnown) failures.push(failure);
+}
+
+export const sourceFailures = (): SourceFailure[] => [...(storage.getStore()?.failures ?? [])];
+
+const freshnessOf = (provider: string) => {
+  const freshness = storage.getStore()?.freshness;
+  if (!freshness) return null;
+  let entry = freshness.get(provider);
+  if (!entry) freshness.set(provider, (entry = { live: 0, reused: 0, oldestReuse: null }));
+  return entry;
+};
+
+/** Notes that data from this provider was fetched during this request. */
+export function noteLive(provider: string): void {
+  const entry = freshnessOf(provider);
+  if (entry) entry.live += 1;
+}
+
+/** Notes that data from this provider was reused from memory, and when it was first fetched. */
+export function noteReuse(provider: string, fetchedAt: string): void {
+  const entry = freshnessOf(provider);
+  if (!entry) return;
+  entry.reused += 1;
+  if (!entry.oldestReuse || fetchedAt < entry.oldestReuse) entry.oldestReuse = fetchedAt;
+}
+
+export const dataFreshness = () =>
+  [...(storage.getStore()?.freshness ?? new Map<string, { live: number; reused: number; oldestReuse: string | null }>())]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([provider, { live, reused, oldestReuse }]) => ({ provider, live, reused, oldestReuse }));

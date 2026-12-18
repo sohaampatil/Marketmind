@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { TtlCache } from "../utils/cache";
 import { byEntityId, sortedIds } from "../utils/entity-id";
-import { fetchJson } from "../utils/http";
+import { describeOperation, fetchJson } from "../utils/http";
 import { parseReply } from "../utils/parse-reply";
 import { cleanText } from "../utils/validation";
 
@@ -63,9 +63,9 @@ const rowsSchema = z.object({
   }),
 });
 
-const companiesCache = new TtlCache<IndustryCompanies>(HOUR_MS, 100);
-const countryCache = new TtlCache<string[]>(24 * HOUR_MS, 250);
-const traitsCache = new TtlCache<Map<string, Traits>>(HOUR_MS, 100);
+const companiesCache = new TtlCache<IndustryCompanies>(HOUR_MS, 100, PROVIDER);
+const countryCache = new TtlCache<string[]>(24 * HOUR_MS, 250, PROVIDER);
+const traitsCache = new TtlCache<Map<string, Traits>>(HOUR_MS, 100, PROVIDER);
 
 export function clearIndustryCache(): void {
   companiesCache.clear();
@@ -73,12 +73,12 @@ export function clearIndustryCache(): void {
   traitsCache.clear();
 }
 
-const parse = <T>(schema: z.ZodType<T>, data: unknown): T => parseReply(PROVIDER, schema, data);
+const parse = <T>(schema: z.ZodType<T>, data: unknown, operation?: string): T => parseReply(PROVIDER, schema, data, operation);
 
 async function callApi<T>(schema: z.ZodType<T>, params: Record<string, string>): Promise<T> {
   const url = new URL(API_URL);
   url.search = new URLSearchParams({ ...params, format: "json", formatversion: "2" }).toString();
-  return parse(schema, await fetchJson(url, { provider: PROVIDER }));
+  return parse(schema, await fetchJson(url, { provider: PROVIDER }), describeOperation(url));
 }
 
 async function findTerms(term: string) {
@@ -227,6 +227,7 @@ async function describeCompanies(companyIds: string[], { industryIds, typeIds, c
 } LIMIT ${MAX_ROWS}`;
   const data = await fetchJson(new URL(QUERY_URL), {
     provider: PROVIDER,
+    operation: "company descriptions (SPARQL)",
     init: {
       method: "POST",
       headers: {
@@ -237,7 +238,7 @@ async function describeCompanies(companyIds: string[], { industryIds, typeIds, c
     },
   });
 
-  const rows = parse(rowsSchema, data).results.bindings;
+  const rows = parse(rowsSchema, data, "company descriptions (SPARQL)").results.bindings;
   const wanted = new Set(companyIds);
   const companies = new Map<string, IndustryCompany>();
   for (const row of rows) {
@@ -300,13 +301,14 @@ export async function getTraits(ids: string[]): Promise<Map<string, Traits>> {
 } GROUP BY ?item ?prop`;
   const data = await fetchJson(new URL(QUERY_URL), {
     provider: PROVIDER,
+    operation: "company traits (SPARQL)",
     init: {
       method: "POST",
       headers: { Accept: "application/sparql-results+json", "Content-Type": "application/x-www-form-urlencoded" },
       body: new URLSearchParams({ query }).toString(),
     },
   });
-  for (const row of parse(traitsSchema, data).results.bindings) {
+  for (const row of parse(traitsSchema, data, "company traits (SPARQL)").results.bindings) {
     const id = row.item.value.split("/").pop() ?? "";
     const entry = traits.get(id) ?? {
       typeIds: [], typeLabels: [], industryIds: [], countryIds: [], ownerIds: [], isRegistered: false, isClosed: false,

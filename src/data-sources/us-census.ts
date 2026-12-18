@@ -26,7 +26,7 @@ export async function getUsIndustry(industry: Industry): Promise<Figure[]> {
   const cacheKey = url.href;
   url.searchParams.set("key", key);
 
-  const [header = [], row = []] = await load("us_census", schema, url, { maxBytes: 50_000, cacheKey });
+  const [header = [], row = []] = await load("us_census", schema, url, { operation: "County Business Patterns", maxBytes: 50_000, cacheKey });
   const label = cleanText(row[header.indexOf("NAICS2017_LABEL")] ?? industry.name);
   return Object.entries(COLUMNS).flatMap(([id, { metric, label: name, unit, times }]): Figure[] => {
     const raw = Number(row[header.indexOf(id)] ?? Number.NaN);

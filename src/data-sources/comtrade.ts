@@ -35,7 +35,7 @@ export async function getTrade(country: string, countryName: string, industry: I
         customsCode: "C00",
         motCode: "0",
       }).toString();
-      return (await load("un_comtrade", schema, url, { timeoutMs: 12_000, maxBytes: 200_000 })).data;
+      return (await load("un_comtrade", schema, url, { operation: "trade figures", timeoutMs: 12_000, maxBytes: 200_000 })).data;
     }),
   );
   // Some countries, such as the UAE, report two or three years late.

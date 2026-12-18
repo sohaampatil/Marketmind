@@ -23,7 +23,7 @@ export async function findUkCompany(name: string) {
   if (!key) return null;
   const url = new URL("https://api.company-information.service.gov.uk/search/companies");
   url.search = new URLSearchParams({ q: name, items_per_page: "10" }).toString();
-  const { items = [] } = await load("companies_house", schema, url, {
+  const { items = [] } = await load("companies_house", schema, url, { operation: "company register search",
     maxBytes: 100_000,
     init: { headers: { Authorization: `Basic ${btoa(`${key}:`)}` } },
   });

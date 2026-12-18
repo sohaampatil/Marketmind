@@ -26,6 +26,7 @@ const PROPERTIES = {
   P1454: "legal_forms",
   P414: "stock_exchanges",
   P749: "parent_organisations",
+  P127: "owners",
   P355: "subsidiaries",
   P1056: "products",
   P5531: "sec_cik",
@@ -91,17 +92,15 @@ const factsSchema = z.object({
   }),
 });
 
-const cache = new TtlCache<WikidataSearch>(60 * 60 * 1000, 200);
-const factsCache = new TtlCache<WikidataEntity[]>(60 * 60 * 1000, 100);
-const detailsCache = new TtlCache<CompanyDetails>(60 * 60 * 1000, 200);
+const cache = new TtlCache<WikidataSearch>(60 * 60 * 1000, 200, PROVIDER);
+const factsCache = new TtlCache<WikidataEntity[]>(60 * 60 * 1000, 100, PROVIDER);
+const detailsCache = new TtlCache<CompanyDetails>(60 * 60 * 1000, 200, PROVIDER);
 
 export function clearWikidataCache(): void {
   cache.clear();
   factsCache.clear();
   detailsCache.clear();
 }
-
-const parse = <T>(schema: z.ZodType<T>, data: unknown): T => parseReply(PROVIDER, schema, data);
 
 /** Finds entries matching a name, then collects the main business facts for each one. */
 export async function searchWikidata(name: string): Promise<WikidataSearch> {
@@ -121,7 +120,7 @@ export async function searchWikidata(name: string): Promise<WikidataSearch> {
     formatversion: "2",
   }).toString();
 
-  const { search } = parse(searchSchema, await fetchJson(searchUrl, { provider: PROVIDER }));
+  const { search } = parseReply(PROVIDER, searchSchema, await fetchJson(searchUrl, { provider: PROVIDER }), "name search");
   const entities = new Map<string, WikidataEntity>();
   for (const { id, label, description, match } of search) {
     entities.set(id, {
@@ -202,7 +201,7 @@ async function fetchFacts(ids: string[]): Promise<FactRow[]> {
   SERVICE wikibase:label { bd:serviceParam wikibase:language "en,mul" }
 } LIMIT ${MAX_ROWS}`;
 
-  return (await runQuery(factsSchema, query)).sort(byFact);
+  return (await runQuery(factsSchema, query, "company facts (SPARQL)")).sort(byFact);
 }
 
 /**
@@ -219,9 +218,10 @@ function byFact(a: FactRow, b: FactRow): number {
   return compare(id(a.item), id(b.item)) || compare(id(a.prop), id(b.prop)) || compare(id(a.value), id(b.value)) || a.valueLabel.value.localeCompare(b.valueLabel.value);
 }
 
-async function runQuery<T>(schema: z.ZodType<{ results: { bindings: T[] } }>, query: string): Promise<T[]> {
+async function runQuery<T>(schema: z.ZodType<{ results: { bindings: T[] } }>, query: string, operation: string): Promise<T[]> {
   const data = await fetchJson(new URL(QUERY_URL), {
     provider: PROVIDER,
+    operation,
     init: {
       method: "POST",
       headers: {
@@ -231,7 +231,7 @@ async function runQuery<T>(schema: z.ZodType<{ results: { bindings: T[] } }>, qu
       body: new URLSearchParams({ query }).toString(),
     },
   });
-  return parse(schema, data).results.bindings;
+  return parseReply(PROVIDER, schema, data, operation).results.bindings;
 }
 
 export interface DatedFigure {
@@ -290,6 +290,7 @@ export async function getCompanyDetails(id: string): Promise<CompanyDetails> {
   UNION ${figure("revenue", "P2139")}
   SERVICE wikibase:label { bd:serviceParam wikibase:language "en,mul" }
 } LIMIT ${MAX_ROWS}`,
+    "company details (SPARQL)",
   );
 
   const latest = (kind: string): DatedFigure | null => {

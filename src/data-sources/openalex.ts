@@ -43,7 +43,7 @@ export async function findPapers(topic: string, limit = 5): Promise<Paper[]> {
   const key = readSetting("OPENALEX_API_KEY");
   if (key) url.searchParams.set("api_key", key);
 
-  const { results } = await load("openalex", schema, url, { timeoutMs: 10_000, maxBytes: 400_000, cacheKey });
+  const { results } = await load("openalex", schema, url, { operation: "paper search", timeoutMs: 10_000, maxBytes: 400_000, cacheKey });
   return results
     .flatMap(({ id, doi, title, primary_location, publication_date, cited_by_count }): Paper[] => {
       const link = doi && isTrustedLink(doi) ? doi : id;

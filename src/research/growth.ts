@@ -8,7 +8,14 @@ type Box = "strengths" | "weaknesses" | "opportunities" | "threats";
  * A PESTLE grid and the beginnings of a SWOT, filled by fixed rules. Parts with no evidence say so,
  * because an empty box is more useful than an invented one.
  */
-export function growthInputs(list: ClaimList, calculations: readonly Calculation[], country: string | null, company: string | null) {
+export function growthInputs(
+  list: ClaimList,
+  calculations: readonly Calculation[],
+  country: string | null,
+  company: string | null,
+  /** The corporate group of a competitor, by name, so that companies of one group count once. */
+  groupOf: (name: string) => string = (name) => name,
+) {
   const evidence = [...list.claims];
   const latest = (metric: Metric) => evidence.find((claim) => claim.figure?.metric === metric);
   const ids = (...metrics: Metric[]) => evidence.filter(({ figure }) => figure && metrics.includes(figure.metric as Metric)).map(({ id }) => id);
@@ -45,8 +52,13 @@ export function growthInputs(list: ClaimList, calculations: readonly Calculation
   const internet = latest("internet_users");
   if (internet?.figure && internet.figure.value >= 80) infer("opportunities", `Most people in ${country} can be reached online.`, "80% or more use the internet.", [internet]);
   if (company) {
-    const rivals = evidence.filter(({ claim, verification }) => verification === "PARTIALLY_VERIFIED" && claim.endsWith(` competes with ${company}.`));
-    if (rivals.length >= 3) infer("threats", `${company} has at least ${rivals.length} named competitors.`, "three or more competitors named by Wikipedia.", rivals);
+    const ending = ` competes with ${company}.`;
+    const rivals = evidence.filter(({ claim, verification }) => verification === "PARTIALLY_VERIFIED" && claim.endsWith(ending));
+    // A parent and its subsidiary are one competitor here, so they are not counted twice.
+    const independent = new Set(rivals.map(({ claim }) => groupOf(claim.slice(0, -ending.length)))).size;
+    if (independent >= 3) {
+      infer("threats", `${company} has at least ${independent} independent named competitors.`, "three or more competitors, from different corporate groups, named by Wikipedia.", rivals);
+    }
     const income = latest("net_income");
     if (income?.figure) {
       const isProfit = income.figure.value > 0;

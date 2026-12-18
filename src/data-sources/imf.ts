@@ -63,7 +63,7 @@ export async function getImfFigures(country: string, countryName: string): Promi
   );
   let reply: z.infer<typeof schema>;
   try {
-    reply = await load("imf", schema, url, { timeoutMs: 12_000, maxBytes: 200_000 });
+    reply = await load("imf", schema, url, { operation: "World Economic Outlook figures", timeoutMs: 12_000, maxBytes: 200_000 });
   } catch (error) {
     // The IMF has no figures for a few places, such as Cuba.
     if (error instanceof ProviderError && error.kind === "not_found") return [];

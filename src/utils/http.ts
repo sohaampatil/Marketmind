@@ -1,7 +1,7 @@
 import { bookTurn, recordOutcome } from "../data-sources/health";
 import { readSetting, sourceForHost } from "../data-sources/registry";
-import { ProviderError } from "./errors";
-import { noteDownload, shareRunning, useRequest } from "./request-scope";
+import { ProviderError, toSafeMessage } from "./errors";
+import { noteDownload, noteFailure, noteLive, shareRunning, useRequest } from "./request-scope";
 import { externalEnded, externalStarted } from "./timing";
 
 /**
@@ -25,13 +25,51 @@ const DEFAULT_TIMEOUT_MS = 15_000;
 const QUICK_HOSTS = new Set(["www.wikidata.org", "en.wikipedia.org"]);
 const QUICK_TIMEOUT_MS = 7_000;
 const DEFAULT_MAX_BYTES = 1_000_000;
-const RETRY_DELAY_MS = 500;
+/** A failure that is usually brief is tried at most this many times in all. */
+export const MAX_ATTEMPTS = 3;
+const BASE_DELAY_MS = 400;
+const MAX_DELAY_MS = 3_000;
 /** How long to wait for a turn with a source that limits how often it can be asked. */
 const MAX_TURN_WAIT_MS = 8_000;
 
 /** A failure that is often gone a moment later, such as a dropped connection. */
 class TemporaryError extends ProviderError {
-  waitMs = RETRY_DELAY_MS;
+  /** The shortest wait before trying again, when the source asks for one. */
+  waitMs = 0;
+}
+
+/**
+ * The wait before the next try: it doubles each time, up to a limit, and half of it is random, so that many
+ * requests that failed together do not all come back at the same moment.
+ */
+export function retryDelay(attempt: number, minimumMs = 0, random: () => number = Math.random): number {
+  const ceiling = Math.min(MAX_DELAY_MS, BASE_DELAY_MS * 2 ** (attempt - 1));
+  return Math.max(minimumMs, Math.round(ceiling / 2 + (random() * ceiling) / 2));
+}
+
+/**
+ * Names what a request was for, such as "category search", so an answer can say exactly what failed.
+ * It never includes what was searched for.
+ */
+export function describeOperation(url: URL): string {
+  const params = url.searchParams;
+  const prop = params.get("prop") ?? "";
+  const search = params.get("srsearch") ?? params.get("gsrsearch") ?? "";
+  if (url.hostname === "www.wikidata.org") {
+    if (params.get("action") === "wbsearchentities") return "name search";
+    if (params.get("list") === "search") return "category search";
+    if (params.get("action") === "wbgetentities") return params.get("props") === "sitelinks" ? "Wikipedia title lookup" : "entity lookup";
+    return "API request";
+  }
+  if (url.hostname === "query.wikidata.org") return "SPARQL query";
+  if (url.hostname === "en.wikipedia.org") {
+    if (search.startsWith("morelike:")) return "similar-article search";
+    if (params.get("list") === "search" || params.get("generator") === "search") return "article search";
+    if (prop.includes("extracts")) return params.has("exintro") ? "article introductions" : "full article text";
+    if (prop.includes("links")) return "links between articles";
+    return prop.includes("pageprops") ? "article lookup" : "API request";
+  }
+  return "data request";
 }
 
 /** A source that asks for a longer pause than this is left alone. */
@@ -63,6 +101,8 @@ export async function readLimitedText(
 
 export interface FetchJsonOptions {
   provider: string;
+  /** What the request is for, as shown to users when it fails. Worked out from the address if left out. */
+  operation?: string;
   init?: { method?: string; headers?: Record<string, string>; body?: string };
   timeoutMs?: number;
   maxBytes?: number;
@@ -70,8 +110,9 @@ export interface FetchJsonOptions {
 
 /**
  * Fetches JSON from an approved source, with a time limit, a size limit and clear errors.
- * Tries once more after a dropped connection, a server error or a quick lookup that hangs, but after a rate limit only if
- * the source itself says that it will be ready within three seconds.
+ * Tries up to three times in all after a dropped connection, a server error or a quick lookup that hangs, waiting longer
+ * each time. After a rate limit it tries again only if the source itself says that it will be ready within three seconds.
+ * A failure that remains is recorded for the answer, with the provider and the operation.
  */
 export function fetchJson(url: URL, options: FetchJsonOptions): Promise<unknown> {
   // Two parts of one answer often need the same thing at the same time, so they share one request.
@@ -79,27 +120,39 @@ export function fetchJson(url: URL, options: FetchJsonOptions): Promise<unknown>
 }
 
 async function fetchWithRetry(url: URL, options: FetchJsonOptions): Promise<unknown> {
-  let waitMs: number;
-  try {
-    return await fetchOnce(url, options);
-  } catch (error) {
-    logFailure(error);
-    if (!(error instanceof TemporaryError)) throw error;
-    waitMs = error.waitMs;
-  }
-  await new Promise((resolve) => setTimeout(resolve, waitMs));
-  try {
-    return await fetchOnce(url, options);
-  } catch (error) {
-    logFailure(error);
-    throw error;
+  const operation = options.operation ?? describeOperation(url);
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      const data = await fetchOnce(url, options);
+      // Health counts one outcome per request, after its retries, so retrying does not pause a source sooner.
+      recordOutcome(url.hostname, null);
+      return data;
+    } catch (error) {
+      logFailure(error, operation, attempt);
+      if (!(error instanceof TemporaryError) || attempt >= MAX_ATTEMPTS) {
+        recordFailure(error, options.provider, operation);
+        // "Not found" is a proper answer, so the source is working. A refusal to ask was not an answer from the source.
+        if (!isOwnRefusal(error)) recordOutcome(url.hostname, error instanceof ProviderError && error.kind === "not_found" ? null : error instanceof ProviderError ? error.kind : "unavailable");
+        throw error;
+      }
+      await new Promise((resolve) => setTimeout(resolve, retryDelay(attempt, error.waitMs)));
+    }
   }
 }
 
-/** Logs the source and type of failure, but never the address, because it can contain the search. */
-function logFailure(error: unknown): void {
+/** "Not found" is a proper answer, so it is not a failure. Anything else is kept for the answer. */
+function recordFailure(error: unknown, provider: string, operation: string): void {
+  if (error instanceof ProviderError) {
+    if (error.kind !== "not_found") noteFailure({ provider: error.provider, operation, failure: error.kind, message: error.message });
+    return;
+  }
+  noteFailure({ provider, operation, failure: "unavailable", message: toSafeMessage(error) });
+}
+
+/** Logs the source, operation and type of failure, but never the address, because it can contain the search. */
+function logFailure(error: unknown, operation: string, attempt: number): void {
   if (error instanceof ProviderError && error.kind !== "not_found") {
-    console.warn(JSON.stringify({ provider: error.provider, failure: error.kind, message: error.message }));
+    console.warn(JSON.stringify({ provider: error.provider, operation, attempt, failure: error.kind, message: error.message }));
   }
 }
 
@@ -115,23 +168,20 @@ async function fetchOnce(url: URL, options: FetchJsonOptions): Promise<unknown> 
   }
   const wait = bookTurn(url.hostname, MAX_TURN_WAIT_MS);
   if (wait === null) {
-    throw new ProviderError(options.provider, "rate_limited", `${options.provider} is being given a short rest after too many requests or errors. Try again in a minute.`);
+    throw new OwnRefusal(options.provider, "rate_limited", `${options.provider} is being given a short rest after too many requests or errors. Try again in a minute.`);
   }
   if (!useRequest()) {
-    throw new ProviderError(options.provider, "rate_limited", `${options.provider} was not asked, because this question already needed the most requests allowed. Ask a narrower question.`);
+    throw new OwnRefusal(options.provider, "rate_limited", `${options.provider} was not asked, because this question already needed the most requests allowed. Ask a narrower question.`);
   }
   if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
-  try {
-    const data = await contact(url, options);
-    recordOutcome(url.hostname, null);
-    return data;
-  } catch (error) {
-    // "Not found" is a proper answer, so the source is working.
-    const kind = error instanceof ProviderError ? error.kind : "unavailable";
-    recordOutcome(url.hostname, kind === "not_found" ? null : kind);
-    throw error;
-  }
+  const data = await contact(url, options);
+  noteLive(options.provider);
+  return data;
 }
+
+/** MarketMind decided not to ask the source, so the source itself did not fail. */
+class OwnRefusal extends ProviderError {}
+const isOwnRefusal = (error: unknown) => error instanceof OwnRefusal;
 
 async function contact(url: URL, options: FetchJsonOptions): Promise<unknown> {
   externalStarted();

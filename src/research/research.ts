@@ -5,7 +5,7 @@ import { findNews } from "../data-sources/gdelt";
 import { findPapers } from "../data-sources/openalex";
 import { getSource, type SourceId } from "../data-sources/registry";
 import { findCompetitors } from "../tools/find-competitors";
-import { InputError, toSafeMessage } from "../utils/errors";
+import { InputError, ProviderError, toSafeMessage } from "../utils/errors";
 import { requestsUsed, retrievalTime } from "../utils/request-scope";
 import type { Calculation } from "./calculate";
 import { type Claim, ClaimList, coverage, sourceOf } from "./claims";
@@ -62,9 +62,24 @@ function competitorClaims({ potential_competitors, searched_in }: Rivals, compan
       geographic_scope: searched_in ?? null,
       reporting_period: null,
       checked_against: [],
-      notes: rival.owned_by ? [`Owned by ${rival.owned_by}.`] : [],
+      notes: [
+        ...(rival.owned_by ? [`Owned by ${rival.owned_by}.`] : []),
+        // Related companies stay separate, because each can be a brand that customers choose, but are not independent rivals.
+        ...(rival.corporate_group?.related_listed_companies ?? []).map(({ name, relation }) =>
+          `Same corporate group as ${name} (${relation.replaceAll("_", " ")}), according to Wikidata, so not an independent competitor.`,
+        ),
+      ],
     });
   });
+}
+
+/** Which corporate group each competitor belongs to, by name, so that a group is counted once. */
+function groupOfRival(rivals: Rivals | null): (name: string) => string {
+  const group = new Map<string, string>();
+  for (const members of rivals?.corporate_groups?.shared ?? []) {
+    for (const { name } of members) group.set(name, members[0]!.wikidata_id);
+  }
+  return (name) => group.get(name) ?? name;
 }
 
 /** Data reused from memory after this long is pointed out in the answer. */
@@ -72,8 +87,11 @@ const REUSED_AFTER_MS = 5 * 60 * 1000;
 
 export async function research(input: Question) {
   let lookupProblem: string | null = null;
+  // The provider comes from the error, because the lookup can fail at Wikidata or at Wikipedia.
+  let lookupProvider = "The company lookup";
   const orNothing = (error: unknown) => {
     lookupProblem = toSafeMessage(error);
+    if (error instanceof ProviderError) lookupProvider = error.provider;
     return null;
   };
   const found = input.company ? { name: input.company, written: input.company } : await findCompanyName(input.question).catch(orNothing);
@@ -93,7 +111,7 @@ export async function research(input: Question) {
   const profile = companyName ? await loadCompany(companyName, input.country).catch(orNothing) : null;
   const company = profile?.company.name ?? null;
   if (lookupProblem) {
-    failed.push({ source: "Wikidata", reason: lookupProblem });
+    failed.push({ source: lookupProvider, reason: lookupProblem });
     notAvailable.push({ item: companyName ?? "The company", reason: "The company could not be looked up just now, because the source did not answer. Try again in a minute or two." });
   } else if (companyName && !profile) {
     notAvailable.push({ item: companyName, reason: "No matching company was found, so nothing about it can be confirmed. It may be too small to be listed, or the name may be wrong." });
@@ -193,8 +211,10 @@ export async function research(input: Question) {
     if (elsewhere.length > 0) {
       limitations.push(`These companies are similar but were not found to work in this market, so they are not competitors: ${elsewhere.map(({ name }) => name).join(", ")}.`);
     }
-    const incomplete = rivals?.limitations.find((text) => /could not be (reached|loaded)|search failed/.test(text));
-    if (incomplete && added.length < 3) failed.push({ source: "Wikipedia and Wikidata", reason: incomplete });
+    // Each failed part names its provider, such as "links between Wikipedia articles (Wikidata)".
+    for (const part of rivals?.search_details?.sources_failed ?? []) {
+      failed.push({ source: /\(([^)]+)\)$/.exec(part)?.[1] ?? "Wikipedia or Wikidata", reason: `The competitor search could not load ${part.replace(/ \([^)]+\)$/, "")}, so competitors may be missing.` });
+    }
     const noRivals = !companyName
       ? "A company is needed to find competitors. Give one in the 'company' field."
       : rivals
@@ -250,7 +270,7 @@ export async function research(input: Question) {
     });
   }
 
-  const framework = wants("growth") ? growthInputs(claims, calculations, asked.countryName, company) : null;
+  const framework = wants("growth") ? growthInputs(claims, calculations, asked.countryName, company, groupOfRival(rivals)) : null;
   const gaps = sections.flatMap(({ not_available }) => not_available);
   for (const { item, reason } of asked.unavailable) {
     const known = gaps.find((gap) => gap.item === item)?.reason;

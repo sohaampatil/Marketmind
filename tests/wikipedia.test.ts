@@ -4,6 +4,8 @@ import { clearIndustryCache } from "../src/providers/wikidata-industry";
 import { clearWikipediaCache, getArticles, getFullText, isDescribedAsPast, removePastCompanies, withoutPronunciation } from "../src/providers/wikipedia";
 import { analyseCompany } from "../src/tools/analyse-company";
 import { findCompetitors, industryFromDescription } from "../src/tools/find-competitors";
+import type { EvidenceCompleteness } from "../src/utils/completeness";
+import { runTool } from "../src/utils/tool-result";
 
 // These tests use made-up replies, so they are fast and never contact the real services.
 const fetchMock = vi.fn<typeof fetch>();
@@ -38,8 +40,12 @@ function mockServices(options: {
   categorySearchDown?: boolean;
   /** Articles that name Acme as a rival, with the words around it. */
   callers?: { id: string; name: string; snippet: string }[];
+  /** Wikidata's query for company traits fails. */
+  traitsDown?: boolean;
+  /** Wikidata's lookup of Wikipedia titles fails. */
+  titlesDown?: boolean;
 }) {
-  const { articles = {}, names = [], facts = [], companies = [], wikipediaDown, similar = [], linked = [], categorySearchDown, callers = [] } = options;
+  const { articles = {}, names = [], facts = [], companies = [], wikipediaDown, similar = [], linked = [], categorySearchDown, callers = [], traitsDown, titlesDown } = options;
   fetchMock.mockImplementation(async (input, init) => {
     const url = new URL(String(input));
     const params = url.searchParams;
@@ -75,6 +81,7 @@ function mockServices(options: {
       return json({ query: { pages } });
     }
     if (params.get("action") === "wbgetentities") {
+      if (titlesDown) return new Response("", { status: 400 });
       const ids = params.get("ids")!.split("|");
       const links = ids.map((id) => [id, { sitelinks: articles[id] ? { enwiki: { title: `Title ${id}` } } : {} }]);
       return json({ entities: Object.fromEntries(links) });
@@ -82,6 +89,7 @@ function mockServices(options: {
     if (url.hostname === "query.wikidata.org") {
       const query = new URLSearchParams(String(init?.body)).get("query") ?? "";
       if (query.includes("GROUP_CONCAT")) {
+        if (traitsDown) return new Response("", { status: 400 });
         const rows = [...similar, ...callers.map(({ id }) => ({ id, typeId: "Q51", type: "snack company" }))].map(({ id, typeId, type }) => ({
           item: entity(id), prop: { value: "http://www.wikidata.org/prop/direct/P31" }, ids: { value: typeId }, labels: { value: type },
         }));
@@ -239,7 +247,69 @@ describe("answers that use Wikipedia", () => {
       mockServices({ ...acme, categorySearchDown: true });
       const result = await findCompetitors({ company_name: "Acme" });
       expect(result.potential_competitors).toHaveLength(1);
-      expect(result.limitations.join()).toContain("category search failed");
+      // The category search runs on Wikidata, so Wikidata, and not Wikipedia, is named.
+      expect(result.limitations.join()).toContain("Wikidata failed during the category search");
+    });
+
+    it("names Wikidata, and not Wikipedia, when Wikidata's traits query fails (mocked replies)", async () => {
+      mockServices({ ...acme, traitsDown: true, companies: [listed("Q3", "Real Rival", "Q51", "snack company", 5)] });
+      const reply = await runTool("find_competitors", () => findCompetitors({ company_name: "Acme" }));
+      const result = reply.structuredContent as Awaited<ReturnType<typeof findCompetitors>> & { evidence_completeness: EvidenceCompleteness };
+      expect(result.limitations.join()).toContain("Wikidata failed while finding similar companies");
+      expect(result.limitations.join()).not.toContain("Wikipedia failed while finding similar companies");
+      expect(result.evidence_completeness.state).toBe("INCOMPLETE");
+      expect(result.evidence_completeness.failed_operations).toContainEqual(
+        expect.objectContaining({ provider: "Wikidata", operation: "company traits (SPARQL)", failure: "unavailable" }),
+      );
+      expect(result.evidence_completeness.failed_operations.every(({ provider }) => provider === "Wikidata")).toBe(true);
+    });
+
+    it("names Wikidata when the lookup of Wikipedia titles fails, because that lookup runs on Wikidata (mocked replies)", async () => {
+      mockServices({ ...acme, titlesDown: true, companies: [listed("Q3", "Real Rival", "Q51", "snack company", 5)] });
+      const reply = await runTool("find_competitors", () => findCompetitors({ company_name: "Acme" }));
+      const result = reply.structuredContent as { evidence_completeness: EvidenceCompleteness; limitations: string[] };
+      expect(result.evidence_completeness.failed_operations).toContainEqual(
+        expect.objectContaining({ provider: "Wikidata", operation: "Wikipedia title lookup" }),
+      );
+      expect(result.evidence_completeness.failed_operations.some(({ provider }) => provider === "Wikipedia")).toBe(false);
+    });
+
+    it("lists several failed providers at once, each with its operation (mocked replies)", async () => {
+      mockServices({ ...acme, traitsDown: true, categorySearchDown: true, wikipediaDown: true, companies: [listed("Q3", "Real Rival", "Q51", "snack company", 5)] });
+      const reply = await runTool("find_competitors", () => findCompetitors({ company_name: "Acme" }));
+      // With the category search and similar articles both gone there is nothing to show, so the tool returns an error.
+      // The error still names each provider and operation that failed.
+      expect(reply.isError).toBe(true);
+      const text = reply.content[0]?.text ?? "";
+      expect(text).toContain("NO_RELIABLE_DATA");
+      // The traits query never runs, because the similar-article search it depends on failed first.
+      expect(text).not.toContain("company traits");
+      expect(text).toMatch(/- Wikipedia, similar-article search: /);
+      expect(text).toMatch(/- Wikidata, category search: /);
+    });
+
+    it("marks companies of one corporate group, and counts them as one independent competitor (mocked replies)", async () => {
+      mockServices({
+        ...acme,
+        similar: [
+          { id: "Q3", name: "Crunchy Corp", typeId: "Q51", type: "snack company" },
+          { id: "Q9", name: "Munch", typeId: "Q51", type: "snack company" },
+        ],
+        articles: { ...acme.articles, Q9: "It is a company." },
+        facts: [...acme.facts, link("Q9", "P749", "Q3", "Crunchy Corp"), link("Q3", "P355", "Q9", "Munch")],
+        linked: ["Q3", "Q9"],
+      });
+      const result = await findCompetitors({ company_name: "Acme" });
+      const byName = Object.fromEntries(result.potential_competitors.map((rival) => [rival.name, rival]));
+      expect(Object.keys(byName).sort()).toEqual(["Crunchy Corp", "Munch"]);
+      expect(byName.Munch?.corporate_group).toMatchObject({
+        entity_type: "subsidiary",
+        parent_organisations: [{ name: "Crunchy Corp", wikidata_id: "Q3" }],
+        related_listed_companies: [{ name: "Crunchy Corp", wikidata_id: "Q3", relation: "subsidiary_of" }],
+      });
+      expect(byName["Crunchy Corp"]?.corporate_group?.related_listed_companies).toEqual([{ name: "Munch", wikidata_id: "Q9", relation: "parent_of" }]);
+      expect(result.corporate_groups).toMatchObject({ independent_groups: 1, shared: [[{ wikidata_id: "Q3" }, { wikidata_id: "Q9" }]] });
+      expect(result.limitations.join()).toContain("belong to one corporate group");
     });
 
     it("says when Wikipedia could not help", async () => {
@@ -378,8 +448,8 @@ describe("answers that use Wikipedia", () => {
         new URL(String(input)).searchParams.get("prop") === "links" ? new Response("", { status: 400 }) : original(input, init),
       );
       const result = await findCompetitors({ company_name: "Acme" });
-      expect(result).toMatchObject({ completeness: "incomplete", search_details: { sources_failed: ["links between Wikipedia articles"] } });
-      expect(result.limitations.join()).toContain("Links between Wikipedia articles could not be checked");
+      expect(result).toMatchObject({ completeness: "incomplete", search_details: { sources_failed: ["links between Wikipedia articles (Wikipedia)"] } });
+      expect(result.limitations.join()).toContain("Wikipedia failed while checking links between Wikipedia articles");
     });
   });
 });

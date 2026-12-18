@@ -25,7 +25,7 @@ export async function findNews(topic: string, limit = 5): Promise<NewsLead[]> {
     sort: "hybridrel",
     format: "json",
   }).toString();
-  const { articles = [] } = await load("gdelt", schema, url, { timeoutMs: 20_000, maxBytes: 200_000 });
+  const { articles = [] } = await load("gdelt", schema, url, { operation: "news search", timeoutMs: 20_000, maxBytes: 200_000 });
 
   const seen = new Set<string>();
   return articles
