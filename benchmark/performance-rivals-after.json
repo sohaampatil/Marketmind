@@ -1,0 +1,61 @@
+{
+  "label": "rivals-after",
+  "run_at": "2026-12-18T08:07:34.840Z",
+  "accuracy": {
+    "questions": 24,
+    "correct": 21,
+    "wrong": 3,
+    "not_answered": 0,
+    "answered": 24
+  },
+  "citations": {
+    "factual_claims": 148,
+    "coverage": 1,
+    "precision": null,
+    "unsupported_claims": 0,
+    "figures_with_a_period": "0 of 0"
+  },
+  "time_per_question_ms": {
+    "mean": 15642,
+    "median": 11298,
+    "p95": 29496,
+    "max": 31158
+  },
+  "cloudflare": {
+    "tool_calls": 25,
+    "cut_off": 0,
+    "processing_ms": {
+      "mean": 107,
+      "median": 109,
+      "p95": 176,
+      "max": 221
+    },
+    "wall_ms": {
+      "mean": 14427,
+      "median": 12658,
+      "p95": 28119,
+      "max": 30307
+    }
+  },
+  "requests": {
+    "per_tool_call": {
+      "mean": 20,
+      "median": 20,
+      "p95": 24,
+      "max": 26
+    },
+    "total": 501,
+    "by_host": {
+      "www.wikidata.org": 104,
+      "query.wikidata.org": 141,
+      "data.sec.gov": 22,
+      "en.wikipedia.org": 205
+    },
+    "kilobytes_per_tool_call": 154
+  },
+  "cache": {
+    "hits": 3967,
+    "misses": 2236,
+    "hit_rate": 0.6395292600354667
+  }
+}

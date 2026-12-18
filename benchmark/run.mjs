@@ -3,6 +3,7 @@
  *   npm run dev          (in one window)
  *   npm run benchmark    (in another)
  * BENCHMARK_SET=fresh-1 or fresh-2 asks a set that was written after development.
+ * BENCHMARK_SET=competitors asks every competitor question from all three sets.
  * Set MARKETMIND_URL to test another address, and BENCHMARK_MODE=v1 to test a version without the research tools.
  */
 import { writeFileSync } from "node:fs";
@@ -12,8 +13,9 @@ import { MAIN_QUESTIONS } from "./questions.mjs";
 const URL_ = process.env.MARKETMIND_URL ?? "http://localhost:8788/mcp";
 const IS_V1 = process.env.BENCHMARK_MODE === "v1";
 const SET = process.env.BENCHMARK_SET ?? "main";
-const QUESTIONS = { main: MAIN_QUESTIONS, "fresh-1": FRESH_1, "fresh-2": FRESH_2 }[SET];
-if (!QUESTIONS) throw new Error("BENCHMARK_SET must be main, fresh-1 or fresh-2.");
+const rivalQuestions = [...MAIN_QUESTIONS, ...FRESH_1, ...FRESH_2].filter(({ category }) => category === "competitors");
+const QUESTIONS = { main: MAIN_QUESTIONS, "fresh-1": FRESH_1, "fresh-2": FRESH_2, competitors: rivalQuestions }[SET];
+if (!QUESTIONS) throw new Error("BENCHMARK_SET must be main, fresh-1, fresh-2 or competitors.");
 const OUTPUT = new URL(`./results${SET === "main" ? "" : `-${SET}`}${IS_V1 ? "-v1" : ""}.json`, import.meta.url);
 /** Public sources limit how often they can be asked, so the questions are spread out. */
 const PAUSE_MS = 5_000;

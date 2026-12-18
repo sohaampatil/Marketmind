@@ -198,6 +198,7 @@ The server understands the question, picks sources, collects and compares figure
 - [Accuracy report](MARKETMIND_ACCURACY_REPORT.md): measured results and weaknesses
 - [System audit](MARKETMIND_SYSTEM_AUDIT.md): what was wrong in version 0.1.0
 - [Performance report](MARKETMIND_PERFORMANCE_REPORT.md): processing time, requests and caching, measured before and after
+- [Extraction test](MARKETMIND_EXTRACTION_TEST.md): reading less data for competitor research, measured and reverted
 
 ## Limitations
 

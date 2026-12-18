@@ -1,0 +1,37 @@
+{
+  "measured_on": "2026-12-18",
+  "how": "Run on this computer against the real Wikidata and Wikipedia, with temporary test files that were removed afterwards.",
+  "downloads_old_code_kb": {
+    "Pfizer": { "total": 465, "company_facts": 137, "company_lists": 142, "company_traits": 79, "full_wikipedia_article": 49, "wikipedia_introductions": 22, "other": 36 },
+    "Salesforce": { "total": 637, "company_facts": 252, "company_lists": 215, "company_traits": 77, "full_wikipedia_article": 25, "wikipedia_introductions": 21, "other": 47 }
+  },
+  "same_query_json_vs_csv": { "json_bytes": 92894, "csv_bytes": 21428, "rows": 153, "rows_identical_in_same_position": 153 },
+  "real_answers_old_vs_csv": {
+    "companies_compared": 24,
+    "company_facts_identical_ignoring_order": 22,
+    "company_facts_skipped": 2,
+    "skipped_because": "Wikidata timed out or was limiting requests during one of the two runs",
+    "competitor_lists_compared": 23,
+    "competitor_lists_identical": 20,
+    "competitor_lists_different": {
+      "Mastercard": "Wikipedia could not be reached during the new run, and the answer said so",
+      "Burger King": "The old code also gives different lists from run to run: 6 names in 2 runs, 10 names in 2 runs",
+      "L'Oréal": "Two extra low-confidence names (Bluemercury, Tarte Cosmetics) in 2 of 4 runs of changed code and 0 of 4 runs of the old code; the cause was not isolated"
+    },
+    "market_lists": "Airlines in Germany: 50 of 50 the same. Pharmaceutical companies worldwide and in the US: 98 of 100 the same; the others are tied on popularity at the 100th place, which also changes between runs of the old code"
+  },
+  "processing_on_replayed_replies_ms": {
+    "note": "Every reply recorded once, then replayed with no network, six times each. This times only the server's own work.",
+    "old_code": { "Pfizer": [48, 30, 34, 35, 35, 28], "Salesforce": [39, 33, 31, 27, 27, 26], "Burger King": [25, 29, 23, 23, 29, 27] },
+    "csv_code": { "Pfizer": [50, 45, 42, 29, 24, 27], "Salesforce": [40, 35, 31, 29, 30, 33], "Burger King": [31, 27, 23, 27, 24, 28] },
+    "old_code_kb": { "Pfizer": 465, "Salesforce": 637, "Burger King": 384 },
+    "csv_code_kb": { "Pfizer": 192, "Salesforce": 219, "Burger King": 173 }
+  },
+  "wikidata_reply_time_ms": {
+    "note": "Five new queries, each asked once as JSON and once as CSV, alternating",
+    "json": [8153, 811, 542, 1200, "refused (HTTP 429) after 13869"],
+    "csv": [1285, 1131, 3870, 1197, 53626],
+    "median_json": 1200,
+    "median_csv": 1285
+  }
+}

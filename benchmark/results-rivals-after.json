@@ -1,0 +1,561 @@
+{
+  "summary": {
+    "run_at": "2026-12-18T08:07:34.840Z",
+    "version": "v2",
+    "total": {
+      "questions": 24,
+      "correct": 21,
+      "wrong": 3,
+      "not_answered": 0
+    },
+    "by_category": {
+      "competitors": {
+        "questions": 24,
+        "correct": 21,
+        "wrong": 3,
+        "not_answered": 0
+      }
+    },
+    "first_three_competitors": {
+      "listed": 72,
+      "expected": 42
+    },
+    "claims": 298,
+    "factual_claims": 148,
+    "factual_claims_with_source_and_evidence": 148,
+    "claims_with_a_figure": 0,
+    "figures_found_in_their_evidence": 0,
+    "figures_with_a_period": 0,
+    "inferred_claims": 150,
+    "retried": 1,
+    "median_ms": 13752,
+    "slowest_ms": 31158
+  },
+  "results": [
+    {
+      "category": "competitors",
+      "question": "Who are the competitors of PepsiCo?",
+      "reference": null,
+      "expected": [
+        "Coca-Cola",
+        "Keurig",
+        "Nestl",
+        "Mondelez",
+        "Monster"
+      ],
+      "outcome": "correct",
+      "detail": "The Coca-Cola Company, Monster Beverage, Keurig Dr Pepper",
+      "first_three": 3,
+      "first_three_expected": 3,
+      "retried": false,
+      "ms": 6619
+    },
+    {
+      "category": "competitors",
+      "question": "Who are the competitors of Ryanair?",
+      "reference": null,
+      "expected": [
+        "easyJet",
+        "Wizz",
+        "Lufthansa",
+        "Vueling",
+        "Jet2",
+        "Aer Lingus",
+        "Norwegian"
+      ],
+      "outcome": "correct",
+      "detail": "Aer Lingus, Norwegian Air Shuttle, TUI Airways, Pegasus Airlines, CityJet, ASL Airlines Ireland, Scandinavian Airlines Connect",
+      "first_three": 3,
+      "first_three_expected": 2,
+      "retried": false,
+      "ms": 13752
+    },
+    {
+      "category": "competitors",
+      "question": "Who are the competitors of FedEx?",
+      "reference": null,
+      "expected": [
+        "UPS",
+        "United Parcel",
+        "DHL",
+        "Amazon",
+        "Purolator",
+        "TNT",
+        "Postal Service"
+      ],
+      "outcome": "correct",
+      "detail": "United Parcel Service, DHL, XPO, Inc., Flexport, OnTrac, Ryder, Expeditors International, Saia",
+      "first_three": 3,
+      "first_three_expected": 2,
+      "retried": false,
+      "ms": 27133
+    },
+    {
+      "category": "competitors",
+      "question": "Who are the competitors of Mastercard?",
+      "reference": null,
+      "expected": [
+        "Visa",
+        "American Express",
+        "Discover",
+        "UnionPay",
+        "RuPay",
+        "PayPal"
+      ],
+      "outcome": "correct",
+      "detail": "Visa Inc., RuPay, American Express, Discover Card, Mir, Google Pay, Coinbase, Diners Club International",
+      "first_three": 3,
+      "first_three_expected": 3,
+      "retried": false,
+      "ms": 4469
+    },
+    {
+      "category": "competitors",
+      "question": "Who are the competitors of Pfizer?",
+      "reference": null,
+      "expected": [
+        "Merck",
+        "Novartis",
+        "Roche",
+        "Johnson",
+        "AstraZeneca",
+        "Moderna",
+        "GSK",
+        "Sanofi",
+        "Eli Lilly",
+        "Bristol"
+      ],
+      "outcome": "correct",
+      "detail": "Amgen, Moderna, AbbVie, Biogen, Bristol-Myers Squibb, AstraZeneca, Jazz Pharmaceuticals, Merck & Co., Eli Lilly and Company, Gilead Sciences",
+      "first_three": 3,
+      "first_three_expected": 1,
+      "retried": false,
+      "ms": 7503
+    },
+    {
+      "category": "competitors",
+      "question": "Who are the competitors of Emirates?",
+      "reference": null,
+      "expected": [
+        "Qatar Airways",
+        "Etihad",
+        "Turkish",
+        "Lufthansa",
+        "Singapore",
+        "Flydubai",
+        "British Airways"
+      ],
+      "outcome": "correct",
+      "detail": "Qatar Airways, Etihad Airways, Air China, Korean Air, Singapore Airlines, Air France, China Airlines, Malaysia Airlines, flydubai, Kuwait Airways",
+      "first_three": 3,
+      "first_three_expected": 2,
+      "retried": false,
+      "ms": 8104
+    },
+    {
+      "category": "competitors",
+      "question": "Who are the competitors of Talabat?",
+      "reference": null,
+      "expected": [
+        "Deliveroo",
+        "Careem",
+        "Noon",
+        "Zomato",
+        "HungerStation",
+        "Jahez",
+        "Keeta",
+        "Uber Eats",
+        "Carriage"
+      ],
+      "outcome": "correct",
+      "detail": "Lezzoo, Uber Eats, Deliveroo, Grab, Swvl",
+      "first_three": 3,
+      "first_three_expected": 2,
+      "retried": false,
+      "ms": 7080
+    },
+    {
+      "category": "competitors",
+      "question": "Who are the competitors of BMW?",
+      "reference": null,
+      "expected": [
+        "Mercedes",
+        "Audi",
+        "Lexus",
+        "Volkswagen",
+        "Tesla",
+        "Porsche",
+        "Jaguar"
+      ],
+      "outcome": "correct",
+      "detail": "Mercedes-Benz Group, Audi AG, Porsche, Opel, Avtotor, Ford Germany, Volkswagen, Ruf Automobile, smart, Abt Sportsline",
+      "first_three": 3,
+      "first_three_expected": 3,
+      "retried": false,
+      "ms": 5415
+    },
+    {
+      "category": "competitors",
+      "question": "Who are the competitors of Domino's?",
+      "reference": null,
+      "expected": [
+        "Pizza Hut",
+        "Papa John",
+        "Little Caesars",
+        "Telepizza",
+        "Papa Murphy"
+      ],
+      "outcome": "correct",
+      "detail": "Subway, Papa John's, Pizza Hut, Little Caesars, Marco's Pizza, Shakey's Pizza, Chuck E. Cheese, Sbarro, Donatos Pizza, Cicis",
+      "first_three": 3,
+      "first_three_expected": 2,
+      "retried": false,
+      "ms": 6985
+    },
+    {
+      "category": "competitors",
+      "question": "Who are the competitors of Sephora?",
+      "reference": null,
+      "expected": [
+        "Ulta",
+        "Douglas",
+        "Nocib",
+        "Marionnaud",
+        "Body Shop",
+        "Boots",
+        "Space NK",
+        "MAC"
+      ],
+      "outcome": "wrong",
+      "detail": "Shiseido, L'Occitane en Provence, Kiehl's, Estée Lauder Companies, MAC Cosmetics",
+      "first_three": 3,
+      "first_three_expected": 0,
+      "retried": false,
+      "ms": 7513
+    },
+    {
+      "category": "competitors",
+      "question": "Who are the competitors of Heineken?",
+      "reference": null,
+      "expected": [
+        "AB InBev",
+        "Anheuser",
+        "Carlsberg",
+        "Molson",
+        "Diageo",
+        "Asahi",
+        "Kirin"
+      ],
+      "outcome": "wrong",
+      "detail": "Grolsch, Royal Swinkels, FEMSA, AB InBev",
+      "first_three": 3,
+      "first_three_expected": 0,
+      "retried": false,
+      "ms": 21160
+    },
+    {
+      "category": "competitors",
+      "question": "Who are the competitors of Siemens?",
+      "reference": null,
+      "expected": [
+        "General Electric",
+        "GE ",
+        "ABB",
+        "Schneider",
+        "Hitachi",
+        "Alstom",
+        "Mitsubishi",
+        "Honeywell",
+        "Philips",
+        "Emerson",
+        "Rockwell"
+      ],
+      "outcome": "wrong",
+      "detail": "Infineon Technologies, Dematic, Osram, ABB, Nokia, Schneider Electric, Fujitsu, Emerson Electric",
+      "first_three": 3,
+      "first_three_expected": 0,
+      "retried": false,
+      "ms": 21591
+    },
+    {
+      "category": "competitors",
+      "question": "Who are the competitors of Lego?",
+      "reference": null,
+      "expected": [
+        "Mattel",
+        "Hasbro",
+        "Mega",
+        "Playmobil",
+        "Cobi",
+        "K'Nex",
+        "Bandai"
+      ],
+      "outcome": "correct",
+      "detail": "Hasbro, Mega Brands, Best-Lock, Mattel",
+      "first_three": 3,
+      "first_three_expected": 2,
+      "retried": false,
+      "ms": 31158
+    },
+    {
+      "category": "competitors",
+      "question": "Who are the competitors of Hilton?",
+      "reference": null,
+      "expected": [
+        "Marriott",
+        "Hyatt",
+        "InterContinental",
+        "IHG",
+        "Accor",
+        "Wyndham",
+        "Choice Hotels",
+        "Best Western"
+      ],
+      "outcome": "correct",
+      "detail": "Marriott International, Hyatt Hotels Corporation, Wyndham Hotels & Resorts, Four Seasons Hotels and Resorts, Ritz-Carlton, Sheraton Hotels and Resorts, Holiday Inn, Park Hotels & Resorts, Westin Hotels & Resorts, Best Western",
+      "first_three": 3,
+      "first_three_expected": 3,
+      "retried": false,
+      "ms": 22411
+    },
+    {
+      "category": "competitors",
+      "question": "Who are the competitors of Adobe?",
+      "reference": null,
+      "expected": [
+        "Canva",
+        "Figma",
+        "Corel",
+        "Autodesk",
+        "Affinity",
+        "Serif",
+        "Salesforce",
+        "Microsoft",
+        "Quark"
+      ],
+      "outcome": "correct",
+      "detail": "Shopify, Okta, Microsoft, Salesforce, SAS Institute, Strategy, IBM, Gen Digital, HP Inc., Hewlett Packard Enterprise",
+      "first_three": 3,
+      "first_three_expected": 1,
+      "retried": false,
+      "ms": 29496
+    },
+    {
+      "category": "competitors",
+      "question": "Who are the competitors of Nestlé?",
+      "reference": null,
+      "expected": [
+        "Unilever",
+        "Danone",
+        "Mondelez",
+        "Mars",
+        "Kraft",
+        "PepsiCo",
+        "Hershey",
+        "Ferrero",
+        "General Mills",
+        "Procter"
+      ],
+      "outcome": "correct",
+      "detail": "Ferrero SpA, Danone, Cailler, Mondelez International, Mars Inc.",
+      "first_three": 3,
+      "first_three_expected": 2,
+      "retried": false,
+      "ms": 21256
+    },
+    {
+      "category": "competitors",
+      "question": "Who are the main competitors of Puma?",
+      "reference": null,
+      "expected": [
+        "Nike",
+        "Adidas",
+        "Under Armour",
+        "Reebok",
+        "New Balance",
+        "Asics",
+        "Skechers",
+        "Fila",
+        "Umbro"
+      ],
+      "outcome": "correct",
+      "detail": "Adidas AG, Reebok, Nike, Inc., ASICS, Umbro, Li-Ning",
+      "first_three": 3,
+      "first_three_expected": 3,
+      "retried": false,
+      "ms": 23095
+    },
+    {
+      "category": "competitors",
+      "question": "Who are the main competitors of Unilever?",
+      "reference": null,
+      "expected": [
+        "Procter",
+        "P&G",
+        "Nestl",
+        "L'Or",
+        "Colgate",
+        "Reckitt",
+        "Henkel",
+        "Johnson",
+        "Kao",
+        "Danone",
+        "Kraft",
+        "Mondelez"
+      ],
+      "outcome": "correct",
+      "detail": "Nestlé, Procter & Gamble, Eat Just, Kraft Heinz, Birds Eye, Reckitt, McCormick & Company",
+      "first_three": 3,
+      "first_three_expected": 2,
+      "retried": false,
+      "ms": 10275
+    },
+    {
+      "category": "competitors",
+      "question": "Who are the main competitors of Caterpillar?",
+      "reference": null,
+      "expected": [
+        "Komatsu",
+        "Deere",
+        "Volvo",
+        "Hitachi",
+        "Liebherr",
+        "JCB",
+        "CNH",
+        "Case",
+        "Cummins",
+        "Terex"
+      ],
+      "outcome": "correct",
+      "detail": "Komatsu Limited, Harley-Davidson, General Dynamics, Massey Ferguson, Ball Corporation, Dover Corporation",
+      "first_three": 3,
+      "first_three_expected": 1,
+      "retried": false,
+      "ms": 20760
+    },
+    {
+      "category": "competitors",
+      "question": "Who are the main competitors of Vodafone?",
+      "reference": null,
+      "expected": [
+        "O2",
+        "EE",
+        "BT",
+        "Three",
+        "Orange",
+        "Telef",
+        "Deutsche Telekom",
+        "T-Mobile",
+        "Airtel",
+        "Jio",
+        "Virgin Media"
+      ],
+      "outcome": "correct",
+      "detail": "Orange Group, Eir, Liberty Global, O2, BT Group, EE, Monaco Telecom, TIM Group, Bharti Airtel, Lyca Mobile",
+      "first_three": 3,
+      "first_three_expected": 1,
+      "retried": false,
+      "ms": 11298
+    },
+    {
+      "category": "competitors",
+      "question": "Who are the main competitors of Burger King?",
+      "reference": null,
+      "expected": [
+        "McDonald",
+        "Wendy",
+        "KFC",
+        "Subway",
+        "Five Guys",
+        "Jack in the Box",
+        "Carl's",
+        "Hardee",
+        "Whataburger",
+        "Sonic",
+        "Taco Bell"
+      ],
+      "outcome": "correct",
+      "detail": "Wendy's, McDonald's, McGarryBowen, A&W Restaurants, Carl's Jr., KFC, Subway, Whataburger, Chick-fil-A, Wienerschnitzel",
+      "first_three": 3,
+      "first_three_expected": 2,
+      "retried": true,
+      "ms": 7727
+    },
+    {
+      "category": "competitors",
+      "question": "Who are the main competitors of Canon?",
+      "reference": null,
+      "expected": [
+        "Nikon",
+        "Sony",
+        "Epson",
+        "HP",
+        "Hewlett",
+        "Xerox",
+        "Ricoh",
+        "Fujifilm",
+        "Panasonic",
+        "Brother",
+        "Kyocera",
+        "Konica",
+        "Olympus"
+      ],
+      "outcome": "correct",
+      "detail": "Nikon, Konica Minolta, Cosina, Sony Group, Panasonic Holdings Corporation, Olympus Corporation, Fujifilm Corporation, Sigma Corporation, Furuno",
+      "first_three": 3,
+      "first_three_expected": 2,
+      "retried": false,
+      "ms": 22394
+    },
+    {
+      "category": "competitors",
+      "question": "Who are the main competitors of eBay?",
+      "reference": null,
+      "expected": [
+        "Amazon",
+        "Etsy",
+        "Alibaba",
+        "Walmart",
+        "Mercado",
+        "Craigslist",
+        "Allegro",
+        "Rakuten",
+        "Vinted",
+        "Shopify",
+        "AliExpress",
+        "Taobao",
+        "Temu"
+      ],
+      "outcome": "correct",
+      "detail": "Taobao, Yahoo, IKEA, MercadoLibre, Alibaba Group",
+      "first_three": 3,
+      "first_three_expected": 1,
+      "retried": false,
+      "ms": 8731
+    },
+    {
+      "category": "competitors",
+      "question": "Who are the main competitors of L'Oréal?",
+      "reference": null,
+      "expected": [
+        "Est",
+        "Unilever",
+        "Procter",
+        "Shiseido",
+        "Coty",
+        "Revlon",
+        "LVMH",
+        "Beiersdorf",
+        "Avon",
+        "Clarins",
+        "Henkel"
+      ],
+      "outcome": "correct",
+      "detail": "Estée Lauder Companies, Natura, Shiseido, Coty, Sephora, Kosé, Revlon",
+      "first_three": 3,
+      "first_three_expected": 2,
+      "retried": false,
+      "ms": 29483
+    }
+  ]
+}

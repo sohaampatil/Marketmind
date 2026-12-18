@@ -62,7 +62,7 @@ All seven tools still work under the same names. The approved-host list, size li
 
 ## Not fixed
 
-- **Processing time on the free plan.** Cut-off replies (problem 16) need less processing per request, or the Workers Paid plan, which allows more and costs money. Neither has been done.
+- **Processing time on the free plan.** Cut-off replies (problem 16) need less processing per request, or the Workers Paid plan, which allows more and costs money. Neither has been done. Downloading 58% less for competitor questions did not reduce processing time, so that change was reverted (see [the extraction test](MARKETMIND_EXTRACTION_TEST.md)).
 - Brands that Wikidata records only as a product, such as Corona beer, are still not found.
 - The AI app can still ignore the rules it is given. The server can only make the right answer the easy one.
 - No free source provides market shares, prices, customer opinions or the accounts of most private companies.
