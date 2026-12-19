@@ -152,7 +152,7 @@ for (const question of QUESTIONS) {
   }
   const { reply, ...rest } = result;
   if (!IS_V1) allClaims.push(...(reply.data?.claims ?? []));
-  results.push({ category: question.category, question: question.question, reference: question.reference ?? null, expected: question.expected ?? question.item ?? null, ...rest, retried, ms: reply.ms ?? null });
+  results.push({ category: question.category, question: question.question, reference: question.reference ?? null, expected: question.expected ?? question.item ?? null, ...rest, retried, ms: reply.ms ?? null, completeness: reply.data?.evidence_completeness?.state ?? null });
   console.log(`${rest.outcome.padEnd(13)} ${question.category.padEnd(16)} ${question.question}\n              ${rest.detail.slice(0, 240)}`);
   await wait(PAUSE_MS);
 }
@@ -185,6 +185,8 @@ const summary = {
         figures_with_a_period: figures.filter(({ reporting_period }) => reporting_period).length,
         inferred_claims: allClaims.filter(({ verification }) => verification === "INFERRED").length,
       }),
+  // Answers that are not COMPLETE say a source failed or data was missing. A list of competitors can then differ between runs.
+  completeness: results.reduce((counts, { completeness }) => ({ ...counts, [completeness ?? "none"]: (counts[completeness ?? "none"] ?? 0) + 1 }), {}),
   retried: results.filter(({ retried }) => retried).length,
   median_ms: times[times.length >> 1] ?? null,
   slowest_ms: times.at(-1) ?? null,
