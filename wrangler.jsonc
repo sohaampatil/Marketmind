@@ -13,7 +13,7 @@
   "ratelimits": [{ "name": "REQUEST_LIMIT", "namespace_id": "1002", "simple": { "limit": 60, "period": 60 } }],
   // Shown by the status tool. Secrets are stored on Cloudflare for each server separately, never here.
   "vars": { "MARKETMIND_ENVIRONMENT": "staging" },
-  // Keeps Wikidata replies for up to 24 hours, so a busy Wikidata does not change answers. Free plan. Staging only for now.
+  // Keeps Wikidata replies for up to 24 hours, so a busy Wikidata does not change answers. Free plan.
   "kv_namespaces": [{ "binding": "WIKIDATA_STORE", "id": "99bded2b42614450b243ea03be8cd41f" }],
   "dev": { "port": 8788 },
   "env": {
@@ -21,7 +21,9 @@
     "production": {
       "name": "marketmind-mcp",
       "ratelimits": [{ "name": "REQUEST_LIMIT", "namespace_id": "1001", "simple": { "limit": 60, "period": 60 } }],
-      "vars": { "MARKETMIND_ENVIRONMENT": "production" }
+      "vars": { "MARKETMIND_ENVIRONMENT": "production" },
+      // A separate store from staging, so the two never share data.
+      "kv_namespaces": [{ "binding": "WIKIDATA_STORE", "id": "a7ddb41420dd4b349cc73cf728b229e9" }]
     }
   }
 }

@@ -1,4 +1,4 @@
-# MarketMind: stored Wikidata replies (staging only)
+# MarketMind: stored Wikidata replies
 
 Date: 19–20 December 2026. Branch `marketmind-v2`. **Running on staging only. Production is unchanged.**
 
