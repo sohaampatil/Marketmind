@@ -1,0 +1,166 @@
+[
+ {
+  "i": 0,
+  "mode": "new",
+  "ms": 2223,
+  "failures": [
+   "company facts (SPARQL):unavailable"
+  ],
+  "names": [],
+  "error": "ProviderError: Wikidata could not be reached. Try again later."
+ },
+ {
+  "i": 1,
+  "mode": "old",
+  "ms": 9581,
+  "failures": [
+   "company descriptions (SPARQL):rate_limited",
+   "company traits (SPARQL):rate_limited"
+  ],
+  "names": [
+   "Etihad Airways",
+   "Air China",
+   "Singapore Airlines",
+   "Qatar Airways",
+   "China Airlines",
+   "Air France",
+   "Malaysia Airlines",
+   "Korean Air",
+   "Kuwait Airways",
+   "Lufthansa"
+  ],
+  "error": null
+ },
+ {
+  "i": 2,
+  "mode": "new",
+  "ms": 1426,
+  "failures": [
+   "name search:unavailable"
+  ],
+  "names": [],
+  "error": "ProviderError: Wikidata could not be reached. Try again later."
+ },
+ {
+  "i": 3,
+  "mode": "old",
+  "ms": 23441,
+  "failures": [
+   "company facts (SPARQL):timeout"
+  ],
+  "names": [
+   "Qatar Airways",
+   "Etihad Airways",
+   "Air China",
+   "Singapore Airlines",
+   "China Airlines",
+   "Air France",
+   "Malaysia Airlines",
+   "flydubai",
+   "Korean Air",
+   "Kuwait Airways"
+  ],
+  "error": null
+ },
+ {
+  "i": 4,
+  "mode": "new",
+  "ms": 37596,
+  "failures": [],
+  "names": [
+   "Qatar Airways",
+   "Etihad Airways",
+   "Air China",
+   "Singapore Airlines",
+   "China Airlines",
+   "Air France",
+   "Malaysia Airlines",
+   "flydubai",
+   "Korean Air",
+   "Kuwait Airways"
+  ],
+  "error": null
+ },
+ {
+  "i": 5,
+  "mode": "old",
+  "ms": 34090,
+  "failures": [],
+  "names": [
+   "Qatar Airways",
+   "Etihad Airways",
+   "Air China",
+   "Singapore Airlines",
+   "China Airlines",
+   "Air France",
+   "Malaysia Airlines",
+   "flydubai",
+   "Korean Air",
+   "Kuwait Airways"
+  ],
+  "error": null
+ },
+ {
+  "i": 6,
+  "mode": "new",
+  "ms": 63374,
+  "failures": [
+   "company descriptions (SPARQL):timeout",
+   "company facts (SPARQL):timeout"
+  ],
+  "names": [
+   "Qatar Airways",
+   "Etihad Airways",
+   "Air China",
+   "Singapore Airlines",
+   "China Airlines",
+   "Air France",
+   "Malaysia Airlines",
+   "Korean Air",
+   "Kuwait Airways",
+   "Lufthansa"
+  ],
+  "error": null
+ },
+ {
+  "i": 7,
+  "mode": "old",
+  "ms": 26063,
+  "failures": [
+   "Wikipedia title lookup:unavailable"
+  ],
+  "names": [
+   "Qatar Airways",
+   "Etihad Airways",
+   "Air China",
+   "flydubai",
+   "Singapore Airlines",
+   "China Airlines",
+   "Air France",
+   "Malaysia Airlines",
+   "Korean Air",
+   "All Nippon Airways"
+  ],
+  "error": null
+ },
+ {
+  "i": 8,
+  "mode": "new",
+  "ms": 31110,
+  "failures": [
+   "company facts (SPARQL):timeout"
+  ],
+  "names": [],
+  "error": "ProviderError: Wikidata did not respond in time. Try again later."
+ },
+ {
+  "i": 9,
+  "mode": "old",
+  "ms": 15645,
+  "failures": [
+   "company facts (SPARQL):timeout"
+  ],
+  "names": [],
+  "error": "ProviderError: Wikidata did not respond in time. Try again later."
+ }
+]

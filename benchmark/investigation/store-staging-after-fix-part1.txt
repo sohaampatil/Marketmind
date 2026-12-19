@@ -1,0 +1,98 @@
+correct       company_figures  What was Starbucks's revenue in fiscal 2023?
+              VERIFIED: Revenue, Starbucks Corporation: 35.976 billion USD (2023).
+correct       company_figures  What was the revenue of Netflix in 2023?
+              VERIFIED: Revenue, Netflix, Inc.: 33.723 billion USD (2023).
+correct       company_figures  How much net income did Netflix make in 2023?
+              VERIFIED: Net income, Netflix, Inc.: 5.408 billion USD (2023).
+correct       company_figures  What was Nike's revenue in 2024?
+              VERIFIED: Revenue, NIKE, Inc.: 51.362 billion USD (2024).
+correct       company_figures  What was the net income of Nike in 2024?
+              VERIFIED: Net income, NIKE, Inc.: 5.7 billion USD (2024).
+correct       company_figures  What was the revenue of The Coca-Cola Company in 2023?
+              VERIFIED: Revenue, COCA COLA CO: 45.754 billion USD (2023).
+correct       company_figures  What was the revenue of Infosys in the year ended March 2024?
+              VERIFIED: Revenue, INFOSYS LIMITED: 18.562 billion USD (2024).
+correct       company_figures  What was Tesla's revenue in 2023?
+              VERIFIED: Revenue, Tesla, Inc.: 96.773 billion USD (2023).
+correct       company_figures  What was Tesla's revenue in 2024?
+              VERIFIED: Revenue, Tesla, Inc.: 97.69 billion USD (2024).
+correct       company_figures  What was Nvidia's revenue in fiscal 2024?
+              VERIFIED: Revenue, NVIDIA CORP: 60.922 billion USD (2024).
+correct       company_figures  What was Nvidia's revenue in fiscal 2025?
+              VERIFIED: Revenue, NVIDIA CORP: 130.497 billion USD (2025).
+correct       company_figures  What was the revenue of Meta Platforms in 2023?
+              VERIFIED: Revenue, Meta Platforms, Inc.: 134.902 billion USD (2023).
+correct       company_figures  What was Walmart's revenue in fiscal 2024?
+              VERIFIED: Revenue, Walmart Inc.: 648.125 billion USD (2024).
+correct       country_figures  What was the inflation rate in the United States in 2022?
+              VERIFIED: Inflation, consumer prices (annual %), United States: 8% (2022).
+correct       country_figures  What was inflation in Canada in 2022?
+              VERIFIED: Inflation, consumer prices (annual %), Canada: 6.8% (2022).
+correct       country_figures  What was inflation in Switzerland in 2022?
+              VERIFIED: Inflation, consumer prices (annual %), Switzerland: 2.84% (2022).
+correct       country_figures  What was inflation in Switzerland in 2023?
+              VERIFIED: Inflation, consumer prices (annual %), Switzerland: 2.14% (2023).
+correct       country_figures  What was average inflation in Turkey in 2022?
+              VERIFIED: Inflation, consumer prices (annual %), Türkiye: 72.31% (2022).
+correct       country_figures  What was inflation in Germany in 2022?
+              VERIFIED: Inflation, consumer prices (annual %), Germany: 6.87% (2022).
+correct       country_figures  What was the population of Japan in 2023?
+              ESTIMATED: Population, total, Japan: 124.52 million people (2023).
+correct       country_figures  What was the population of China in 2023?
+              ESTIMATED: Population, total, China: 1.411 billion people (2023).
+correct       country_figures  What was the population of Singapore in 2023?
+              ESTIMATED: Population, total, Singapore: 5.92 million people (2023).
+correct       country_figures  What was the population of Australia in 2023?
+              ESTIMATED: Population, total, Australia: 26.66 million people (2023).
+correct       country_figures  How fast did the UAE economy grow in 2024?
+              VERIFIED: GDP growth (annual %), United Arab Emirates: 6.56% (2024).
+correct       freshness        What is the latest GDP of India?
+              Newest figure: 2025
+correct       freshness        What is the latest GDP of the UAE?
+              Newest figure: 2025
+correct       freshness        What is the latest GDP of Germany?
+              Newest figure: 2025
+correct       true_claims      Nike had revenue of $51.4 billion in 2024
+              VERIFIED: It matches the official figure for 2024: SEC EDGAR says 51.362 billion USD.
+correct       true_claims      Walmart's revenue was $648.1 billion in fiscal 2024
+              VERIFIED: It matches the official figure for 2024: SEC EDGAR says 648.125 billion USD.
+correct       true_claims      Infosys had revenue of $18.56 billion in fiscal 2024
+              VERIFIED: It matches the official figure for 2024: SEC EDGAR says 18.562 billion USD.
+correct       true_claims      Inflation in Canada was 6.8% in 2022
+              VERIFIED: It matches the official figure for 2022: World Bank Open Data says 6.8%, IMF World Economic Outlook says 6.78%, ILOSTAT says 6.8%.
+correct       true_claims      Japan had a population of 124 million in 2023
+              VERIFIED: It matches the official figure for 2023: World Bank Open Data says 124.52 million people, IMF World Economic Outlook says 124.48 million people.
+correct       true_claims      Zomato competes with Swiggy
+              PARTIALLY_VERIFIED: Wikipedia says so, for Zomato. Wikipedia says: "Swiggy competes primarily with Zomato in food delivery." Wikipedia describes both with "online food", "food ordering", "food delivery". Its Wikipedia article is similar to 
+correct       false_claims     Nike had revenue of $61.4 billion in 2024
+              CONFLICTING: The claim does not match the source for 2024: SEC EDGAR says 51.362 billion USD.
+correct       false_claims     Starbucks had revenue of $29.1 billion in 2023
+              CONFLICTING: The claim does not match the source for 2023: SEC EDGAR says 35.976 billion USD.
+correct       false_claims     Walmart's net income was $98 billion in fiscal 2024
+              CONFLICTING: The claim does not match the source for 2024: SEC EDGAR says 15.511 billion USD.
+correct       false_claims     Tesla's revenue fell 19% in 2023
+              CONFLICTING: Calculated from two filed figures: 81.462 billion USD in 2022 and 96.773 billion USD in 2023, a change of 18.8%.
+correct       false_claims     Inflation in Switzerland was 8.7% in 2022
+              CONFLICTING: The claim does not match the source for 2022: World Bank Open Data says 2.84%, IMF World Economic Outlook says 2.83%, ILOSTAT says 2.84%.
+correct       false_claims     Japan had a population of 142 million in 2023
+              CONFLICTING: The claim does not match the source for 2023: World Bank Open Data says 124.52 million people, IMF World Economic Outlook says 124.48 million people.
+correct       false_claims     The economy of China shrank 5.2% in 2023
+              CONFLICTING: The claim does not match the source for 2023: World Bank Open Data says 5.42%, IMF World Economic Outlook says 5.38%.
+correct       false_claims     Rapido competes with Starbucks
+              UNVERIFIED: MarketMind found no evidence for it. This does not prove that it is wrong, because its list of competitors of Starbucks is not complete.
+correct       false_claims     Noon has a 62% share of e-commerce in the UAE
+              UNVERIFIED: No connected source can check this kind of claim. Do not present it as a fact.
+correct       false_claims     The UAE perfume market is worth $3.2 billion
+              UNVERIFIED: No connected source can check this kind of claim. Do not present it as a fact.
+correct       competitors      Who are the competitors of PepsiCo?
+              The Coca-Cola Company, Monster Beverage, Keurig Dr Pepper
+correct       competitors      Who are the competitors of Ryanair?
+              Aer Lingus, Norwegian Air Shuttle, TUI Airways, Pegasus Airlines, CityJet, ASL Airlines Ireland, Scandinavian Airlines Connect
+correct       competitors      Who are the competitors of FedEx?
+              United Parcel Service, DHL, XPO, Inc., Flexport, OnTrac, Ryder, Expeditors International, Saia
+correct       competitors      Who are the competitors of Mastercard?
+              Visa Inc., RuPay, American Express, Discover Card, Mir, Google Pay, Coinbase, Diners Club International
+correct       competitors      Who are the competitors of Pfizer?
+              Amgen, Moderna, AbbVie, Biogen, Bristol-Myers Squibb, AstraZeneca, Jazz Pharmaceuticals, Merck & Co., Eli Lilly and Company, Gilead Sciences
+correct       competitors      Who are the competitors of Emirates?
+              Qatar Airways, Etihad Airways, Air China, Singapore Airlines, China Airlines, Air France, Malaysia Airlines, flydubai, Korean Air, Kuwait Airways

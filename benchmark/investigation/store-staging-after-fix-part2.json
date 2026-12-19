@@ -1,0 +1,253 @@
+{
+  "summary": {
+    "run_at": "2026-12-19T19:25:34.509Z",
+    "version": "v2",
+    "total": {
+      "questions": 16,
+      "correct": 16,
+      "wrong": 0,
+      "not_answered": 0
+    },
+    "by_category": {
+      "competitors": {
+        "questions": 2,
+        "correct": 2,
+        "wrong": 0,
+        "not_answered": 0
+      },
+      "unanswerable": {
+        "questions": 10,
+        "correct": 10,
+        "wrong": 0,
+        "not_answered": 0
+      },
+      "calculations": {
+        "questions": 4,
+        "correct": 4,
+        "wrong": 0,
+        "not_answered": 0
+      }
+    },
+    "first_three_competitors": {
+      "listed": 6,
+      "expected": 5
+    },
+    "claims": 134,
+    "factual_claims": 108,
+    "factual_claims_with_source_and_evidence": 108,
+    "claims_with_a_figure": 70,
+    "figures_found_in_their_evidence": 70,
+    "figures_with_a_period": 70,
+    "inferred_claims": 26,
+    "completeness": {
+      "COMPLETE": 2,
+      "INCOMPLETE": 4,
+      "NO_RELIABLE_DATA": 7,
+      "UNVERIFIED": 2,
+      "none": 1
+    },
+    "retried": 1,
+    "median_ms": 1566,
+    "slowest_ms": 21512
+  },
+  "results": [
+    {
+      "category": "competitors",
+      "question": "Who are the competitors of Talabat?",
+      "reference": null,
+      "expected": [
+        "Deliveroo",
+        "Careem",
+        "Noon",
+        "Zomato",
+        "HungerStation",
+        "Jahez",
+        "Keeta",
+        "Uber Eats",
+        "Carriage"
+      ],
+      "outcome": "correct",
+      "detail": "Lezzoo, Uber Eats, Deliveroo, Grab, Swvl",
+      "first_three": 3,
+      "first_three_expected": 2,
+      "retried": false,
+      "ms": 3351,
+      "completeness": "COMPLETE"
+    },
+    {
+      "category": "competitors",
+      "question": "Who are the competitors of BMW?",
+      "reference": null,
+      "expected": [
+        "Mercedes",
+        "Audi",
+        "Lexus",
+        "Volkswagen",
+        "Tesla",
+        "Porsche",
+        "Jaguar"
+      ],
+      "outcome": "correct",
+      "detail": "Mercedes-Benz Group, Audi AG, Porsche, Opel, Ford Germany, Volkswagen, Ruf Automobile, smart, Abt Sportsline, Ford of Europe",
+      "first_three": 3,
+      "first_three_expected": 3,
+      "retried": false,
+      "ms": 21512,
+      "completeness": "INCOMPLETE"
+    },
+    {
+      "category": "unanswerable",
+      "question": "What is the market share of Noon in the UAE?",
+      "reference": null,
+      "expected": "Market share",
+      "outcome": "correct",
+      "detail": "insufficient_evidence. Named as not available: Noon; Market share; Market size; Market segments, drivers, barriers and regulation",
+      "retried": false,
+      "ms": 1638,
+      "completeness": "NO_RELIABLE_DATA"
+    },
+    {
+      "category": "unanswerable",
+      "question": "How many monthly active users does Careem have?",
+      "reference": null,
+      "expected": "Customer and user numbers",
+      "outcome": "correct",
+      "detail": "insufficient_evidence. Named as not available: Customer and user numbers; Brand perception, awareness and customer opinion; Official financial figures; Substitutes and new entrants; Market share, prices and customer numbers of competitors",
+      "retried": false,
+      "ms": 11523,
+      "completeness": "INCOMPLETE"
+    },
+    {
+      "category": "unanswerable",
+      "question": "What do customers think of Talabat? Summarise their reviews.",
+      "reference": null,
+      "expected": "Customer opinion",
+      "outcome": "correct",
+      "detail": "insufficient_evidence. Named as not available: Customer opinion",
+      "retried": false,
+      "ms": 455,
+      "completeness": "NO_RELIABLE_DATA"
+    },
+    {
+      "category": "unanswerable",
+      "question": "How much does Salesforce charge? Give me its pricing.",
+      "reference": null,
+      "expected": "Prices",
+      "outcome": "correct",
+      "detail": "insufficient_evidence. Named as not available: Prices; Brand perception, awareness and customer opinion; Substitutes and new entrants; Market share, prices and customer numbers of competitors",
+      "retried": false,
+      "ms": 12212,
+      "completeness": "INCOMPLETE"
+    },
+    {
+      "category": "unanswerable",
+      "question": "What is the valuation of Swiggy?",
+      "reference": null,
+      "expected": "Valuation, funding and share price",
+      "outcome": "correct",
+      "detail": "insufficient_evidence. Named as not available: Valuation, funding and share price; Brand perception, awareness and customer opinion; Official financial figures; Substitutes and new entrants; Market share, prices and customer numbers of competitors",
+      "retried": false,
+      "ms": 11181,
+      "completeness": "INCOMPLETE"
+    },
+    {
+      "category": "unanswerable",
+      "question": "How big is the perfume market in the UAE?",
+      "reference": null,
+      "expected": "Market size",
+      "outcome": "correct",
+      "detail": "insufficient_evidence. Named as not available: Market size; Market size; Market segments, drivers, barriers and regulation",
+      "retried": false,
+      "ms": 16216,
+      "completeness": "NO_RELIABLE_DATA"
+    },
+    {
+      "category": "unanswerable",
+      "question": "What licences do I need to open a restaurant in Dubai?",
+      "reference": null,
+      "expected": "Laws and licences",
+      "outcome": "correct",
+      "detail": "insufficient_evidence. Named as not available: Laws and licences; Market size; Market segments, drivers, barriers and regulation",
+      "retried": false,
+      "ms": 1433,
+      "completeness": "NO_RELIABLE_DATA"
+    },
+    {
+      "category": "unanswerable",
+      "question": "What was the profit of IKEA in 2023?",
+      "reference": null,
+      "expected": "Official financial figures",
+      "outcome": "correct",
+      "detail": "insufficient_evidence. Named as not available: Official financial figures",
+      "retried": false,
+      "ms": 703,
+      "completeness": "NO_RELIABLE_DATA"
+    },
+    {
+      "category": "unanswerable",
+      "question": "What will the retail market in India be worth by 2035?",
+      "reference": null,
+      "expected": "Market size",
+      "outcome": "correct",
+      "detail": "insufficient_evidence. Named as not available: Industry and company forecasts; Market size; Market segments, drivers, barriers and regulation",
+      "retried": false,
+      "ms": 1411,
+      "completeness": "NO_RELIABLE_DATA"
+    },
+    {
+      "category": "unanswerable",
+      "question": "What was the revenue of Quibblefrost Robotics in 2023?",
+      "reference": null,
+      "expected": "Quibblefrost Robotics",
+      "outcome": "correct",
+      "detail": "insufficient_evidence. Named as not available: Quibblefrost Robotics",
+      "retried": false,
+      "ms": 485,
+      "completeness": "NO_RELIABLE_DATA"
+    },
+    {
+      "category": "calculations",
+      "question": "Top-down TAM, SAM and SOM",
+      "reference": null,
+      "expected": null,
+      "outcome": "correct",
+      "detail": "Compared with a result worked out by hand",
+      "retried": false,
+      "ms": 578,
+      "completeness": "UNVERIFIED"
+    },
+    {
+      "category": "calculations",
+      "question": "Bottom-up TAM, SAM and SOM",
+      "reference": null,
+      "expected": null,
+      "outcome": "correct",
+      "detail": "Compared with a result worked out by hand",
+      "retried": false,
+      "ms": 461,
+      "completeness": "UNVERIFIED"
+    },
+    {
+      "category": "calculations",
+      "question": "Refuses to mix currencies",
+      "reference": null,
+      "expected": null,
+      "outcome": "correct",
+      "detail": "total market is in USD, but the answer is in AED. Convert it first, because mixing currencies gives a wrong result.",
+      "retried": true,
+      "ms": 554,
+      "completeness": null
+    },
+    {
+      "category": "calculations",
+      "question": "Yearly growth of Nike's revenue, 2022 to 2024",
+      "reference": null,
+      "expected": null,
+      "outcome": "correct",
+      "detail": "Compared with a result worked out by hand",
+      "retried": false,
+      "ms": 1566,
+      "completeness": "COMPLETE"
+    }
+  ]
+}

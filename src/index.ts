@@ -2,6 +2,7 @@ import { createMcpHandler } from "agents/mcp/server";
 import { createServer } from "./server";
 import { refuse } from "./utils/access";
 import { BodyTooLargeError, readLimitedText } from "./utils/http";
+import { withStore } from "./utils/store";
 import { mark, timed, timingSummary, withTimeline } from "./utils/timing";
 
 const MAX_REQUEST_BYTES = 64 * 1024;
@@ -26,7 +27,9 @@ function logWhenSent(response: Response, method: string): Response {
 
 export default {
   fetch(request, env, ctx) {
-    return withTimeline(async () => {
+    // Staging has a KV store for Wikidata replies. Without one, every request goes to the source.
+    const store = env.WIKIDATA_STORE ? { kv: env.WIKIDATA_STORE, waitUntil: (work: Promise<unknown>) => ctx.waitUntil(work) } : null;
+    return withStore(store, () => withTimeline(async () => {
       if (new URL(request.url).pathname !== "/mcp") {
         return new Response("Not found. The MCP endpoint is /mcp.\n", { status: 404 });
       }
@@ -50,6 +53,6 @@ export default {
         }
         throw error;
       }
-    });
+    }));
   },
 } satisfies ExportedHandler<Env>;

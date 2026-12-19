@@ -3,6 +3,7 @@ import { TtlCache } from "../utils/cache";
 import { byEntityId, sortedIds } from "../utils/entity-id";
 import { describeOperation, fetchJson } from "../utils/http";
 import { parseReply } from "../utils/parse-reply";
+import { retrievalTime } from "../utils/request-scope";
 import { cleanText } from "../utils/validation";
 
 const PROVIDER = "Wikidata";
@@ -154,7 +155,7 @@ export async function searchCompanies(filter: CompanyFilter): Promise<IndustryCo
     companies: [],
     partiallyRanked: false,
     searchUrl: null,
-    retrievedAt: new Date().toISOString(),
+    retrievedAt: retrievalTime(PROVIDER) ?? new Date().toISOString(),
   };
   const kinds = [...industryIds.map((id) => `P452=${id}`), ...typeIds.map((id) => `P31=${id}`)];
   if (kinds.length === 0) return result;

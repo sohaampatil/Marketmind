@@ -1,7 +1,8 @@
 import { bookTurn, recordOutcome } from "../data-sources/health";
 import { readSetting, sourceForHost } from "../data-sources/registry";
 import { ProviderError, toSafeMessage } from "./errors";
-import { noteDownload, noteFailure, noteLive, shareRunning, useRequest } from "./request-scope";
+import { noteDownload, noteFailure, noteLive, noteRetrieval, noteReuse, shareRunning, useRequest } from "./request-scope";
+import { keepReply, readStored } from "./store";
 import { externalEnded, externalStarted } from "./timing";
 
 /**
@@ -126,9 +127,18 @@ export function fetchJson(url: URL, options: FetchJsonOptions): Promise<unknown>
 
 async function fetchWithRetry(url: URL, options: FetchJsonOptions): Promise<unknown> {
   const operation = options.operation ?? describeOperation(url);
+  const body = options.init?.body ?? "";
+  // A Wikidata reply kept in the last 24 hours is used as it was, with the time it was fetched.
+  const stored = await readStored(url, body);
+  if (stored) {
+    noteReuse(options.provider, stored.fetchedAt, "storage");
+    noteRetrieval(options.provider, stored.fetchedAt);
+    return stored.data;
+  }
   for (let attempt = 1; ; attempt += 1) {
     try {
       const data = await fetchOnce(url, options);
+      if (!hasError(data)) keepReply(url, body, data, new Date().toISOString());
       // Health counts one outcome per request, after its retries, so retrying does not pause a source sooner.
       recordOutcome(url.hostname, null);
       return data;
@@ -161,6 +171,9 @@ function logFailure(error: unknown, operation: string, attempt: number): void {
     console.warn(JSON.stringify({ provider: error.provider, operation, attempt, failure: error.kind, message: error.message }));
   }
 }
+
+/** An error inside an otherwise successful reply. Such a reply is never stored. */
+const hasError = (data: unknown) => typeof data === "object" && data !== null && "error" in data;
 
 /** Wikidata and Wikipedia can say that they are overloaded inside an otherwise successful reply. */
 function isBusy(data: unknown): boolean {

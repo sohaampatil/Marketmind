@@ -4,6 +4,7 @@ import { commonName } from "../utils/company-name";
 import { sortedIds } from "../utils/entity-id";
 import { fetchJson } from "../utils/http";
 import { parseReply } from "../utils/parse-reply";
+import { retrievalTime } from "../utils/request-scope";
 import { cleanText } from "../utils/validation";
 import { findBusinessArticles } from "./wikipedia";
 
@@ -166,7 +167,7 @@ export async function searchWikidata(name: string): Promise<WikidataSearch> {
     (entity.linkedPages + 1) * (commonName(entity.name) === commonName(name) ? EXACT_NAME_BOOST : 1);
   const ordered = [...entities.values()].sort((a, b) => score(b) - score(a));
 
-  const result = { entities: ordered, retrievedAt: new Date().toISOString(), truncated };
+  const result = { entities: ordered, retrievedAt: retrievalTime(PROVIDER) ?? new Date().toISOString(), truncated };
   cache.set(key, result);
   return result;
 }
@@ -317,7 +318,7 @@ export async function getCompanyDetails(id: string): Promise<CompanyDetails> {
     operatingAreas: [...new Set(areas)],
     employees: latest("employees"),
     revenue: latest("revenue"),
-    retrievedAt: new Date().toISOString(),
+    retrievedAt: retrievalTime(PROVIDER) ?? new Date().toISOString(),
   };
   detailsCache.set(id, details);
   return details;

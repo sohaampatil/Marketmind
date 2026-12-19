@@ -1,4 +1,5 @@
-import { noteCache, noteReuse } from "./request-scope";
+import { noteCache, noteReuse, retrievalTime } from "./request-scope";
+import { STORE_MAX_AGE_MS } from "./store";
 import { timedCache } from "./timing";
 
 /**
@@ -46,7 +47,13 @@ export class TtlCache<T> {
       if (oldest !== undefined) this.entries.delete(oldest);
     }
     const now = Date.now();
-    this.entries.set(key, { value, expiresAt: now + this.ttlMs, storedAt: now });
+    // Data built from a stored copy keeps that copy's fetch time, so it is never dated as newer, and it is never kept
+    // past the stored copy's own limit. It must not expire the moment it is kept, though: code that keeps data and reads
+    // it straight back, such as the Wikipedia title lookup, would then silently lose it.
+    const fetched = this.provider ? retrievalTime(this.provider) : null;
+    const storedAt = fetched ? Math.min(now, Date.parse(fetched)) : now;
+    const expiresAt = fetched ? Math.min(now + this.ttlMs, storedAt + STORE_MAX_AGE_MS) : now + this.ttlMs;
+    this.entries.set(key, { value, expiresAt, storedAt });
   }
 
   clear(): void {

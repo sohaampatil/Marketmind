@@ -15,7 +15,15 @@ interface Scope {
   /** Outside requests that failed for good, after any retries. */
   failures: SourceFailure[];
   /** For each provider, how much of its data was fetched now and how much was reused from memory. */
-  freshness: Map<string, { live: number; reused: number; oldestReuse: string | null }>;
+  freshness: Map<string, Freshness>;
+}
+
+interface Freshness {
+  live: number;
+  reused: number;
+  /** Of the reused copies, how many came from KV storage rather than memory. */
+  stored: number;
+  oldestReuse: string | null;
 }
 
 /** One failed operation, such as "Wikidata: company traits (SPARQL)". The message is safe to show users. */
@@ -105,7 +113,7 @@ const freshnessOf = (provider: string) => {
   const freshness = storage.getStore()?.freshness;
   if (!freshness) return null;
   let entry = freshness.get(provider);
-  if (!entry) freshness.set(provider, (entry = { live: 0, reused: 0, oldestReuse: null }));
+  if (!entry) freshness.set(provider, (entry = { live: 0, reused: 0, stored: 0, oldestReuse: null }));
   return entry;
 };
 
@@ -115,15 +123,16 @@ export function noteLive(provider: string): void {
   if (entry) entry.live += 1;
 }
 
-/** Notes that data from this provider was reused from memory, and when it was first fetched. */
-export function noteReuse(provider: string, fetchedAt: string): void {
+/** Notes that data from this provider was reused from memory or storage, and when it was first fetched. */
+export function noteReuse(provider: string, fetchedAt: string, from: "memory" | "storage" = "memory"): void {
   const entry = freshnessOf(provider);
   if (!entry) return;
   entry.reused += 1;
+  if (from === "storage") entry.stored += 1;
   if (!entry.oldestReuse || fetchedAt < entry.oldestReuse) entry.oldestReuse = fetchedAt;
 }
 
 export const dataFreshness = () =>
-  [...(storage.getStore()?.freshness ?? new Map<string, { live: number; reused: number; oldestReuse: string | null }>())]
+  [...(storage.getStore()?.freshness ?? new Map<string, Freshness>())]
     .sort(([a], [b]) => a.localeCompare(b))
-    .map(([provider, { live, reused, oldestReuse }]) => ({ provider, live, reused, oldestReuse }));
+    .map(([provider, { live, reused, stored, oldestReuse }]) => ({ provider, live, reused, stored, oldestReuse }));

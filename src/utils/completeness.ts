@@ -18,7 +18,7 @@ export interface EvidenceCompleteness {
   /** Each outside operation that failed after retries, with the provider that failed. Empty if none did. */
   failed_operations: SourceFailure[];
   /** For each provider used, whether its data was fetched now or reused from memory, and from when. */
-  data_freshness: { provider: string; state: "live" | "reused_from_memory" | "live_and_reused"; reused_data_fetched_at: string | null }[];
+  data_freshness: { provider: string; state: "live" | "reused_from_memory" | "reused_from_storage" | "live_and_reused"; reused_data_fetched_at: string | null }[];
   stale_data: string;
 }
 
@@ -91,11 +91,11 @@ export function evidenceCompleteness(tool: string, data: Data): EvidenceComplete
   return {
     ...decide(tool, signalsOf(data), failures),
     failed_operations: failures,
-    data_freshness: dataFreshness().map(({ provider, live, reused, oldestReuse }) => ({
+    data_freshness: dataFreshness().map(({ provider, live, reused, stored, oldestReuse }) => ({
       provider,
-      state: reused === 0 ? "live" : live === 0 ? "reused_from_memory" : "live_and_reused",
+      state: reused === 0 ? "live" : live > 0 ? "live_and_reused" : stored > 0 ? "reused_from_storage" : "reused_from_memory",
       reused_data_fetched_at: oldestReuse,
     })),
-    stale_data: "None. Copies kept in memory expire after 15 minutes to 24 hours, depending on the source, and are never used after that.",
+    stale_data: "None. Copies kept in memory expire after 15 minutes to 24 hours, depending on the source, and stored copies of Wikidata replies after 24 hours. None is used after that.",
   };
 }

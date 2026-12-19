@@ -35,6 +35,13 @@ No critical or high security issue was found.
 - **Request budget:** at most 46 outside requests per tool call, so one question cannot cause unlimited crawling.
 - **Dependencies:** no paid services; Wikimedia requests identify the app with the public project page, not personal details.
 
+## Stored Wikidata replies (staging, 20 December 2026)
+
+- Only replies from the approved Wikidata hosts are kept, in a KV namespace in the owner's Cloudflare account, for at most 24 hours. Keys are SHA-256 hashes of the request; no search terms appear in keys or logs.
+- Stored replies go through the same checks as live ones (schema validation, text cleaning) before use.
+- Store failures are logged as `{"store":"read_failed"}` or `{"store":"write_failed"}` only, and MarketMind then asks Wikidata as before.
+- The namespace id in `wrangler.jsonc` is an identifier, not a secret; it cannot be used without the owner's Cloudflare login.
+
 ## Limits of this review
 
 - `cleanText` uses a pattern list. It catches common injection wording, not every possible phrasing. The main protection is that the AI app is told to treat all returned text as data.
