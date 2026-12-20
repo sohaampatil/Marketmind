@@ -41,6 +41,8 @@ import {
 import { findCountries, resolveCountryCode } from "../utils/country";
 import { InputError, ProviderError } from "../utils/errors";
 import { corporateGroups, type EntityFacts, entityType, groupMembers } from "../research/entity";
+import { compareWithPrevious, fingerprint, type ListSnapshot, type Signals, type SourceRecord } from "../research/snapshot";
+import { sourceFailures, staleUses } from "../utils/request-scope";
 import { runTool } from "../utils/tool-result";
 import { cleanText, companyNameSchema, countrySchema, industrySchema } from "../utils/validation";
 import { COMPANY_TYPE, looksLikeCompany, matchCountry, pickWebsite } from "./search-company";
@@ -190,6 +192,34 @@ function score({ similarity, shared, sharesType, sameService, sameCountry, linke
     Math.log10(linkedPages + 1) * 0.5
   );
 }
+
+/** Scores are compared to three decimal places, so that rounding in the last digits can never decide an order. */
+const roundedScore = (candidate: Candidate) => Math.round(score(candidate) * 1000) / 1000;
+
+/** How the list is ordered, as stated in every answer. */
+export const RANKING_METHOD =
+  "Candidates in the market that meet the evidence rules are ordered by score, highest first; equal scores are ordered by Wikidata id, lowest number first. " +
+  "If at least 3 of them are rated medium or high (and no industry was given), only those are listed. If fewer than 3 are listed, up to 5 with weaker evidence, rated low, follow in the same order. " +
+  "A candidate that is the same company or brand as one already listed is skipped. At most 10 are listed. Score, to three decimals = " +
+  "10 if Wikipedia says they compete + shared activities in their Wikipedia introductions (at most 3) " +
+  "+ for a similar Wikipedia article, (3 with a shared Wikidata category, otherwise 2) x (1 - (similar_article_rank - 1) / 60) " +
+  "+ 0.7 x shared Wikidata categories (at most 3) + 1.2 if they share a Wikidata type + 1 if the same kind of service " +
+  "+ 1 for each direction in which their Wikipedia articles link + 0.5 if in the same country + 0.5 x log10(linked Wikimedia pages + 1). " +
+  "similar_article_rank is the entry's place in Wikipedia's own \"more like this\" search order.";
+
+/** The signals behind one entry's score, as shown in the answer and kept for comparison. */
+const signalsOf = (candidate: Candidate): Signals => ({
+  score: roundedScore(candidate),
+  stated_competitor: candidate.stated !== null,
+  similar_article_rank: candidate.similarity === null ? null : candidate.similarity + 1,
+  shared_activities: Math.min(candidate.sameActivities.length, 3),
+  shared_categories: Math.min(candidate.shared.length, 3),
+  same_type: candidate.sharesType,
+  same_service: candidate.sameService,
+  article_links: candidate.mentions,
+  same_country: candidate.sameCountry,
+  linked_pages: candidate.linkedPages,
+});
 
 /**
  * Being alike is not enough. Either Wikipedia says that they compete, or they do the same thing and there is
@@ -392,7 +422,7 @@ export async function findCompetitors({ company_name, industry, country }: Input
   for (const [id, stated] of rivalIds) candidates.get(id)!.stated = stated;
 
   // Equal scores are common, so the Wikidata id decides, and the same data always gives the same order.
-  const byScore = (a: Candidate, b: Candidate) => score(b) - score(a) || byEntityId(a.id, b.id);
+  const byScore = (a: Candidate, b: Candidate) => roundedScore(b) - roundedScore(a) || byEntityId(a.id, b.id);
   const shortlist = [...candidates.values()].sort(byScore).slice(0, MAX_CHECKED);
   // This only improves the order, so the results are still useful if it fails.
   const mentionsResult = await settle(countMentions([company.id, ...ownServices.ids], shortlist.map(({ id }) => id)));
@@ -568,6 +598,33 @@ export async function findCompetitors({ company_name, industry, country }: Input
     limitations.push("No competitors were found, but some sources could not be loaded, so this does not show that there are none.");
   }
 
+  // What the list was built from, so a later answer can tell a change in the sources from a change in MarketMind.
+  // Only source data goes into the fingerprints: never fetch times, which differ even when the data does not.
+  const record = async (source: string, url: string | null, retrievedAt: string | null, items: number, data: unknown, orderedIds?: string[]): Promise<[string, SourceRecord]> =>
+    [source, { source, url, retrieved_at: retrievedAt, items, fingerprint: await fingerprint(data), ...(orderedIds ? { ordered_ids: orderedIds } : {}) }];
+  const sourceRecords = Object.fromEntries(await Promise.all([
+    record("Wikidata: company facts", entryUrl(company.id), search.retrievedAt, Object.values(company.facts).flat().length, { facts: company.facts, links: company.links, countryCodes: company.countryCodes, kinds, serviceTypeIds, countryIds, inferred }),
+    record("Wikidata: category search", found?.searchUrl ?? services?.searchUrl ?? null, found?.retrievedAt ?? services?.retrievedAt ?? null, (found?.companies.length ?? 0) + (services?.companies.length ?? 0), { found: found?.companies ?? null, services: services?.companies ?? null, worldwideServices }),
+    record("Wikipedia: similar articles", similar?.source?.source_url ?? null, similar?.source?.retrieved_at ?? null, similar?.articles.length ?? 0, similar?.articles ?? null, similar?.articles.map(({ id }) => id)),
+    record("Wikidata: traits of similar and named companies", null, null, (similar?.traits.size ?? 0) + (rivalArticles?.traits.size ?? 0), { similar: similar?.traits ?? null, named: rivalArticles?.traits ?? null }),
+    record("Wikipedia: company article", fullText?.source.source_url ?? null, fullText?.source.retrieved_at ?? null, fullText ? 1 : 0, fullText?.text ?? null),
+    record("Wikipedia: rival mentions", null, null, (mentioning ?? []).length + (rivalArticles?.found.size ?? 0), { mentioning: (mentioning ?? []).map(({ id, name, snippet }) => ({ id, name, snippet })), named: rivalArticles?.found ?? null }),
+    record("Wikipedia: links between articles", null, null, mentions?.size ?? 0, mentions),
+    record("Wikipedia: introductions", null, articles?.get(company.id)?.source.retrieved_at ?? null, articles?.size ?? 0, articles ? new Map([...articles].map(([id, article]) => [id, article.intro])) : null),
+    // Asked for in list order, so they are sorted here: a reordered list is not a change in the facts. Only Wikidata's
+    // facts count: the entries also carry MarketMind's own notes, with fetch times.
+    record("Wikidata: competitor facts", null, null, extra.value?.length ?? 0, extra.value ? [...extra.value].sort((x, y) => byEntityId(x.id, y.id)).map(({ id, facts, links, countryCodes, linkedPages }) => ({ id, facts, links, countryCodes, linkedPages })) : null),
+  ]));
+  const explained = [...new Map([...listed, ...competing, ...checked].map((candidate): [string, Candidate] => [candidate.id, candidate])).values()].slice(0, 25);
+  const snapshot: ListSnapshot = {
+    answered_at: new Date().toISOString(),
+    sources: sourceRecords,
+    result: listed.map(({ id, name }) => ({ id, name })),
+    signals: Object.fromEntries(explained.map((candidate) => [candidate.id, signalsOf(candidate)])),
+  };
+  const isComparable = sourcesFailed.length === 0 && sourceFailures().length === 0 && staleUses().length === 0;
+  const changes = await compareWithPrevious(`find_competitors\n${company.id}\n${industry?.toLowerCase() ?? ""}\n${countryCode ?? ""}`, snapshot, isComparable);
+
   return {
     query,
     status: ranked.length > 0 ? "found" : "none_found",
@@ -578,9 +635,11 @@ export async function findCompetitors({ company_name, industry, country }: Input
       corporate_group: { entity_type: entityType(entityFacts(company)), parent_organisations: (company.links.parent_organisations ?? []).map(({ id, label }) => ({ name: label, wikidata_id: id })) },
     },
     searched_in: place || "All countries",
-    potential_competitors: listed.map((candidate) => {
+    ranking_method: RANKING_METHOD,
+    potential_competitors: listed.map((candidate, index) => {
       const detail = details.get(candidate.id);
       return {
+        rank: index + 1,
         name: candidate.name,
         wikidata_id: candidate.id,
         description: candidate.description,
@@ -594,6 +653,7 @@ export async function findCompetitors({ company_name, industry, country }: Input
         confidence: confidence(candidate),
         ...(candidate.stated ? { evidence: candidate.stated.source } : {}),
         source: cite(entryUrl(candidate.id), found?.retrievedAt ?? search.retrievedAt, "Community-edited structured company data"),
+        ranking_signals: signalsOf(candidate),
       };
     }),
     similar_companies_elsewhere: elsewhere.map(({ id, name, description }) => ({
@@ -616,6 +676,8 @@ export async function findCompetitors({ company_name, industry, country }: Input
       ...(similar?.source ? [similar.source] : []),
     ],
     limitations,
+    source_snapshot: Object.values(sourceRecords),
+    changes_since_previous_answer: changes,
     // What was searched and the limits used, so the same question can be checked or repeated.
     search_details: {
       retrieved_at: search.retrievedAt,

@@ -6,6 +6,7 @@ import { fetchJson } from "../utils/http";
 import { parseReply } from "../utils/parse-reply";
 import { retrievalTime } from "../utils/request-scope";
 import { cleanText } from "../utils/validation";
+import { fetchFactsFromEntities } from "./wikidata-entities";
 import { findBusinessArticles } from "./wikipedia";
 
 const PROVIDER = "Wikidata";
@@ -189,9 +190,8 @@ export async function loadFacts(entries: Pick<WikidataEntity, "id" | "name" | "d
 /** Leaves out facts that Wikidata marks as over (P582), such as a past stock exchange listing. */
 const NOT_ENDED = "FILTER NOT EXISTS { ?statement pq:P582 ?end . FILTER(?end < NOW()) }";
 
-/** The ids were already checked against /^Q\d+$/, so user text never enters this query. */
-async function fetchFacts(ids: string[]): Promise<FactRow[]> {
-  const query = `SELECT ?item ?prop ?value ?valueLabel ?iso ?pages WHERE {
+/** The facts query for some entries. The ids were already checked against /^Q\d+$/, so user text never enters it. */
+export const factsQuery = (ids: string[]) => `SELECT ?item ?prop ?value ?valueLabel ?iso ?pages WHERE {
   VALUES ?item { ${sortedIds(ids).map((id) => `wd:${id}`).join(" ")} }
   VALUES ?property { ${Object.keys(PROPERTIES).map((id) => `wd:${id}`).join(" ")} }
   ?property wikibase:directClaim ?prop ; wikibase:claim ?claim ; wikibase:statementProperty ?main .
@@ -202,7 +202,15 @@ async function fetchFacts(ids: string[]): Promise<FactRow[]> {
   SERVICE wikibase:label { bd:serviceParam wikibase:language "en,mul" }
 } LIMIT ${MAX_ROWS}`;
 
-  return (await runQuery(factsSchema, query, "company facts (SPARQL)")).sort(byFact);
+/** The property ids that the facts query asks for, so the entity-API route can ask for the same. */
+export const FACT_PROPERTIES = Object.keys(PROPERTIES);
+
+async function fetchFacts(ids: string[]): Promise<FactRow[]> {
+  const query = factsQuery(ids);
+  // If the query service fails, the same facts are fetched from Wikidata's entity API, and the answer lists the
+  // query as recovered. Only if that fails too is a stored copy up to 7 days old used, labelled stale.
+  const fallback = { name: "Wikidata entity API (www.wikidata.org)", run: () => fetchFactsFromEntities(ids, FACT_PROPERTIES) };
+  return (await runQuery(factsSchema, query, "company facts (SPARQL)", fallback)).sort(byFact);
 }
 
 /**
@@ -219,10 +227,16 @@ function byFact(a: FactRow, b: FactRow): number {
   return compare(id(a.item), id(b.item)) || compare(id(a.prop), id(b.prop)) || compare(id(a.value), id(b.value)) || a.valueLabel.value.localeCompare(b.valueLabel.value);
 }
 
-async function runQuery<T>(schema: z.ZodType<{ results: { bindings: T[] } }>, query: string, operation: string): Promise<T[]> {
+async function runQuery<T>(
+  schema: z.ZodType<{ results: { bindings: T[] } }>,
+  query: string,
+  operation: string,
+  fallback?: { name: string; run: () => Promise<unknown> },
+): Promise<T[]> {
   const data = await fetchJson(new URL(QUERY_URL), {
     provider: PROVIDER,
     operation,
+    ...(fallback ? { fallback } : {}),
     init: {
       method: "POST",
       headers: {

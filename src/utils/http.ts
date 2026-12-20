@@ -1,8 +1,8 @@
 import { bookTurn, recordOutcome } from "../data-sources/health";
 import { readSetting, sourceForHost } from "../data-sources/registry";
-import { ProviderError, toSafeMessage } from "./errors";
-import { noteDownload, noteFailure, noteLive, noteRetrieval, noteReuse, shareRunning, useRequest } from "./request-scope";
-import { keepReply, readStored } from "./store";
+import { ProviderError, type ProviderErrorKind, toSafeMessage } from "./errors";
+import { noteDownload, noteFailure, noteLive, noteRecovery, noteRetrieval, noteReuse, noteStale, shareRunning, useRequest } from "./request-scope";
+import { keepReply, readStored, type StoredReply } from "./store";
 import { externalEnded, externalStarted } from "./timing";
 
 /**
@@ -112,6 +112,11 @@ export interface FetchJsonOptions {
   init?: { method?: string; headers?: Record<string, string>; body?: string };
   timeoutMs?: number;
   maxBytes?: number;
+  /**
+   * Another live route to the same data from the same source, tried if this request fails for good. It must return a
+   * reply of the same shape, built only from what the source returned, or throw.
+   */
+  fallback?: { name: string; run: () => Promise<unknown> };
 }
 
 /**
@@ -129,8 +134,9 @@ async function fetchWithRetry(url: URL, options: FetchJsonOptions): Promise<unkn
   const operation = options.operation ?? describeOperation(url);
   const body = options.init?.body ?? "";
   // A Wikidata reply kept in the last 24 hours is used as it was, with the time it was fetched.
+  // An older one, up to 7 days, is kept back in case the live request fails.
   const stored = await readStored(url, body);
-  if (stored) {
+  if (stored?.fresh) {
     noteReuse(options.provider, stored.fetchedAt, "storage");
     noteRetrieval(options.provider, stored.fetchedAt);
     return stored.data;
@@ -146,14 +152,49 @@ async function fetchWithRetry(url: URL, options: FetchJsonOptions): Promise<unkn
       logFailure(error, operation, attempt);
       const limit = error instanceof ProviderError && error.kind === "timeout" ? MAX_ATTEMPTS_AFTER_TIMEOUT : MAX_ATTEMPTS;
       if (!(error instanceof TemporaryError) || attempt >= limit) {
-        recordFailure(error, options.provider, operation);
         // "Not found" is a proper answer, so the source is working. A refusal to ask was not an answer from the source.
         if (!isOwnRefusal(error)) recordOutcome(url.hostname, error instanceof ProviderError && error.kind === "not_found" ? null : error instanceof ProviderError ? error.kind : "unavailable");
+        const failure = error instanceof ProviderError ? error.kind : "unavailable";
+        if (failure !== "not_found") {
+          const replacement = await replaceFailed(options, operation, failure, stored);
+          if (replacement.found) return replacement.data;
+        }
+        recordFailure(error, options.provider, operation);
         throw error;
       }
       await new Promise((resolve) => setTimeout(resolve, retryDelay(attempt, error.waitMs)));
     }
   }
+}
+
+/**
+ * After a request fails for good, its data may still be had another way. First, live, from the same source by another
+ * route, if the caller gave one: the answer then lists the operation as recovered, not failed. Failing that, from a
+ * stored copy up to 7 days old: the answer then says the data is stale and when it was fetched. Nothing is made up:
+ * if neither works, the failure stands.
+ */
+async function replaceFailed(
+  options: FetchJsonOptions,
+  operation: string,
+  failure: ProviderErrorKind,
+  stored: StoredReply | null,
+): Promise<{ found: true; data: unknown } | { found: false }> {
+  if (options.fallback) {
+    try {
+      const data = await options.fallback.run();
+      noteRecovery({ provider: options.provider, operation, failure, recovered_by: options.fallback.name });
+      return { found: true, data };
+    } catch {
+      // The fallback's own failures are recorded by its own requests.
+    }
+  }
+  if (stored) {
+    noteStale({ provider: options.provider, operation, failure, fetched_at: stored.fetchedAt });
+    noteReuse(options.provider, stored.fetchedAt, "stale");
+    noteRetrieval(options.provider, stored.fetchedAt);
+    return { found: true, data: stored.data };
+  }
+  return { found: false };
 }
 
 /** "Not found" is a proper answer, so it is not a failure. Anything else is kept for the answer. */

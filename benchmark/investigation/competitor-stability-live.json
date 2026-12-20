@@ -1,0 +1,1598 @@
+{
+  "run_at": "2026-12-20T09:26:16.378Z",
+  "evidence": {
+    "Emirates": {
+      "requests_recorded": 17,
+      "live": {
+        "list": [
+          {
+            "rank": 1,
+            "name": "Qatar Airways",
+            "wikidata_id": "Q208033",
+            "score": 17.6
+          },
+          {
+            "rank": 2,
+            "name": "Etihad Airways",
+            "wikidata_id": "Q212304",
+            "score": 10.26
+          },
+          {
+            "rank": 3,
+            "name": "Air China",
+            "wikidata_id": "Q51747",
+            "score": 8.55
+          },
+          {
+            "rank": 4,
+            "name": "Singapore Airlines",
+            "wikidata_id": "Q32245",
+            "score": 7.8
+          },
+          {
+            "rank": 5,
+            "name": "China Airlines",
+            "wikidata_id": "Q51756",
+            "score": 7.45
+          },
+          {
+            "rank": 6,
+            "name": "Air France",
+            "wikidata_id": "Q131005",
+            "score": 7.4
+          },
+          {
+            "rank": 7,
+            "name": "Malaysia Airlines",
+            "wikidata_id": "Q308952",
+            "score": 7.25
+          },
+          {
+            "rank": 8,
+            "name": "flydubai",
+            "wikidata_id": "Q1048495",
+            "score": 7.086
+          },
+          {
+            "rank": 9,
+            "name": "Korean Air",
+            "wikidata_id": "Q213147",
+            "score": 6.95
+          },
+          {
+            "rank": 10,
+            "name": "Philippine Airlines",
+            "wikidata_id": "Q846910",
+            "score": 6.85
+          }
+        ],
+        "fingerprints": {
+          "Wikidata: company facts": "e3be116070c44383",
+          "Wikidata: category search": "48f9153926403b94",
+          "Wikipedia: similar articles": "c00578099f3c385c",
+          "Wikidata: traits of similar and named companies": "3d8a8873022d36b8",
+          "Wikipedia: company article": "399223d2876ee41d",
+          "Wikipedia: rival mentions": "1469737d96f17401",
+          "Wikipedia: links between articles": "ad9aea7a3f7972a6",
+          "Wikipedia: introductions": "f0448e1c91456f79",
+          "Wikidata: competitor facts": "685f7ad0b7ff2870"
+        },
+        "sources_failed": [],
+        "changes": {
+          "verdict": "first_answer",
+          "explanation": "No earlier answer to this question is kept, so there is nothing to compare with. This one is kept for 30 days.",
+          "previous_answer_at": null,
+          "entries_added": [],
+          "entries_removed": [],
+          "entries_moved": [],
+          "changed_sources": [],
+          "signal_changes": [],
+          "duplicates": []
+        }
+      },
+      "replays": [
+        {
+          "list": [
+            {
+              "rank": 1,
+              "name": "Qatar Airways",
+              "wikidata_id": "Q208033",
+              "score": 17.6
+            },
+            {
+              "rank": 2,
+              "name": "Etihad Airways",
+              "wikidata_id": "Q212304",
+              "score": 10.26
+            },
+            {
+              "rank": 3,
+              "name": "Air China",
+              "wikidata_id": "Q51747",
+              "score": 8.55
+            },
+            {
+              "rank": 4,
+              "name": "Singapore Airlines",
+              "wikidata_id": "Q32245",
+              "score": 7.8
+            },
+            {
+              "rank": 5,
+              "name": "China Airlines",
+              "wikidata_id": "Q51756",
+              "score": 7.45
+            },
+            {
+              "rank": 6,
+              "name": "Air France",
+              "wikidata_id": "Q131005",
+              "score": 7.4
+            },
+            {
+              "rank": 7,
+              "name": "Malaysia Airlines",
+              "wikidata_id": "Q308952",
+              "score": 7.25
+            },
+            {
+              "rank": 8,
+              "name": "flydubai",
+              "wikidata_id": "Q1048495",
+              "score": 7.086
+            },
+            {
+              "rank": 9,
+              "name": "Korean Air",
+              "wikidata_id": "Q213147",
+              "score": 6.95
+            },
+            {
+              "rank": 10,
+              "name": "Philippine Airlines",
+              "wikidata_id": "Q846910",
+              "score": 6.85
+            }
+          ],
+          "fingerprints": {
+            "Wikidata: company facts": "e3be116070c44383",
+            "Wikidata: category search": "48f9153926403b94",
+            "Wikipedia: similar articles": "c00578099f3c385c",
+            "Wikidata: traits of similar and named companies": "3d8a8873022d36b8",
+            "Wikipedia: company article": "399223d2876ee41d",
+            "Wikipedia: rival mentions": "1469737d96f17401",
+            "Wikipedia: links between articles": "ad9aea7a3f7972a6",
+            "Wikipedia: introductions": "f0448e1c91456f79",
+            "Wikidata: competitor facts": "685f7ad0b7ff2870"
+          },
+          "verdict": "first_answer"
+        },
+        {
+          "list": [
+            {
+              "rank": 1,
+              "name": "Qatar Airways",
+              "wikidata_id": "Q208033",
+              "score": 17.6
+            },
+            {
+              "rank": 2,
+              "name": "Etihad Airways",
+              "wikidata_id": "Q212304",
+              "score": 10.26
+            },
+            {
+              "rank": 3,
+              "name": "Air China",
+              "wikidata_id": "Q51747",
+              "score": 8.55
+            },
+            {
+              "rank": 4,
+              "name": "Singapore Airlines",
+              "wikidata_id": "Q32245",
+              "score": 7.8
+            },
+            {
+              "rank": 5,
+              "name": "China Airlines",
+              "wikidata_id": "Q51756",
+              "score": 7.45
+            },
+            {
+              "rank": 6,
+              "name": "Air France",
+              "wikidata_id": "Q131005",
+              "score": 7.4
+            },
+            {
+              "rank": 7,
+              "name": "Malaysia Airlines",
+              "wikidata_id": "Q308952",
+              "score": 7.25
+            },
+            {
+              "rank": 8,
+              "name": "flydubai",
+              "wikidata_id": "Q1048495",
+              "score": 7.086
+            },
+            {
+              "rank": 9,
+              "name": "Korean Air",
+              "wikidata_id": "Q213147",
+              "score": 6.95
+            },
+            {
+              "rank": 10,
+              "name": "Philippine Airlines",
+              "wikidata_id": "Q846910",
+              "score": 6.85
+            }
+          ],
+          "fingerprints": {
+            "Wikidata: company facts": "e3be116070c44383",
+            "Wikidata: category search": "48f9153926403b94",
+            "Wikipedia: similar articles": "c00578099f3c385c",
+            "Wikidata: traits of similar and named companies": "3d8a8873022d36b8",
+            "Wikipedia: company article": "399223d2876ee41d",
+            "Wikipedia: rival mentions": "1469737d96f17401",
+            "Wikipedia: links between articles": "ad9aea7a3f7972a6",
+            "Wikipedia: introductions": "f0448e1c91456f79",
+            "Wikidata: competitor facts": "685f7ad0b7ff2870"
+          },
+          "verdict": "no_change"
+        },
+        {
+          "list": [
+            {
+              "rank": 1,
+              "name": "Qatar Airways",
+              "wikidata_id": "Q208033",
+              "score": 17.6
+            },
+            {
+              "rank": 2,
+              "name": "Etihad Airways",
+              "wikidata_id": "Q212304",
+              "score": 10.26
+            },
+            {
+              "rank": 3,
+              "name": "Air China",
+              "wikidata_id": "Q51747",
+              "score": 8.55
+            },
+            {
+              "rank": 4,
+              "name": "Singapore Airlines",
+              "wikidata_id": "Q32245",
+              "score": 7.8
+            },
+            {
+              "rank": 5,
+              "name": "China Airlines",
+              "wikidata_id": "Q51756",
+              "score": 7.45
+            },
+            {
+              "rank": 6,
+              "name": "Air France",
+              "wikidata_id": "Q131005",
+              "score": 7.4
+            },
+            {
+              "rank": 7,
+              "name": "Malaysia Airlines",
+              "wikidata_id": "Q308952",
+              "score": 7.25
+            },
+            {
+              "rank": 8,
+              "name": "flydubai",
+              "wikidata_id": "Q1048495",
+              "score": 7.086
+            },
+            {
+              "rank": 9,
+              "name": "Korean Air",
+              "wikidata_id": "Q213147",
+              "score": 6.95
+            },
+            {
+              "rank": 10,
+              "name": "Philippine Airlines",
+              "wikidata_id": "Q846910",
+              "score": 6.85
+            }
+          ],
+          "fingerprints": {
+            "Wikidata: company facts": "e3be116070c44383",
+            "Wikidata: category search": "48f9153926403b94",
+            "Wikipedia: similar articles": "c00578099f3c385c",
+            "Wikidata: traits of similar and named companies": "3d8a8873022d36b8",
+            "Wikipedia: company article": "399223d2876ee41d",
+            "Wikipedia: rival mentions": "1469737d96f17401",
+            "Wikipedia: links between articles": "ad9aea7a3f7972a6",
+            "Wikipedia: introductions": "f0448e1c91456f79",
+            "Wikidata: competitor facts": "685f7ad0b7ff2870"
+          },
+          "verdict": "no_change"
+        },
+        {
+          "list": [
+            {
+              "rank": 1,
+              "name": "Qatar Airways",
+              "wikidata_id": "Q208033",
+              "score": 17.6
+            },
+            {
+              "rank": 2,
+              "name": "Etihad Airways",
+              "wikidata_id": "Q212304",
+              "score": 10.26
+            },
+            {
+              "rank": 3,
+              "name": "Air China",
+              "wikidata_id": "Q51747",
+              "score": 8.55
+            },
+            {
+              "rank": 4,
+              "name": "Singapore Airlines",
+              "wikidata_id": "Q32245",
+              "score": 7.8
+            },
+            {
+              "rank": 5,
+              "name": "China Airlines",
+              "wikidata_id": "Q51756",
+              "score": 7.45
+            },
+            {
+              "rank": 6,
+              "name": "Air France",
+              "wikidata_id": "Q131005",
+              "score": 7.4
+            },
+            {
+              "rank": 7,
+              "name": "Malaysia Airlines",
+              "wikidata_id": "Q308952",
+              "score": 7.25
+            },
+            {
+              "rank": 8,
+              "name": "flydubai",
+              "wikidata_id": "Q1048495",
+              "score": 7.086
+            },
+            {
+              "rank": 9,
+              "name": "Korean Air",
+              "wikidata_id": "Q213147",
+              "score": 6.95
+            },
+            {
+              "rank": 10,
+              "name": "Philippine Airlines",
+              "wikidata_id": "Q846910",
+              "score": 6.85
+            }
+          ],
+          "fingerprints": {
+            "Wikidata: company facts": "e3be116070c44383",
+            "Wikidata: category search": "48f9153926403b94",
+            "Wikipedia: similar articles": "c00578099f3c385c",
+            "Wikidata: traits of similar and named companies": "3d8a8873022d36b8",
+            "Wikipedia: company article": "399223d2876ee41d",
+            "Wikipedia: rival mentions": "1469737d96f17401",
+            "Wikipedia: links between articles": "ad9aea7a3f7972a6",
+            "Wikipedia: introductions": "f0448e1c91456f79",
+            "Wikidata: competitor facts": "685f7ad0b7ff2870"
+          },
+          "verdict": "no_change"
+        },
+        {
+          "list": [
+            {
+              "rank": 1,
+              "name": "Qatar Airways",
+              "wikidata_id": "Q208033",
+              "score": 17.6
+            },
+            {
+              "rank": 2,
+              "name": "Etihad Airways",
+              "wikidata_id": "Q212304",
+              "score": 10.26
+            },
+            {
+              "rank": 3,
+              "name": "Air China",
+              "wikidata_id": "Q51747",
+              "score": 8.55
+            },
+            {
+              "rank": 4,
+              "name": "Singapore Airlines",
+              "wikidata_id": "Q32245",
+              "score": 7.8
+            },
+            {
+              "rank": 5,
+              "name": "China Airlines",
+              "wikidata_id": "Q51756",
+              "score": 7.45
+            },
+            {
+              "rank": 6,
+              "name": "Air France",
+              "wikidata_id": "Q131005",
+              "score": 7.4
+            },
+            {
+              "rank": 7,
+              "name": "Malaysia Airlines",
+              "wikidata_id": "Q308952",
+              "score": 7.25
+            },
+            {
+              "rank": 8,
+              "name": "flydubai",
+              "wikidata_id": "Q1048495",
+              "score": 7.086
+            },
+            {
+              "rank": 9,
+              "name": "Korean Air",
+              "wikidata_id": "Q213147",
+              "score": 6.95
+            },
+            {
+              "rank": 10,
+              "name": "Philippine Airlines",
+              "wikidata_id": "Q846910",
+              "score": 6.85
+            }
+          ],
+          "fingerprints": {
+            "Wikidata: company facts": "e3be116070c44383",
+            "Wikidata: category search": "48f9153926403b94",
+            "Wikipedia: similar articles": "c00578099f3c385c",
+            "Wikidata: traits of similar and named companies": "3d8a8873022d36b8",
+            "Wikipedia: company article": "399223d2876ee41d",
+            "Wikipedia: rival mentions": "1469737d96f17401",
+            "Wikipedia: links between articles": "ad9aea7a3f7972a6",
+            "Wikipedia: introductions": "f0448e1c91456f79",
+            "Wikidata: competitor facts": "685f7ad0b7ff2870"
+          },
+          "verdict": "no_change"
+        }
+      ],
+      "live_again": {
+        "list": [
+          {
+            "rank": 1,
+            "name": "Qatar Airways",
+            "wikidata_id": "Q208033",
+            "score": 17.6
+          },
+          {
+            "rank": 2,
+            "name": "Etihad Airways",
+            "wikidata_id": "Q212304",
+            "score": 10.26
+          },
+          {
+            "rank": 3,
+            "name": "Air China",
+            "wikidata_id": "Q51747",
+            "score": 8.55
+          },
+          {
+            "rank": 4,
+            "name": "Singapore Airlines",
+            "wikidata_id": "Q32245",
+            "score": 7.8
+          },
+          {
+            "rank": 5,
+            "name": "China Airlines",
+            "wikidata_id": "Q51756",
+            "score": 7.45
+          },
+          {
+            "rank": 6,
+            "name": "Air France",
+            "wikidata_id": "Q131005",
+            "score": 7.4
+          },
+          {
+            "rank": 7,
+            "name": "Malaysia Airlines",
+            "wikidata_id": "Q308952",
+            "score": 7.25
+          },
+          {
+            "rank": 8,
+            "name": "flydubai",
+            "wikidata_id": "Q1048495",
+            "score": 7.086
+          },
+          {
+            "rank": 9,
+            "name": "Korean Air",
+            "wikidata_id": "Q213147",
+            "score": 6.95
+          },
+          {
+            "rank": 10,
+            "name": "Philippine Airlines",
+            "wikidata_id": "Q846910",
+            "score": 6.85
+          }
+        ],
+        "fingerprints": {
+          "Wikidata: company facts": "e3be116070c44383",
+          "Wikidata: category search": "48f9153926403b94",
+          "Wikipedia: similar articles": "c00578099f3c385c",
+          "Wikidata: traits of similar and named companies": "3d8a8873022d36b8",
+          "Wikipedia: company article": "399223d2876ee41d",
+          "Wikipedia: rival mentions": "1469737d96f17401",
+          "Wikipedia: links between articles": "ad9aea7a3f7972a6",
+          "Wikipedia: introductions": "f0448e1c91456f79",
+          "Wikidata: competitor facts": "685f7ad0b7ff2870"
+        },
+        "sources_failed": [],
+        "changes": {
+          "verdict": "no_change",
+          "explanation": "The list and every source are the same as last time.",
+          "previous_answer_at": "2026-12-20T09:25:26.464Z",
+          "entries_added": [],
+          "entries_removed": [],
+          "entries_moved": [],
+          "changed_sources": [],
+          "signal_changes": [],
+          "duplicates": []
+        }
+      }
+    },
+    "FedEx": {
+      "requests_recorded": 15,
+      "live": {
+        "list": [
+          {
+            "rank": 1,
+            "name": "United Parcel Service",
+            "wikidata_id": "Q155026",
+            "score": 6.786
+          },
+          {
+            "rank": 2,
+            "name": "DHL",
+            "wikidata_id": "Q489815",
+            "score": 6.7
+          },
+          {
+            "rank": 3,
+            "name": "XPO, Inc.",
+            "wikidata_id": "Q8042415",
+            "score": 6.021
+          },
+          {
+            "rank": 4,
+            "name": "Flexport",
+            "wikidata_id": "Q23016856",
+            "score": 5.5
+          },
+          {
+            "rank": 5,
+            "name": "OnTrac",
+            "wikidata_id": "Q18154269",
+            "score": 5.139
+          },
+          {
+            "rank": 6,
+            "name": "Ryder",
+            "wikidata_id": "Q2178198",
+            "score": 4.85
+          },
+          {
+            "rank": 7,
+            "name": "Expeditors International",
+            "wikidata_id": "Q1384324",
+            "score": 4.74
+          },
+          {
+            "rank": 8,
+            "name": "Saia",
+            "wikidata_id": "Q7399844",
+            "score": 4.449
+          }
+        ],
+        "fingerprints": {
+          "Wikidata: company facts": "aeb8434b8b4bb3d9",
+          "Wikidata: category search": "42af9d212d6d8052",
+          "Wikipedia: similar articles": "44cf6af979224391",
+          "Wikidata: traits of similar and named companies": "c2dcd87287a17e93",
+          "Wikipedia: company article": "051778e5c64f2e64",
+          "Wikipedia: rival mentions": "aafc6c9b77af2992",
+          "Wikipedia: links between articles": "be3bd135362c9db6",
+          "Wikipedia: introductions": "9acec80028a000fd",
+          "Wikidata: competitor facts": "82c09859f5d4c299"
+        },
+        "sources_failed": [],
+        "changes": {
+          "verdict": "first_answer",
+          "explanation": "No earlier answer to this question is kept, so there is nothing to compare with. This one is kept for 30 days.",
+          "previous_answer_at": null,
+          "entries_added": [],
+          "entries_removed": [],
+          "entries_moved": [],
+          "changed_sources": [],
+          "signal_changes": [],
+          "duplicates": []
+        }
+      },
+      "replays": [
+        {
+          "list": [
+            {
+              "rank": 1,
+              "name": "United Parcel Service",
+              "wikidata_id": "Q155026",
+              "score": 6.786
+            },
+            {
+              "rank": 2,
+              "name": "DHL",
+              "wikidata_id": "Q489815",
+              "score": 6.7
+            },
+            {
+              "rank": 3,
+              "name": "XPO, Inc.",
+              "wikidata_id": "Q8042415",
+              "score": 6.021
+            },
+            {
+              "rank": 4,
+              "name": "Flexport",
+              "wikidata_id": "Q23016856",
+              "score": 5.5
+            },
+            {
+              "rank": 5,
+              "name": "OnTrac",
+              "wikidata_id": "Q18154269",
+              "score": 5.139
+            },
+            {
+              "rank": 6,
+              "name": "Ryder",
+              "wikidata_id": "Q2178198",
+              "score": 4.85
+            },
+            {
+              "rank": 7,
+              "name": "Expeditors International",
+              "wikidata_id": "Q1384324",
+              "score": 4.74
+            },
+            {
+              "rank": 8,
+              "name": "Saia",
+              "wikidata_id": "Q7399844",
+              "score": 4.449
+            }
+          ],
+          "fingerprints": {
+            "Wikidata: company facts": "aeb8434b8b4bb3d9",
+            "Wikidata: category search": "42af9d212d6d8052",
+            "Wikipedia: similar articles": "44cf6af979224391",
+            "Wikidata: traits of similar and named companies": "c2dcd87287a17e93",
+            "Wikipedia: company article": "051778e5c64f2e64",
+            "Wikipedia: rival mentions": "aafc6c9b77af2992",
+            "Wikipedia: links between articles": "be3bd135362c9db6",
+            "Wikipedia: introductions": "9acec80028a000fd",
+            "Wikidata: competitor facts": "82c09859f5d4c299"
+          },
+          "verdict": "first_answer"
+        },
+        {
+          "list": [
+            {
+              "rank": 1,
+              "name": "United Parcel Service",
+              "wikidata_id": "Q155026",
+              "score": 6.786
+            },
+            {
+              "rank": 2,
+              "name": "DHL",
+              "wikidata_id": "Q489815",
+              "score": 6.7
+            },
+            {
+              "rank": 3,
+              "name": "XPO, Inc.",
+              "wikidata_id": "Q8042415",
+              "score": 6.021
+            },
+            {
+              "rank": 4,
+              "name": "Flexport",
+              "wikidata_id": "Q23016856",
+              "score": 5.5
+            },
+            {
+              "rank": 5,
+              "name": "OnTrac",
+              "wikidata_id": "Q18154269",
+              "score": 5.139
+            },
+            {
+              "rank": 6,
+              "name": "Ryder",
+              "wikidata_id": "Q2178198",
+              "score": 4.85
+            },
+            {
+              "rank": 7,
+              "name": "Expeditors International",
+              "wikidata_id": "Q1384324",
+              "score": 4.74
+            },
+            {
+              "rank": 8,
+              "name": "Saia",
+              "wikidata_id": "Q7399844",
+              "score": 4.449
+            }
+          ],
+          "fingerprints": {
+            "Wikidata: company facts": "aeb8434b8b4bb3d9",
+            "Wikidata: category search": "42af9d212d6d8052",
+            "Wikipedia: similar articles": "44cf6af979224391",
+            "Wikidata: traits of similar and named companies": "c2dcd87287a17e93",
+            "Wikipedia: company article": "051778e5c64f2e64",
+            "Wikipedia: rival mentions": "aafc6c9b77af2992",
+            "Wikipedia: links between articles": "be3bd135362c9db6",
+            "Wikipedia: introductions": "9acec80028a000fd",
+            "Wikidata: competitor facts": "82c09859f5d4c299"
+          },
+          "verdict": "no_change"
+        },
+        {
+          "list": [
+            {
+              "rank": 1,
+              "name": "United Parcel Service",
+              "wikidata_id": "Q155026",
+              "score": 6.786
+            },
+            {
+              "rank": 2,
+              "name": "DHL",
+              "wikidata_id": "Q489815",
+              "score": 6.7
+            },
+            {
+              "rank": 3,
+              "name": "XPO, Inc.",
+              "wikidata_id": "Q8042415",
+              "score": 6.021
+            },
+            {
+              "rank": 4,
+              "name": "Flexport",
+              "wikidata_id": "Q23016856",
+              "score": 5.5
+            },
+            {
+              "rank": 5,
+              "name": "OnTrac",
+              "wikidata_id": "Q18154269",
+              "score": 5.139
+            },
+            {
+              "rank": 6,
+              "name": "Ryder",
+              "wikidata_id": "Q2178198",
+              "score": 4.85
+            },
+            {
+              "rank": 7,
+              "name": "Expeditors International",
+              "wikidata_id": "Q1384324",
+              "score": 4.74
+            },
+            {
+              "rank": 8,
+              "name": "Saia",
+              "wikidata_id": "Q7399844",
+              "score": 4.449
+            }
+          ],
+          "fingerprints": {
+            "Wikidata: company facts": "aeb8434b8b4bb3d9",
+            "Wikidata: category search": "42af9d212d6d8052",
+            "Wikipedia: similar articles": "44cf6af979224391",
+            "Wikidata: traits of similar and named companies": "c2dcd87287a17e93",
+            "Wikipedia: company article": "051778e5c64f2e64",
+            "Wikipedia: rival mentions": "aafc6c9b77af2992",
+            "Wikipedia: links between articles": "be3bd135362c9db6",
+            "Wikipedia: introductions": "9acec80028a000fd",
+            "Wikidata: competitor facts": "82c09859f5d4c299"
+          },
+          "verdict": "no_change"
+        },
+        {
+          "list": [
+            {
+              "rank": 1,
+              "name": "United Parcel Service",
+              "wikidata_id": "Q155026",
+              "score": 6.786
+            },
+            {
+              "rank": 2,
+              "name": "DHL",
+              "wikidata_id": "Q489815",
+              "score": 6.7
+            },
+            {
+              "rank": 3,
+              "name": "XPO, Inc.",
+              "wikidata_id": "Q8042415",
+              "score": 6.021
+            },
+            {
+              "rank": 4,
+              "name": "Flexport",
+              "wikidata_id": "Q23016856",
+              "score": 5.5
+            },
+            {
+              "rank": 5,
+              "name": "OnTrac",
+              "wikidata_id": "Q18154269",
+              "score": 5.139
+            },
+            {
+              "rank": 6,
+              "name": "Ryder",
+              "wikidata_id": "Q2178198",
+              "score": 4.85
+            },
+            {
+              "rank": 7,
+              "name": "Expeditors International",
+              "wikidata_id": "Q1384324",
+              "score": 4.74
+            },
+            {
+              "rank": 8,
+              "name": "Saia",
+              "wikidata_id": "Q7399844",
+              "score": 4.449
+            }
+          ],
+          "fingerprints": {
+            "Wikidata: company facts": "aeb8434b8b4bb3d9",
+            "Wikidata: category search": "42af9d212d6d8052",
+            "Wikipedia: similar articles": "44cf6af979224391",
+            "Wikidata: traits of similar and named companies": "c2dcd87287a17e93",
+            "Wikipedia: company article": "051778e5c64f2e64",
+            "Wikipedia: rival mentions": "aafc6c9b77af2992",
+            "Wikipedia: links between articles": "be3bd135362c9db6",
+            "Wikipedia: introductions": "9acec80028a000fd",
+            "Wikidata: competitor facts": "82c09859f5d4c299"
+          },
+          "verdict": "no_change"
+        },
+        {
+          "list": [
+            {
+              "rank": 1,
+              "name": "United Parcel Service",
+              "wikidata_id": "Q155026",
+              "score": 6.786
+            },
+            {
+              "rank": 2,
+              "name": "DHL",
+              "wikidata_id": "Q489815",
+              "score": 6.7
+            },
+            {
+              "rank": 3,
+              "name": "XPO, Inc.",
+              "wikidata_id": "Q8042415",
+              "score": 6.021
+            },
+            {
+              "rank": 4,
+              "name": "Flexport",
+              "wikidata_id": "Q23016856",
+              "score": 5.5
+            },
+            {
+              "rank": 5,
+              "name": "OnTrac",
+              "wikidata_id": "Q18154269",
+              "score": 5.139
+            },
+            {
+              "rank": 6,
+              "name": "Ryder",
+              "wikidata_id": "Q2178198",
+              "score": 4.85
+            },
+            {
+              "rank": 7,
+              "name": "Expeditors International",
+              "wikidata_id": "Q1384324",
+              "score": 4.74
+            },
+            {
+              "rank": 8,
+              "name": "Saia",
+              "wikidata_id": "Q7399844",
+              "score": 4.449
+            }
+          ],
+          "fingerprints": {
+            "Wikidata: company facts": "aeb8434b8b4bb3d9",
+            "Wikidata: category search": "42af9d212d6d8052",
+            "Wikipedia: similar articles": "44cf6af979224391",
+            "Wikidata: traits of similar and named companies": "c2dcd87287a17e93",
+            "Wikipedia: company article": "051778e5c64f2e64",
+            "Wikipedia: rival mentions": "aafc6c9b77af2992",
+            "Wikipedia: links between articles": "be3bd135362c9db6",
+            "Wikipedia: introductions": "9acec80028a000fd",
+            "Wikidata: competitor facts": "82c09859f5d4c299"
+          },
+          "verdict": "no_change"
+        }
+      ],
+      "live_again": {
+        "list": [
+          {
+            "rank": 1,
+            "name": "United Parcel Service",
+            "wikidata_id": "Q155026",
+            "score": 6.786
+          },
+          {
+            "rank": 2,
+            "name": "DHL",
+            "wikidata_id": "Q489815",
+            "score": 6.7
+          },
+          {
+            "rank": 3,
+            "name": "XPO, Inc.",
+            "wikidata_id": "Q8042415",
+            "score": 6.021
+          },
+          {
+            "rank": 4,
+            "name": "Flexport",
+            "wikidata_id": "Q23016856",
+            "score": 5.5
+          },
+          {
+            "rank": 5,
+            "name": "OnTrac",
+            "wikidata_id": "Q18154269",
+            "score": 5.139
+          },
+          {
+            "rank": 6,
+            "name": "Ryder",
+            "wikidata_id": "Q2178198",
+            "score": 4.85
+          },
+          {
+            "rank": 7,
+            "name": "Expeditors International",
+            "wikidata_id": "Q1384324",
+            "score": 4.74
+          },
+          {
+            "rank": 8,
+            "name": "Saia",
+            "wikidata_id": "Q7399844",
+            "score": 4.449
+          }
+        ],
+        "fingerprints": {
+          "Wikidata: company facts": "aeb8434b8b4bb3d9",
+          "Wikidata: category search": "42af9d212d6d8052",
+          "Wikipedia: similar articles": "44cf6af979224391",
+          "Wikidata: traits of similar and named companies": "c2dcd87287a17e93",
+          "Wikipedia: company article": "051778e5c64f2e64",
+          "Wikipedia: rival mentions": "aafc6c9b77af2992",
+          "Wikipedia: links between articles": "be3bd135362c9db6",
+          "Wikipedia: introductions": "9acec80028a000fd",
+          "Wikidata: competitor facts": "82c09859f5d4c299"
+        },
+        "sources_failed": [],
+        "changes": {
+          "verdict": "no_change",
+          "explanation": "The list and every source are the same as last time.",
+          "previous_answer_at": "2026-12-20T09:25:54.446Z",
+          "entries_added": [],
+          "entries_removed": [],
+          "entries_moved": [],
+          "changed_sources": [],
+          "signal_changes": [],
+          "duplicates": []
+        }
+      }
+    },
+    "Vodafone": {
+      "requests_recorded": 17,
+      "live": {
+        "list": [
+          {
+            "rank": 1,
+            "name": "Orange Group",
+            "wikidata_id": "Q1431486",
+            "score": 17
+          },
+          {
+            "rank": 2,
+            "name": "Eir",
+            "wikidata_id": "Q3049473",
+            "score": 14.95
+          },
+          {
+            "rank": 3,
+            "name": "Liberty Global",
+            "wikidata_id": "Q571779",
+            "score": 12.5
+          },
+          {
+            "rank": 4,
+            "name": "O2",
+            "wikidata_id": "Q1759255",
+            "score": 6.989
+          },
+          {
+            "rank": 5,
+            "name": "BT Group",
+            "wikidata_id": "Q593786",
+            "score": 5.846
+          },
+          {
+            "rank": 6,
+            "name": "EE",
+            "wikidata_id": "Q5322942",
+            "score": 5.621
+          },
+          {
+            "rank": 7,
+            "name": "Monaco Telecom",
+            "wikidata_id": "Q935874",
+            "score": 5.55
+          },
+          {
+            "rank": 8,
+            "name": "TIM Group",
+            "wikidata_id": "Q144617",
+            "score": 5.35
+          },
+          {
+            "rank": 9,
+            "name": "Bharti Airtel",
+            "wikidata_id": "Q854867",
+            "score": 4.85
+          },
+          {
+            "rank": 10,
+            "name": "Lyca Mobile",
+            "wikidata_id": "Q2357706",
+            "score": 4.688
+          }
+        ],
+        "fingerprints": {
+          "Wikidata: company facts": "848c09529d8a073a",
+          "Wikidata: category search": "510c2a14dbc8cf0d",
+          "Wikipedia: similar articles": "d8b9db1f47d677d8",
+          "Wikidata: traits of similar and named companies": "13cfbc8206f8fbae",
+          "Wikipedia: company article": "d42c14685938493f",
+          "Wikipedia: rival mentions": "b3151bd29a5dfb23",
+          "Wikipedia: links between articles": "a7753cf35f2a357f",
+          "Wikipedia: introductions": "a69aecd5e586d25a",
+          "Wikidata: competitor facts": "d111000792c5e67e"
+        },
+        "sources_failed": [],
+        "changes": {
+          "verdict": "first_answer",
+          "explanation": "No earlier answer to this question is kept, so there is nothing to compare with. This one is kept for 30 days.",
+          "previous_answer_at": null,
+          "entries_added": [],
+          "entries_removed": [],
+          "entries_moved": [],
+          "changed_sources": [],
+          "signal_changes": [],
+          "duplicates": []
+        }
+      },
+      "replays": [
+        {
+          "list": [
+            {
+              "rank": 1,
+              "name": "Orange Group",
+              "wikidata_id": "Q1431486",
+              "score": 17
+            },
+            {
+              "rank": 2,
+              "name": "Eir",
+              "wikidata_id": "Q3049473",
+              "score": 14.95
+            },
+            {
+              "rank": 3,
+              "name": "Liberty Global",
+              "wikidata_id": "Q571779",
+              "score": 12.5
+            },
+            {
+              "rank": 4,
+              "name": "O2",
+              "wikidata_id": "Q1759255",
+              "score": 6.989
+            },
+            {
+              "rank": 5,
+              "name": "BT Group",
+              "wikidata_id": "Q593786",
+              "score": 5.846
+            },
+            {
+              "rank": 6,
+              "name": "EE",
+              "wikidata_id": "Q5322942",
+              "score": 5.621
+            },
+            {
+              "rank": 7,
+              "name": "Monaco Telecom",
+              "wikidata_id": "Q935874",
+              "score": 5.55
+            },
+            {
+              "rank": 8,
+              "name": "TIM Group",
+              "wikidata_id": "Q144617",
+              "score": 5.35
+            },
+            {
+              "rank": 9,
+              "name": "Bharti Airtel",
+              "wikidata_id": "Q854867",
+              "score": 4.85
+            },
+            {
+              "rank": 10,
+              "name": "Lyca Mobile",
+              "wikidata_id": "Q2357706",
+              "score": 4.688
+            }
+          ],
+          "fingerprints": {
+            "Wikidata: company facts": "848c09529d8a073a",
+            "Wikidata: category search": "510c2a14dbc8cf0d",
+            "Wikipedia: similar articles": "d8b9db1f47d677d8",
+            "Wikidata: traits of similar and named companies": "13cfbc8206f8fbae",
+            "Wikipedia: company article": "d42c14685938493f",
+            "Wikipedia: rival mentions": "b3151bd29a5dfb23",
+            "Wikipedia: links between articles": "a7753cf35f2a357f",
+            "Wikipedia: introductions": "a69aecd5e586d25a",
+            "Wikidata: competitor facts": "d111000792c5e67e"
+          },
+          "verdict": "first_answer"
+        },
+        {
+          "list": [
+            {
+              "rank": 1,
+              "name": "Orange Group",
+              "wikidata_id": "Q1431486",
+              "score": 17
+            },
+            {
+              "rank": 2,
+              "name": "Eir",
+              "wikidata_id": "Q3049473",
+              "score": 14.95
+            },
+            {
+              "rank": 3,
+              "name": "Liberty Global",
+              "wikidata_id": "Q571779",
+              "score": 12.5
+            },
+            {
+              "rank": 4,
+              "name": "O2",
+              "wikidata_id": "Q1759255",
+              "score": 6.989
+            },
+            {
+              "rank": 5,
+              "name": "BT Group",
+              "wikidata_id": "Q593786",
+              "score": 5.846
+            },
+            {
+              "rank": 6,
+              "name": "EE",
+              "wikidata_id": "Q5322942",
+              "score": 5.621
+            },
+            {
+              "rank": 7,
+              "name": "Monaco Telecom",
+              "wikidata_id": "Q935874",
+              "score": 5.55
+            },
+            {
+              "rank": 8,
+              "name": "TIM Group",
+              "wikidata_id": "Q144617",
+              "score": 5.35
+            },
+            {
+              "rank": 9,
+              "name": "Bharti Airtel",
+              "wikidata_id": "Q854867",
+              "score": 4.85
+            },
+            {
+              "rank": 10,
+              "name": "Lyca Mobile",
+              "wikidata_id": "Q2357706",
+              "score": 4.688
+            }
+          ],
+          "fingerprints": {
+            "Wikidata: company facts": "848c09529d8a073a",
+            "Wikidata: category search": "510c2a14dbc8cf0d",
+            "Wikipedia: similar articles": "d8b9db1f47d677d8",
+            "Wikidata: traits of similar and named companies": "13cfbc8206f8fbae",
+            "Wikipedia: company article": "d42c14685938493f",
+            "Wikipedia: rival mentions": "b3151bd29a5dfb23",
+            "Wikipedia: links between articles": "a7753cf35f2a357f",
+            "Wikipedia: introductions": "a69aecd5e586d25a",
+            "Wikidata: competitor facts": "d111000792c5e67e"
+          },
+          "verdict": "no_change"
+        },
+        {
+          "list": [
+            {
+              "rank": 1,
+              "name": "Orange Group",
+              "wikidata_id": "Q1431486",
+              "score": 17
+            },
+            {
+              "rank": 2,
+              "name": "Eir",
+              "wikidata_id": "Q3049473",
+              "score": 14.95
+            },
+            {
+              "rank": 3,
+              "name": "Liberty Global",
+              "wikidata_id": "Q571779",
+              "score": 12.5
+            },
+            {
+              "rank": 4,
+              "name": "O2",
+              "wikidata_id": "Q1759255",
+              "score": 6.989
+            },
+            {
+              "rank": 5,
+              "name": "BT Group",
+              "wikidata_id": "Q593786",
+              "score": 5.846
+            },
+            {
+              "rank": 6,
+              "name": "EE",
+              "wikidata_id": "Q5322942",
+              "score": 5.621
+            },
+            {
+              "rank": 7,
+              "name": "Monaco Telecom",
+              "wikidata_id": "Q935874",
+              "score": 5.55
+            },
+            {
+              "rank": 8,
+              "name": "TIM Group",
+              "wikidata_id": "Q144617",
+              "score": 5.35
+            },
+            {
+              "rank": 9,
+              "name": "Bharti Airtel",
+              "wikidata_id": "Q854867",
+              "score": 4.85
+            },
+            {
+              "rank": 10,
+              "name": "Lyca Mobile",
+              "wikidata_id": "Q2357706",
+              "score": 4.688
+            }
+          ],
+          "fingerprints": {
+            "Wikidata: company facts": "848c09529d8a073a",
+            "Wikidata: category search": "510c2a14dbc8cf0d",
+            "Wikipedia: similar articles": "d8b9db1f47d677d8",
+            "Wikidata: traits of similar and named companies": "13cfbc8206f8fbae",
+            "Wikipedia: company article": "d42c14685938493f",
+            "Wikipedia: rival mentions": "b3151bd29a5dfb23",
+            "Wikipedia: links between articles": "a7753cf35f2a357f",
+            "Wikipedia: introductions": "a69aecd5e586d25a",
+            "Wikidata: competitor facts": "d111000792c5e67e"
+          },
+          "verdict": "no_change"
+        },
+        {
+          "list": [
+            {
+              "rank": 1,
+              "name": "Orange Group",
+              "wikidata_id": "Q1431486",
+              "score": 17
+            },
+            {
+              "rank": 2,
+              "name": "Eir",
+              "wikidata_id": "Q3049473",
+              "score": 14.95
+            },
+            {
+              "rank": 3,
+              "name": "Liberty Global",
+              "wikidata_id": "Q571779",
+              "score": 12.5
+            },
+            {
+              "rank": 4,
+              "name": "O2",
+              "wikidata_id": "Q1759255",
+              "score": 6.989
+            },
+            {
+              "rank": 5,
+              "name": "BT Group",
+              "wikidata_id": "Q593786",
+              "score": 5.846
+            },
+            {
+              "rank": 6,
+              "name": "EE",
+              "wikidata_id": "Q5322942",
+              "score": 5.621
+            },
+            {
+              "rank": 7,
+              "name": "Monaco Telecom",
+              "wikidata_id": "Q935874",
+              "score": 5.55
+            },
+            {
+              "rank": 8,
+              "name": "TIM Group",
+              "wikidata_id": "Q144617",
+              "score": 5.35
+            },
+            {
+              "rank": 9,
+              "name": "Bharti Airtel",
+              "wikidata_id": "Q854867",
+              "score": 4.85
+            },
+            {
+              "rank": 10,
+              "name": "Lyca Mobile",
+              "wikidata_id": "Q2357706",
+              "score": 4.688
+            }
+          ],
+          "fingerprints": {
+            "Wikidata: company facts": "848c09529d8a073a",
+            "Wikidata: category search": "510c2a14dbc8cf0d",
+            "Wikipedia: similar articles": "d8b9db1f47d677d8",
+            "Wikidata: traits of similar and named companies": "13cfbc8206f8fbae",
+            "Wikipedia: company article": "d42c14685938493f",
+            "Wikipedia: rival mentions": "b3151bd29a5dfb23",
+            "Wikipedia: links between articles": "a7753cf35f2a357f",
+            "Wikipedia: introductions": "a69aecd5e586d25a",
+            "Wikidata: competitor facts": "d111000792c5e67e"
+          },
+          "verdict": "no_change"
+        },
+        {
+          "list": [
+            {
+              "rank": 1,
+              "name": "Orange Group",
+              "wikidata_id": "Q1431486",
+              "score": 17
+            },
+            {
+              "rank": 2,
+              "name": "Eir",
+              "wikidata_id": "Q3049473",
+              "score": 14.95
+            },
+            {
+              "rank": 3,
+              "name": "Liberty Global",
+              "wikidata_id": "Q571779",
+              "score": 12.5
+            },
+            {
+              "rank": 4,
+              "name": "O2",
+              "wikidata_id": "Q1759255",
+              "score": 6.989
+            },
+            {
+              "rank": 5,
+              "name": "BT Group",
+              "wikidata_id": "Q593786",
+              "score": 5.846
+            },
+            {
+              "rank": 6,
+              "name": "EE",
+              "wikidata_id": "Q5322942",
+              "score": 5.621
+            },
+            {
+              "rank": 7,
+              "name": "Monaco Telecom",
+              "wikidata_id": "Q935874",
+              "score": 5.55
+            },
+            {
+              "rank": 8,
+              "name": "TIM Group",
+              "wikidata_id": "Q144617",
+              "score": 5.35
+            },
+            {
+              "rank": 9,
+              "name": "Bharti Airtel",
+              "wikidata_id": "Q854867",
+              "score": 4.85
+            },
+            {
+              "rank": 10,
+              "name": "Lyca Mobile",
+              "wikidata_id": "Q2357706",
+              "score": 4.688
+            }
+          ],
+          "fingerprints": {
+            "Wikidata: company facts": "848c09529d8a073a",
+            "Wikidata: category search": "510c2a14dbc8cf0d",
+            "Wikipedia: similar articles": "d8b9db1f47d677d8",
+            "Wikidata: traits of similar and named companies": "13cfbc8206f8fbae",
+            "Wikipedia: company article": "d42c14685938493f",
+            "Wikipedia: rival mentions": "b3151bd29a5dfb23",
+            "Wikipedia: links between articles": "a7753cf35f2a357f",
+            "Wikipedia: introductions": "a69aecd5e586d25a",
+            "Wikidata: competitor facts": "d111000792c5e67e"
+          },
+          "verdict": "no_change"
+        }
+      ],
+      "live_again": {
+        "list": [
+          {
+            "rank": 1,
+            "name": "Orange Group",
+            "wikidata_id": "Q1431486",
+            "score": 17
+          },
+          {
+            "rank": 2,
+            "name": "Eir",
+            "wikidata_id": "Q3049473",
+            "score": 14.95
+          },
+          {
+            "rank": 3,
+            "name": "Liberty Global",
+            "wikidata_id": "Q571779",
+            "score": 12.5
+          },
+          {
+            "rank": 4,
+            "name": "O2",
+            "wikidata_id": "Q1759255",
+            "score": 6.989
+          },
+          {
+            "rank": 5,
+            "name": "BT Group",
+            "wikidata_id": "Q593786",
+            "score": 5.846
+          },
+          {
+            "rank": 6,
+            "name": "EE",
+            "wikidata_id": "Q5322942",
+            "score": 5.621
+          },
+          {
+            "rank": 7,
+            "name": "Monaco Telecom",
+            "wikidata_id": "Q935874",
+            "score": 5.55
+          },
+          {
+            "rank": 8,
+            "name": "TIM Group",
+            "wikidata_id": "Q144617",
+            "score": 5.35
+          },
+          {
+            "rank": 9,
+            "name": "Bharti Airtel",
+            "wikidata_id": "Q854867",
+            "score": 4.85
+          },
+          {
+            "rank": 10,
+            "name": "Lyca Mobile",
+            "wikidata_id": "Q2357706",
+            "score": 4.688
+          }
+        ],
+        "fingerprints": {
+          "Wikidata: company facts": "848c09529d8a073a",
+          "Wikidata: category search": "510c2a14dbc8cf0d",
+          "Wikipedia: similar articles": "d8b9db1f47d677d8",
+          "Wikidata: traits of similar and named companies": "13cfbc8206f8fbae",
+          "Wikipedia: company article": "d42c14685938493f",
+          "Wikipedia: rival mentions": "b3151bd29a5dfb23",
+          "Wikipedia: links between articles": "a7753cf35f2a357f",
+          "Wikipedia: introductions": "a69aecd5e586d25a",
+          "Wikidata: competitor facts": "d111000792c5e67e"
+        },
+        "sources_failed": [],
+        "changes": {
+          "verdict": "no_change",
+          "explanation": "The list and every source are the same as last time.",
+          "previous_answer_at": "2026-12-20T09:26:14.930Z",
+          "entries_added": [],
+          "entries_removed": [],
+          "entries_moved": [],
+          "changed_sources": [],
+          "signal_changes": [],
+          "duplicates": []
+        }
+      }
+    }
+  }
+}

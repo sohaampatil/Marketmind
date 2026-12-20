@@ -1,15 +1,16 @@
-import { dataFreshness, type SourceFailure, sourceFailures } from "./request-scope";
+import { dataFreshness, type Recovery, recoveries, type SourceFailure, sourceFailures, type StaleUse, staleUses } from "./request-scope";
 
 /**
  * How complete the evidence behind an answer is. One state is given, the most serious that applies:
  * NO_RELIABLE_DATA: every source answered, but none had evidence for this.
  * INCOMPLETE: at least one source failed, so evidence may be missing.
+ * STALE: a source failed, and a stored copy of its reply, older than 24 hours, was used in its place.
  * CONFLICTING: sources that should agree do not.
  * UNVERIFIED: something in the answer could not be checked against a source.
  * PARTIAL: every source answered, but some of what was asked for is not available.
  * COMPLETE: every source answered, and everything asked for was found.
  */
-export const COMPLETENESS = ["COMPLETE", "PARTIAL", "INCOMPLETE", "CONFLICTING", "UNVERIFIED", "NO_RELIABLE_DATA"] as const;
+export const COMPLETENESS = ["COMPLETE", "PARTIAL", "INCOMPLETE", "STALE", "CONFLICTING", "UNVERIFIED", "NO_RELIABLE_DATA"] as const;
 export type Completeness = (typeof COMPLETENESS)[number];
 
 export interface EvidenceCompleteness {
@@ -17,8 +18,12 @@ export interface EvidenceCompleteness {
   reason: string;
   /** Each outside operation that failed after retries, with the provider that failed. Empty if none did. */
   failed_operations: SourceFailure[];
+  /** Operations that failed live, for which a stored copy older than 24 hours (and at most 7 days) was used instead. */
+  stale_operations: StaleUse[];
+  /** Operations that failed, but whose data was then fetched live from the same source another way. They are not failures. */
+  recovered_operations: Recovery[];
   /** For each provider used, whether its data was fetched now or reused from memory, and from when. */
-  data_freshness: { provider: string; state: "live" | "reused_from_memory" | "reused_from_storage" | "live_and_reused"; reused_data_fetched_at: string | null }[];
+  data_freshness: { provider: string; state: "live" | "reused_from_memory" | "reused_from_storage" | "live_and_reused" | "includes_stale_copy"; reused_data_fetched_at: string | null }[];
   stale_data: string;
 }
 
@@ -65,8 +70,10 @@ export function signalsOf(data: Data): Signals {
   };
 }
 
-function decide(tool: string, signals: Signals, failures: readonly SourceFailure[]): { state: Completeness; reason: string } {
+function decide(tool: string, signals: Signals, failures: readonly SourceFailure[], stale: readonly StaleUse[] = []): { state: Completeness; reason: string } {
   const failedText = failures.map(({ provider, operation }) => `${provider} (${operation})`).join(", ");
+  const staleText = stale.map(({ provider, operation, fetched_at }) => `${provider} (${operation}, copy fetched ${fetched_at})`).join(", ");
+  const staleReason = `${staleText} failed live, so a stored copy older than 24 hours was used. That data may be out of date; ask again later for current data.`;
   if (ABOUT_THE_SERVER.has(tool)) return { state: "COMPLETE", reason: "This describes the server itself, not research evidence." };
   if (signals.estimateFromInputs) {
     return { state: "UNVERIFIED", reason: "The result is calculated only from the inputs given, which MarketMind did not check. It is an estimate." };
@@ -74,11 +81,14 @@ function decide(tool: string, signals: Signals, failures: readonly SourceFailure
   if (signals.nothing) {
     return failures.length > 0
       ? { state: "INCOMPLETE", reason: `No evidence was found, but ${failedText} failed, so this does not show that none exists. Try again in a minute.` }
-      : { state: "NO_RELIABLE_DATA", reason: "Every source answered, but none had reliable evidence for this." };
+      : stale.length > 0
+        ? { state: "STALE", reason: `No evidence was found. ${staleReason}` }
+        : { state: "NO_RELIABLE_DATA", reason: "Every source answered, but none had reliable evidence for this." };
   }
   if (failures.length > 0) {
     return { state: "INCOMPLETE", reason: `${failedText} failed, so some evidence may be missing. Where another source covered the gap, the answer says so.` };
   }
+  if (stale.length > 0) return { state: "STALE", reason: staleReason };
   if (signals.conflicting) return { state: "CONFLICTING", reason: "Sources disagree on at least one point. Give every figure that is shown." };
   if (signals.unverified) return { state: "UNVERIFIED", reason: "At least one statement could not be checked against a source, or rests only on inference." };
   if (signals.gaps > 0) return { state: "PARTIAL", reason: "Every source answered, but some of what was asked for is not available." };
@@ -88,14 +98,19 @@ function decide(tool: string, signals: Signals, failures: readonly SourceFailure
 /** Describes the evidence behind one tool's answer, from the answer and the record of this request. */
 export function evidenceCompleteness(tool: string, data: Data): EvidenceCompleteness {
   const failures = sourceFailures();
+  const stale = ABOUT_THE_SERVER.has(tool) ? [] : staleUses();
   return {
-    ...decide(tool, signalsOf(data), failures),
+    ...decide(tool, signalsOf(data), failures, stale),
     failed_operations: failures,
-    data_freshness: dataFreshness().map(({ provider, live, reused, stored, oldestReuse }) => ({
+    stale_operations: stale,
+    recovered_operations: recoveries(),
+    data_freshness: dataFreshness().map(({ provider, live, reused, stored, stale: staleCopies, oldestReuse }) => ({
       provider,
-      state: reused === 0 ? "live" : live > 0 ? "live_and_reused" : stored > 0 ? "reused_from_storage" : "reused_from_memory",
+      state: staleCopies > 0 ? "includes_stale_copy" : reused === 0 ? "live" : live > 0 ? "live_and_reused" : stored > 0 ? "reused_from_storage" : "reused_from_memory",
       reused_data_fetched_at: oldestReuse,
     })),
-    stale_data: "None. Copies kept in memory expire after 15 minutes to 24 hours, depending on the source, and stored copies of Wikidata replies after 24 hours. None is used after that.",
+    stale_data: stale.length > 0
+      ? "Yes: see stale_operations. Those stored Wikidata copies are older than 24 hours and were used only because Wikidata failed. No copy older than 7 days is ever used."
+      : "None. Copies kept in memory expire after 15 minutes to 24 hours, depending on the source, and stored copies of Wikidata replies are used for 24 hours. An older stored copy, up to 7 days, is used only if Wikidata fails, and the answer then says so.",
   };
 }

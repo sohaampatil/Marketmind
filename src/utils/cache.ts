@@ -1,6 +1,9 @@
-import { noteCache, noteReuse, retrievalTime } from "./request-scope";
+import { noteCache, noteReuse, noteStale, retrievalTime, type StaleUse, staleUses } from "./request-scope";
 import { STORE_MAX_AGE_MS } from "./store";
 import { timedCache } from "./timing";
+
+/** A copy built from stale stored data is kept only this long: enough for code that keeps data and reads it straight back. */
+const STALE_ENTRY_MS = 60_000;
 
 /**
  * A small temporary memory for recent results. Cloudflare may clear it at any
@@ -8,7 +11,7 @@ import { timedCache } from "./timing";
  * An expired copy is never returned: it is fetched again, so stale data is not served.
  */
 export class TtlCache<T> {
-  private readonly entries = new Map<string, { value: T; expiresAt: number; storedAt: number }>();
+  private readonly entries = new Map<string, { value: T; expiresAt: number; storedAt: number; stale: StaleUse[] }>();
 
   constructor(
     private readonly ttlMs: number,
@@ -32,7 +35,11 @@ export class TtlCache<T> {
     if (entry && entry.expiresAt <= Date.now()) this.entries.delete(key);
     const found = entry && entry.expiresAt > Date.now() ? entry : undefined;
     noteCache(found !== undefined);
-    if (found && this.provider) noteReuse(this.provider, new Date(found.storedAt).toISOString());
+    if (found && this.provider) {
+      // A copy built from stale data stays labelled stale, with the failures that made it necessary.
+      for (const use of found.stale) noteStale(use);
+      noteReuse(this.provider, new Date(found.storedAt).toISOString(), found.stale.length > 0 ? "stale" : "memory");
+    }
     return found?.value;
   }
 
@@ -52,8 +59,10 @@ export class TtlCache<T> {
     // it straight back, such as the Wikipedia title lookup, would then silently lose it.
     const fetched = this.provider ? retrievalTime(this.provider) : null;
     const storedAt = fetched ? Math.min(now, Date.parse(fetched)) : now;
-    const expiresAt = fetched ? Math.min(now + this.ttlMs, storedAt + STORE_MAX_AGE_MS) : now + this.ttlMs;
-    this.entries.set(key, { value, expiresAt, storedAt });
+    const stale = this.provider ? staleUses().filter(({ provider }) => provider === this.provider) : [];
+    const isStale = stale.length > 0 || now - storedAt >= STORE_MAX_AGE_MS;
+    const expiresAt = isStale ? now + STALE_ENTRY_MS : fetched ? Math.min(now + this.ttlMs, storedAt + STORE_MAX_AGE_MS) : now + this.ttlMs;
+    this.entries.set(key, { value, expiresAt, storedAt, stale });
   }
 
   clear(): void {

@@ -54,14 +54,16 @@ export async function runTool<T extends object>(
 }
 
 /** Puts the completeness of the evidence at the top of an answer written as text. */
-function withSummary({ state, reason, failed_operations }: EvidenceCompleteness, text: string): string {
+function withSummary({ state, reason, failed_operations, recovered_operations }: EvidenceCompleteness, text: string): string {
   const failed = failed_operations.map(({ provider, operation, message }) => `- ${provider}, ${operation}: ${message}`);
-  return [`**Evidence completeness: ${state}.** ${reason}`, ...failed, "", text].join("\n");
+  const recovered = recovered_operations.map(({ provider, operation, recovered_by }) => `- ${provider}, ${operation} failed, and the same data was fetched live from ${recovered_by}.`);
+  return [`**Evidence completeness: ${state}.** ${reason}`, ...failed, ...recovered, "", text].join("\n");
 }
 
 /** Adds every provider and operation that failed to an error message, so the user can see what went wrong where. */
 function withFailures(message: string, failures: SourceFailure[]): string {
   if (failures.length === 0) return message;
   const lines = failures.map(({ provider, operation, message: detail }) => `- ${provider}, ${operation}: ${detail}`);
-  return [message, "", "Evidence completeness: NO_RELIABLE_DATA. These sources failed:", ...lines].join("\n");
+  // No answer at all: the data is unavailable, which does not show that none exists.
+  return [message, "", "Evidence completeness: UNAVAILABLE. No answer could be given because these sources failed, so this does not show that no data exists:", ...lines].join("\n");
 }

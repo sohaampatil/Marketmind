@@ -1,0 +1,645 @@
+{
+  "run_at": "2026-12-20T09:30:23.858Z",
+  "evidence": {
+    "search_company Ryanair": {
+      "normal": {
+        "is_error": false,
+        "state": "COMPLETE",
+        "failed": [],
+        "recovered": [],
+        "stale": [],
+        "company": "Ryanair",
+        "results": [
+          {
+            "company_name": "Ryanair",
+            "description": "low-cost airline of Ireland",
+            "website": "https://www.ryanair.com/",
+            "industry": [],
+            "headquarters": [
+              "Dublin Airport"
+            ],
+            "country": [
+              "Republic of Ireland"
+            ],
+            "founded_year": "1985",
+            "legal_form": [
+              "Designated Activity Company"
+            ],
+            "stock_exchanges": [
+              "Nasdaq",
+              "Euronext Dublin"
+            ],
+            "parent_organisations": [],
+            "products": [],
+            "identifiers": {
+              "wikidata": "Q170614",
+              "sec_cik": "0001038683",
+              "lei": "635400BR2ROC1FVEBQ56"
+            },
+            "missing_information": [
+              "industry",
+              "parent_organisations",
+              "products"
+            ],
+            "notes": []
+          },
+          {
+            "company_name": "Ryanair UK",
+            "description": "British Airline; part of Ryanair Holdings",
+            "website": "http://www.ryanair.com/",
+            "industry": [],
+            "headquarters": [
+              "London Stansted Airport"
+            ],
+            "country": [
+              "United Kingdom"
+            ],
+            "founded_year": "1985",
+            "legal_form": [],
+            "stock_exchanges": [],
+            "parent_organisations": [
+              "Ryanair"
+            ],
+            "products": [],
+            "identifiers": {
+              "wikidata": "Q60521096",
+              "sec_cik": null,
+              "lei": null
+            },
+            "missing_information": [
+              "industry",
+              "legal_form",
+              "stock_exchanges",
+              "products"
+            ],
+            "notes": []
+          }
+        ]
+      },
+      "query_service_down": {
+        "is_error": false,
+        "state": "COMPLETE",
+        "failed": [],
+        "recovered": [
+          "Wikidata: company facts (SPARQL) -> Wikidata entity API (www.wikidata.org)"
+        ],
+        "stale": [],
+        "company": "Ryanair",
+        "results": [
+          {
+            "company_name": "Ryanair",
+            "description": "low-cost airline of Ireland",
+            "website": "https://www.ryanair.com/",
+            "industry": [],
+            "headquarters": [
+              "Dublin Airport"
+            ],
+            "country": [
+              "Republic of Ireland"
+            ],
+            "founded_year": "1985",
+            "legal_form": [
+              "Designated Activity Company"
+            ],
+            "stock_exchanges": [
+              "Nasdaq",
+              "Euronext Dublin"
+            ],
+            "parent_organisations": [],
+            "products": [],
+            "identifiers": {
+              "wikidata": "Q170614",
+              "sec_cik": "0001038683",
+              "lei": "635400BR2ROC1FVEBQ56"
+            },
+            "missing_information": [
+              "industry",
+              "parent_organisations",
+              "products"
+            ],
+            "notes": []
+          },
+          {
+            "company_name": "Ryanair UK",
+            "description": "British Airline; part of Ryanair Holdings",
+            "website": "http://www.ryanair.com/",
+            "industry": [],
+            "headquarters": [
+              "London Stansted Airport"
+            ],
+            "country": [
+              "United Kingdom"
+            ],
+            "founded_year": "1985",
+            "legal_form": [],
+            "stock_exchanges": [],
+            "parent_organisations": [
+              "Ryanair"
+            ],
+            "products": [],
+            "identifiers": {
+              "wikidata": "Q60521096",
+              "sec_cik": null,
+              "lei": null
+            },
+            "missing_information": [
+              "industry",
+              "legal_form",
+              "stock_exchanges",
+              "products"
+            ],
+            "notes": []
+          }
+        ]
+      }
+    },
+    "search_company Zomato": {
+      "normal": {
+        "is_error": false,
+        "state": "COMPLETE",
+        "failed": [],
+        "recovered": [],
+        "stale": [],
+        "company": "Zomato",
+        "results": [
+          {
+            "company_name": "Zomato",
+            "description": "Indian food delivery service",
+            "website": "https://www.zomato.com/",
+            "industry": [],
+            "headquarters": [
+              "New Delhi"
+            ],
+            "country": [
+              "India"
+            ],
+            "founded_year": "2008",
+            "legal_form": [
+              "joint-stock company"
+            ],
+            "stock_exchanges": [
+              "Bombay Stock Exchange",
+              "National Stock Exchange of India"
+            ],
+            "parent_organisations": [],
+            "products": [],
+            "identifiers": {
+              "wikidata": "Q8073715",
+              "sec_cik": null,
+              "lei": null
+            },
+            "missing_information": [
+              "industry",
+              "parent_organisations",
+              "products"
+            ],
+            "notes": []
+          },
+          {
+            "company_name": "Zomato Ireland Limited",
+            "description": "Company of Other Computer Related Activities",
+            "website": null,
+            "industry": [],
+            "headquarters": [
+              "Dublin"
+            ],
+            "country": [
+              "Republic of Ireland"
+            ],
+            "founded_year": null,
+            "legal_form": [],
+            "stock_exchanges": [],
+            "parent_organisations": [],
+            "products": [],
+            "identifiers": {
+              "wikidata": "Q121267895",
+              "sec_cik": null,
+              "lei": null
+            },
+            "missing_information": [
+              "website",
+              "industry",
+              "founded_year",
+              "legal_form",
+              "stock_exchanges",
+              "parent_organisations",
+              "products"
+            ],
+            "notes": []
+          },
+          {
+            "company_name": "Zomato Slovakia",
+            "description": null,
+            "website": null,
+            "industry": [],
+            "headquarters": [],
+            "country": [
+              "Slovakia"
+            ],
+            "founded_year": "2014",
+            "legal_form": [],
+            "stock_exchanges": [],
+            "parent_organisations": [],
+            "products": [],
+            "identifiers": {
+              "wikidata": "Q121267751",
+              "sec_cik": null,
+              "lei": null
+            },
+            "missing_information": [
+              "website",
+              "industry",
+              "headquarters",
+              "legal_form",
+              "stock_exchanges",
+              "parent_organisations",
+              "products"
+            ],
+            "notes": []
+          },
+          {
+            "company_name": "Zomato Portugal",
+            "description": "it is a company that provides other services of reservations and related activities",
+            "website": "https://www.zomatoportugal.com/",
+            "industry": [],
+            "headquarters": [
+              "Lisbon"
+            ],
+            "country": [
+              "Portugal"
+            ],
+            "founded_year": "2014",
+            "legal_form": [
+              "private limited company"
+            ],
+            "stock_exchanges": [],
+            "parent_organisations": [],
+            "products": [],
+            "identifiers": {
+              "wikidata": "Q121204245",
+              "sec_cik": null,
+              "lei": null
+            },
+            "missing_information": [
+              "industry",
+              "stock_exchanges",
+              "parent_organisations",
+              "products"
+            ],
+            "notes": []
+          }
+        ]
+      },
+      "query_service_down": {
+        "is_error": false,
+        "state": "COMPLETE",
+        "failed": [],
+        "recovered": [
+          "Wikidata: company facts (SPARQL) -> Wikidata entity API (www.wikidata.org)"
+        ],
+        "stale": [],
+        "company": "Zomato",
+        "results": [
+          {
+            "company_name": "Zomato",
+            "description": "Indian food delivery service",
+            "website": "https://www.zomato.com/",
+            "industry": [],
+            "headquarters": [
+              "New Delhi"
+            ],
+            "country": [
+              "India"
+            ],
+            "founded_year": "2008",
+            "legal_form": [
+              "joint-stock company"
+            ],
+            "stock_exchanges": [
+              "Bombay Stock Exchange",
+              "National Stock Exchange of India"
+            ],
+            "parent_organisations": [],
+            "products": [],
+            "identifiers": {
+              "wikidata": "Q8073715",
+              "sec_cik": null,
+              "lei": null
+            },
+            "missing_information": [
+              "industry",
+              "parent_organisations",
+              "products"
+            ],
+            "notes": []
+          },
+          {
+            "company_name": "Zomato Ireland Limited",
+            "description": "Company of Other Computer Related Activities",
+            "website": null,
+            "industry": [],
+            "headquarters": [
+              "Dublin"
+            ],
+            "country": [
+              "Republic of Ireland"
+            ],
+            "founded_year": null,
+            "legal_form": [],
+            "stock_exchanges": [],
+            "parent_organisations": [],
+            "products": [],
+            "identifiers": {
+              "wikidata": "Q121267895",
+              "sec_cik": null,
+              "lei": null
+            },
+            "missing_information": [
+              "website",
+              "industry",
+              "founded_year",
+              "legal_form",
+              "stock_exchanges",
+              "parent_organisations",
+              "products"
+            ],
+            "notes": []
+          },
+          {
+            "company_name": "Zomato Slovakia",
+            "description": null,
+            "website": null,
+            "industry": [],
+            "headquarters": [],
+            "country": [
+              "Slovakia"
+            ],
+            "founded_year": "2014",
+            "legal_form": [],
+            "stock_exchanges": [],
+            "parent_organisations": [],
+            "products": [],
+            "identifiers": {
+              "wikidata": "Q121267751",
+              "sec_cik": null,
+              "lei": null
+            },
+            "missing_information": [
+              "website",
+              "industry",
+              "headquarters",
+              "legal_form",
+              "stock_exchanges",
+              "parent_organisations",
+              "products"
+            ],
+            "notes": []
+          },
+          {
+            "company_name": "Zomato Portugal",
+            "description": "it is a company that provides other services of reservations and related activities",
+            "website": "https://www.zomatoportugal.com/",
+            "industry": [],
+            "headquarters": [
+              "Lisbon"
+            ],
+            "country": [
+              "Portugal"
+            ],
+            "founded_year": "2014",
+            "legal_form": [
+              "private limited company"
+            ],
+            "stock_exchanges": [],
+            "parent_organisations": [],
+            "products": [],
+            "identifiers": {
+              "wikidata": "Q121204245",
+              "sec_cik": null,
+              "lei": null
+            },
+            "missing_information": [
+              "industry",
+              "stock_exchanges",
+              "parent_organisations",
+              "products"
+            ],
+            "notes": []
+          }
+        ]
+      }
+    },
+    "search_company Carrefour": {
+      "normal": {
+        "is_error": false,
+        "state": "COMPLETE",
+        "failed": [],
+        "recovered": [],
+        "stale": [],
+        "company": "Carrefour",
+        "results": [
+          {
+            "company_name": "Carrefour",
+            "description": "French hypermarket brand of the Carrefour Group",
+            "website": "https://www.carrefour.com",
+            "industry": [
+              "retail",
+              "mass-market retailing",
+              "e-commerce"
+            ],
+            "headquarters": [],
+            "country": [
+              "Belgium",
+              "France"
+            ],
+            "founded_year": "1959",
+            "legal_form": [
+              "S.A."
+            ],
+            "stock_exchanges": [
+              "Euronext Paris"
+            ],
+            "parent_organisations": [
+              "Carrefour Group"
+            ],
+            "products": [
+              "food"
+            ],
+            "identifiers": {
+              "wikidata": "Q217599",
+              "sec_cik": null,
+              "lei": null
+            },
+            "missing_information": [
+              "headquarters"
+            ],
+            "notes": []
+          },
+          {
+            "company_name": "CarrefourSA",
+            "description": "Turkish supermarket",
+            "website": "https://www.carrefoursa.com/",
+            "industry": [],
+            "headquarters": [],
+            "country": [
+              "Turkey"
+            ],
+            "founded_year": "1993",
+            "legal_form": [],
+            "stock_exchanges": [],
+            "parent_organisations": [],
+            "products": [],
+            "identifiers": {
+              "wikidata": "Q28870164",
+              "sec_cik": null,
+              "lei": null
+            },
+            "missing_information": [
+              "industry",
+              "headquarters",
+              "legal_form",
+              "stock_exchanges",
+              "parent_organisations",
+              "products"
+            ],
+            "notes": []
+          }
+        ]
+      },
+      "query_service_down": {
+        "is_error": false,
+        "state": "COMPLETE",
+        "failed": [],
+        "recovered": [
+          "Wikidata: company facts (SPARQL) -> Wikidata entity API (www.wikidata.org)"
+        ],
+        "stale": [],
+        "company": "Carrefour",
+        "results": [
+          {
+            "company_name": "Carrefour",
+            "description": "French hypermarket brand of the Carrefour Group",
+            "website": "https://www.carrefour.com",
+            "industry": [
+              "retail",
+              "mass-market retailing",
+              "e-commerce"
+            ],
+            "headquarters": [],
+            "country": [
+              "Belgium",
+              "France"
+            ],
+            "founded_year": "1959",
+            "legal_form": [
+              "S.A."
+            ],
+            "stock_exchanges": [
+              "Euronext Paris"
+            ],
+            "parent_organisations": [
+              "Carrefour Group"
+            ],
+            "products": [
+              "food"
+            ],
+            "identifiers": {
+              "wikidata": "Q217599",
+              "sec_cik": null,
+              "lei": null
+            },
+            "missing_information": [
+              "headquarters"
+            ],
+            "notes": []
+          },
+          {
+            "company_name": "CarrefourSA",
+            "description": "Turkish supermarket",
+            "website": "https://www.carrefoursa.com/",
+            "industry": [],
+            "headquarters": [],
+            "country": [
+              "Turkey"
+            ],
+            "founded_year": "1993",
+            "legal_form": [],
+            "stock_exchanges": [],
+            "parent_organisations": [],
+            "products": [],
+            "identifiers": {
+              "wikidata": "Q28870164",
+              "sec_cik": null,
+              "lei": null
+            },
+            "missing_information": [
+              "industry",
+              "headquarters",
+              "legal_form",
+              "stock_exchanges",
+              "parent_organisations",
+              "products"
+            ],
+            "notes": []
+          }
+        ]
+      }
+    },
+    "find_competitors Emirates": {
+      "normal": {
+        "is_error": false,
+        "state": "COMPLETE",
+        "failed": [],
+        "recovered": [],
+        "stale": [],
+        "company": "Emirates",
+        "competitors": [
+          "Qatar Airways",
+          "Etihad Airways",
+          "Air China",
+          "Singapore Airlines",
+          "China Airlines",
+          "Air France",
+          "Malaysia Airlines",
+          "flydubai",
+          "Korean Air",
+          "Philippine Airlines"
+        ]
+      },
+      "query_service_down_no_copy": {
+        "is_error": true,
+        "state": null,
+        "failed": [],
+        "recovered": [],
+        "stale": [],
+        "company": null,
+        "error_text": "Wikidata could not complete the request (HTTP 503).\n\nEvidence completeness: UNAVAILABLE. No answer could be given because these sources failed, so this does not show that no data exists:\n- Wikidata, company descriptions (SPARQL): Wikidata could not complete the request (HTTP 503).\n- Wikidata, compan"
+      },
+      "query_service_down_two_day_old_copy": {
+        "is_error": false,
+        "state": "STALE",
+        "failed": [],
+        "recovered": [
+          "Wikidata: company facts (SPARQL) -> Wikidata entity API (www.wikidata.org)"
+        ],
+        "stale": [
+          "Wikidata: company descriptions (SPARQL) (fetched 2026-12-20T09:29:50.754Z)",
+          "Wikidata: company traits (SPARQL) (fetched 2026-12-20T09:29:50.754Z)"
+        ],
+        "company": "Emirates",
+        "competitors": [
+          "Qatar Airways",
+          "Etihad Airways",
+          "Air China",
+          "Singapore Airlines",
+          "China Airlines",
+          "Air France",
+          "Malaysia Airlines",
+          "flydubai",
+          "Korean Air",
+          "Philippine Airlines"
+        ]
+      }
+    }
+  }
+}

@@ -283,7 +283,9 @@ describe("answers that use Wikipedia", () => {
       // The error still names each provider and operation that failed.
       expect(reply.isError).toBe(true);
       const text = reply.content[0]?.text ?? "";
-      expect(text).toContain("NO_RELIABLE_DATA");
+      // No answer at all: the data is unavailable. That is not the same as sources answering with nothing.
+      expect(text).toContain("Evidence completeness: UNAVAILABLE.");
+      expect(text).not.toContain("NO_RELIABLE_DATA");
       // The traits query never runs, because the similar-article search it depends on failed first.
       expect(text).not.toContain("company traits");
       expect(text).toMatch(/- Wikipedia, similar-article search: /);
