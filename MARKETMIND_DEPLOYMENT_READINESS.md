@@ -86,6 +86,6 @@ Staging adds second routes for every Wikidata query, a circuit breaker and time 
 **Not yet recommended for production.** The release needs:
 1. A few days of use on staging, to check that the 60-second breaker and the 8-second limit do not hide a source that is only slow.
 2. A second check that the traits fallback, which keeps statements of every rank, does not change lists for which the main route was down.
-3. Your decision on the Node 27 alpha installed on this computer. It is not used by Cloudflare, but the tests and deploys run on it.
+3. ~~Your decision on the Node 27 alpha.~~ Done: this computer now runs Node 26.15.0 LTS, and the tests pass on it.
 
 Production was not changed in this pass.

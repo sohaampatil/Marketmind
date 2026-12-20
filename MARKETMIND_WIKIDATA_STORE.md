@@ -227,7 +227,11 @@ These findings come from read-only checks; nothing was installed, uninstalled or
 - **Done in the project:**
   - `package.json` now has `engines: node >=26.15.0 <27`;
   - `.nvmrc` and `.node-version` say `26.15.0`, so a version manager picks the right version.
-- **Recommended, needs your approval:** go back to Node 26.15.0 LTS. Either run `winget install OpenJS.NodeJS.LTS --version 26.15.0`, or install a version manager such as fnm or Volta, which would then read `.node-version`. Neither was done.
+- **Done with your approval, 20 December 2026, about 18:55 IST:**
+  - winget first refused to install 26.15.0 over the newer alpha (MSI error 1603, downgrade blocked).
+  - The 27 alpha was then uninstalled (`msiexec /x`, exit 0) and Node **26.15.0** LTS installed with `winget install OpenJS.NodeJS.LTS --version 26.15.0`.
+  - `node --version` now gives v26.15.0 and npm 11.21.3.
+  - On it, the type check is clean, the mocked tests pass 291 of 291, and wrangler 4.173.1 runs.
 
 ### 7. 65-question benchmark on staging (`d72f41a0`, 20 December 2026)
 
