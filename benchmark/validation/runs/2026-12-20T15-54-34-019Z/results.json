@@ -1,0 +1,361 @@
+{
+ "summary": {
+  "run_at": "2026-12-20T15:55:26.863Z",
+  "url": "https://marketmind-mcp-staging.marketmind-mcp.workers.dev/mcp",
+  "questions": 3,
+  "first": {
+   "median_ms": 10929,
+   "p95_ms": 16058,
+   "max_ms": 16058,
+   "states": {
+    "PARTIAL": 1,
+    "COMPLETE": 1,
+    "INCOMPLETE": 1
+   },
+   "errors": 0
+  },
+  "repeat": {
+   "median_ms": 228,
+   "p95_ms": 3319,
+   "max_ms": 3319,
+   "states": {
+    "PARTIAL": 1,
+    "COMPLETE": 2
+   },
+   "errors": 0
+  },
+  "flags": [
+   "market-retail-br first: source_failed"
+  ],
+  "failed_operations": [
+   "market-retail-br first: World Bank: latest indicator value (timeout)"
+  ],
+  "recovered_operations": [
+   "rivals-grab first: Wikidata: company descriptions (SPARQL) -> Wikidata search index (www.wikidata.org; it keeps statements of every rank)",
+   "rivals-grab first: Wikidata: company traits (SPARQL) -> Wikidata search index (www.wikidata.org; it keeps statements of every rank)",
+   "rivals-grab first: Wikidata: company facts (SPARQL) -> Wikidata entity API (www.wikidata.org)"
+  ],
+  "overlap_with_benchmark": []
+ },
+ "records": [
+  {
+   "id": "details-aramco",
+   "category": "company_details",
+   "pass": "first",
+   "tool": "analyse_company",
+   "query": {
+    "company_name": "Saudi Aramco"
+   },
+   "country": "SA",
+   "industry": "oil and gas",
+   "started_at": "2026-12-20T15:54:34.026Z",
+   "ms": 1045,
+   "http": 200,
+   "is_error": false,
+   "error": null,
+   "state": "PARTIAL",
+   "status": "found",
+   "failed": [],
+   "recovered": [],
+   "stale": [],
+   "freshness": [
+    "Wikidata: reused_from_storage",
+    "Wikipedia: live_and_reused"
+   ],
+   "sources": [
+    "Wikidata",
+    "Wikipedia"
+   ],
+   "citation_count": 15,
+   "citation_urls": 13,
+   "claims": 0,
+   "claims_with_source": 0,
+   "list": null,
+   "list_ids": null,
+   "left_out": [],
+   "change": null,
+   "flags": []
+  },
+  {
+   "id": "details-aramco",
+   "category": "company_details",
+   "pass": "repeat",
+   "tool": "analyse_company",
+   "query": {
+    "company_name": "Saudi Aramco"
+   },
+   "country": "SA",
+   "industry": "oil and gas",
+   "started_at": "2026-12-20T15:54:37.080Z",
+   "ms": 184,
+   "http": 200,
+   "is_error": false,
+   "error": null,
+   "state": "PARTIAL",
+   "status": "found",
+   "failed": [],
+   "recovered": [],
+   "stale": [],
+   "freshness": [
+    "Wikidata: reused_from_memory",
+    "Wikipedia: reused_from_memory"
+   ],
+   "sources": [
+    "Wikidata",
+    "Wikipedia"
+   ],
+   "citation_count": 15,
+   "citation_urls": 13,
+   "claims": 0,
+   "claims_with_source": 0,
+   "list": null,
+   "list_ids": null,
+   "left_out": [],
+   "change": null,
+   "flags": []
+  },
+  {
+   "id": "rivals-grab",
+   "category": "competitors",
+   "pass": "first",
+   "tool": "find_competitors",
+   "query": {
+    "company_name": "Grab Holdings"
+   },
+   "country": "SG",
+   "industry": "ride hailing",
+   "started_at": "2026-12-20T15:54:42.272Z",
+   "ms": 10929,
+   "http": 200,
+   "is_error": false,
+   "error": null,
+   "state": "COMPLETE",
+   "status": "found",
+   "failed": [],
+   "recovered": [
+    "Wikidata: company descriptions (SPARQL) -> Wikidata search index (www.wikidata.org; it keeps statements of every rank)",
+    "Wikidata: company traits (SPARQL) -> Wikidata search index (www.wikidata.org; it keeps statements of every rank)",
+    "Wikidata: company facts (SPARQL) -> Wikidata entity API (www.wikidata.org)"
+   ],
+   "stale": [],
+   "freshness": [
+    "Wikidata: live_and_reused",
+    "Wikipedia: live_and_reused"
+   ],
+   "sources": [
+    "Wikidata",
+    "Wikipedia"
+   ],
+   "citation_count": 20,
+   "citation_urls": 18,
+   "claims": 0,
+   "claims_with_source": 0,
+   "list": [
+    "Uber",
+    "Drive.ai",
+    "InDrive",
+    "Foodpanda",
+    "Bolt",
+    "Careem"
+   ],
+   "list_ids": [
+    "Q780442",
+    "Q60741239",
+    "Q29960503",
+    "Q16981132",
+    "Q20529164",
+    "Q25112257"
+   ],
+   "left_out": [
+    "Hailo: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed."
+   ],
+   "change": "no_change",
+   "flags": []
+  },
+  {
+   "id": "rivals-grab",
+   "category": "competitors",
+   "pass": "repeat",
+   "tool": "find_competitors",
+   "query": {
+    "company_name": "Grab Holdings"
+   },
+   "country": "SG",
+   "industry": "ride hailing",
+   "started_at": "2026-12-20T15:54:55.219Z",
+   "ms": 228,
+   "http": 200,
+   "is_error": false,
+   "error": null,
+   "state": "COMPLETE",
+   "status": "found",
+   "failed": [],
+   "recovered": [],
+   "stale": [],
+   "freshness": [
+    "Wikidata: reused_from_memory",
+    "Wikipedia: reused_from_memory"
+   ],
+   "sources": [
+    "Wikidata",
+    "Wikipedia"
+   ],
+   "citation_count": 20,
+   "citation_urls": 18,
+   "claims": 0,
+   "claims_with_source": 0,
+   "list": [
+    "Uber",
+    "Drive.ai",
+    "InDrive",
+    "Foodpanda",
+    "Bolt",
+    "Careem"
+   ],
+   "list_ids": [
+    "Q780442",
+    "Q60741239",
+    "Q29960503",
+    "Q16981132",
+    "Q20529164",
+    "Q25112257"
+   ],
+   "left_out": [
+    "Hailo: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed."
+   ],
+   "change": "no_change",
+   "flags": []
+  },
+  {
+   "id": "market-retail-br",
+   "category": "market",
+   "pass": "first",
+   "tool": "analyse_market",
+   "query": {
+    "industry": "retail",
+    "country": "BR"
+   },
+   "country": "BR",
+   "industry": "retail",
+   "started_at": "2026-12-20T15:55:00.456Z",
+   "ms": 16058,
+   "http": 200,
+   "is_error": false,
+   "error": null,
+   "state": "INCOMPLETE",
+   "status": null,
+   "failed": [
+    "World Bank: latest indicator value (timeout)"
+   ],
+   "recovered": [],
+   "stale": [],
+   "freshness": [
+    "IMF World Economic Outlook: live",
+    "Wikidata: live_and_reused",
+    "Wikipedia: live_and_reused",
+    "World Bank: live"
+   ],
+   "sources": [
+    "World Bank Open Data",
+    "Wikidata",
+    "Wikipedia"
+   ],
+   "citation_count": 22,
+   "citation_urls": 22,
+   "claims": 0,
+   "claims_with_source": 0,
+   "list": [
+    "Cencosud",
+    "GPA",
+    "Coppel",
+    "Magazine Luiza",
+    "Grupo Casas Bahia",
+    "Havan",
+    "Assaí Atacadista",
+    "Atacadão",
+    "Sodimac",
+    "Carrefour Brazil"
+   ],
+   "list_ids": [
+    "Q1053372",
+    "Q1541470",
+    "Q2497795",
+    "Q6729763",
+    "Q7924549",
+    "Q10294065",
+    "Q28679415",
+    "Q2868739",
+    "Q7553274",
+    "Q97178896"
+   ],
+   "left_out": [],
+   "change": null,
+   "flags": [
+    "source_failed"
+   ]
+  },
+  {
+   "id": "market-retail-br",
+   "category": "market",
+   "pass": "repeat",
+   "tool": "analyse_market",
+   "query": {
+    "industry": "retail",
+    "country": "BR"
+   },
+   "country": "BR",
+   "industry": "retail",
+   "started_at": "2026-12-20T15:55:18.518Z",
+   "ms": 3319,
+   "http": 200,
+   "is_error": false,
+   "error": null,
+   "state": "COMPLETE",
+   "status": null,
+   "failed": [],
+   "recovered": [],
+   "stale": [],
+   "freshness": [
+    "Wikidata: reused_from_memory",
+    "Wikipedia: reused_from_memory",
+    "World Bank: live_and_reused"
+   ],
+   "sources": [
+    "World Bank Open Data",
+    "Wikidata",
+    "Wikipedia"
+   ],
+   "citation_count": 23,
+   "citation_urls": 23,
+   "claims": 0,
+   "claims_with_source": 0,
+   "list": [
+    "Cencosud",
+    "GPA",
+    "Coppel",
+    "Magazine Luiza",
+    "Grupo Casas Bahia",
+    "Havan",
+    "Assaí Atacadista",
+    "Atacadão",
+    "Sodimac",
+    "Carrefour Brazil"
+   ],
+   "list_ids": [
+    "Q1053372",
+    "Q1541470",
+    "Q2497795",
+    "Q6729763",
+    "Q7924549",
+    "Q10294065",
+    "Q28679415",
+    "Q2868739",
+    "Q7553274",
+    "Q97178896"
+   ],
+   "left_out": [],
+   "change": null,
+   "flags": []
+  }
+ ]
+}

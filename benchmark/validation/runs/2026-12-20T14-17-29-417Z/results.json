@@ -1,0 +1,3821 @@
+{
+ "summary": {
+  "run_at": "2026-12-20T15:54:27.101Z",
+  "url": "https://marketmind-mcp-staging.marketmind-mcp.workers.dev/mcp",
+  "rescored_from_saved_answers": true,
+  "questions": 37,
+  "first": {
+   "median_ms": 13269,
+   "p95_ms": 204468,
+   "max_ms": 3254657,
+   "states": {
+    "COMPLETE": 28,
+    "PARTIAL": 4,
+    "none": 2,
+    "NO_RELIABLE_DATA": 2,
+    "CONFLICTING": 1
+   },
+   "errors": 2
+  },
+  "repeat": {
+   "median_ms": 204,
+   "p95_ms": 566,
+   "max_ms": 9204,
+   "states": {
+    "COMPLETE": 28,
+    "PARTIAL": 5,
+    "NO_RELIABLE_DATA": 2,
+    "none": 1,
+    "CONFLICTING": 1
+   },
+   "errors": 1
+  },
+  "flags": [
+   "details-aramco first: error",
+   "market-retail-br first: error",
+   "market-retail-br repeat: error"
+  ],
+  "failed_operations": [],
+  "recovered_operations": [
+   "facts-tata-motors first: Wikidata: company facts (SPARQL) -> Wikidata entity API (www.wikidata.org)",
+   "facts-samsung first: Wikidata: company facts (SPARQL) -> Wikidata entity API (www.wikidata.org)",
+   "facts-petrobras first: Wikidata: company facts (SPARQL) -> Wikidata entity API (www.wikidata.org)",
+   "details-siemens first: Wikidata: company details (SPARQL) -> Wikidata entity API (www.wikidata.org)",
+   "details-woolworths first: Wikidata: company facts (SPARQL) -> Wikidata entity API (www.wikidata.org)",
+   "details-woolworths first: Wikidata: company details (SPARQL) -> Wikidata entity API (www.wikidata.org)",
+   "rivals-lufthansa first: Wikidata: company descriptions (SPARQL) -> Wikidata search index (www.wikidata.org; it keeps statements of every rank)",
+   "rivals-lufthansa first: Wikidata: company traits (SPARQL) -> Wikidata search index (www.wikidata.org; it keeps statements of every rank)",
+   "rivals-lufthansa first: Wikidata: company facts (SPARQL) -> Wikidata entity API (www.wikidata.org)",
+   "rivals-tesco first: Wikidata: company facts (SPARQL) -> Wikidata entity API (www.wikidata.org)",
+   "rivals-tesco first: Wikidata: company descriptions (SPARQL) -> Wikidata search index (www.wikidata.org; it keeps statements of every rank)",
+   "rivals-tesco first: Wikidata: company traits (SPARQL) -> Wikidata search index (www.wikidata.org; it keeps statements of every rank)",
+   "rivals-unilever first: Wikidata: company descriptions (SPARQL) -> Wikidata search index (www.wikidata.org; it keeps statements of every rank)",
+   "rivals-unilever first: Wikidata: company traits (SPARQL) -> Wikidata search index (www.wikidata.org; it keeps statements of every rank)",
+   "rivals-unilever first: Wikidata: company facts (SPARQL) -> Wikidata entity API (www.wikidata.org)",
+   "rivals-toyota first: Wikidata: company facts (SPARQL) -> Wikidata entity API (www.wikidata.org)",
+   "rivals-toyota first: Wikidata: company traits (SPARQL) -> Wikidata search index (www.wikidata.org; it keeps statements of every rank)",
+   "rivals-toyota first: Wikidata: company descriptions (SPARQL) -> Wikidata search index (www.wikidata.org; it keeps statements of every rank)",
+   "rivals-spotify first: Wikidata: company facts (SPARQL) -> Wikidata entity API (www.wikidata.org)",
+   "rivals-spotify first: Wikidata: company descriptions (SPARQL) -> Wikidata search index (www.wikidata.org; it keeps statements of every rank)",
+   "rivals-spotify first: Wikidata: company traits (SPARQL) -> Wikidata search index (www.wikidata.org; it keeps statements of every rank)",
+   "rivals-grab first: Wikidata: company facts (SPARQL) -> Wikidata entity API (www.wikidata.org)",
+   "rivals-grab first: Wikidata: company descriptions (SPARQL) -> Wikidata search index (www.wikidata.org; it keeps statements of every rank)",
+   "rivals-grab first: Wikidata: company traits (SPARQL) -> Wikidata search index (www.wikidata.org; it keeps statements of every rank)",
+   "rivals-nestle first: Wikidata: company traits (SPARQL) -> Wikidata search index (www.wikidata.org; it keeps statements of every rank)",
+   "rivals-nestle first: Wikidata: company facts (SPARQL) -> Wikidata entity API (www.wikidata.org)",
+   "rivals-careem first: Wikidata: company facts (SPARQL) -> Wikidata entity API (www.wikidata.org)",
+   "rivals-careem first: Wikidata: company descriptions (SPARQL) -> Wikidata search index (www.wikidata.org; it keeps statements of every rank)",
+   "rivals-careem first: Wikidata: company traits (SPARQL) -> Wikidata search index (www.wikidata.org; it keeps statements of every rank)",
+   "rivals-shopify first: Wikidata: company facts (SPARQL) -> Wikidata entity API (www.wikidata.org)",
+   "rivals-shopify first: Wikidata: company descriptions (SPARQL) -> Wikidata search index (www.wikidata.org; it keeps statements of every rank)",
+   "rivals-shopify first: Wikidata: company traits (SPARQL) -> Wikidata search index (www.wikidata.org; it keeps statements of every rank)",
+   "rivals-heineken first: Wikidata: company facts (SPARQL) -> Wikidata entity API (www.wikidata.org)",
+   "rivals-heineken first: Wikidata: company traits (SPARQL) -> Wikidata search index (www.wikidata.org; it keeps statements of every rank)",
+   "rivals-heineken first: Wikidata: company descriptions (SPARQL) -> Wikidata search index (www.wikidata.org; it keeps statements of every rank)",
+   "rivals-flipkart first: Wikidata: company descriptions (SPARQL) -> Wikidata search index (www.wikidata.org; it keeps statements of every rank)",
+   "rivals-flipkart first: Wikidata: company traits (SPARQL) -> Wikidata search index (www.wikidata.org; it keeps statements of every rank)",
+   "rivals-flipkart first: Wikidata: company facts (SPARQL) -> Wikidata entity API (www.wikidata.org)",
+   "rivals-walkers first: Wikidata: company facts (SPARQL) -> Wikidata entity API (www.wikidata.org)",
+   "rivals-bmw first: Wikidata: company descriptions (SPARQL) -> Wikidata search index (www.wikidata.org; it keeps statements of every rank)",
+   "rivals-bmw first: Wikidata: company facts (SPARQL) -> Wikidata entity API (www.wikidata.org)",
+   "rivals-pepsico first: Wikidata: company facts (SPARQL) -> Wikidata entity API (www.wikidata.org)",
+   "rivals-pepsico first: Wikidata: company descriptions (SPARQL) -> Wikidata search index (www.wikidata.org; it keeps statements of every rank)",
+   "market-software-de first: Wikidata: company descriptions (SPARQL) -> Wikidata search index (www.wikidata.org; it keeps statements of every rank)",
+   "market-food-delivery-in first: Wikidata: company descriptions (SPARQL) -> Wikidata search index (www.wikidata.org; it keeps statements of every rank)",
+   "market-telecom-gb first: Wikidata: company descriptions (SPARQL) -> Wikidata search index (www.wikidata.org; it keeps statements of every rank)",
+   "research-spotify-rivals first: Wikidata: company facts (SPARQL) -> Wikidata entity API (www.wikidata.org)",
+   "research-spotify-rivals first: Wikidata: company details (SPARQL) -> Wikidata entity API (www.wikidata.org)",
+   "research-spotify-rivals first: Wikidata: company descriptions (SPARQL) -> Wikidata search index (www.wikidata.org; it keeps statements of every rank)",
+   "research-spotify-rivals first: Wikidata: company traits (SPARQL) -> Wikidata search index (www.wikidata.org; it keeps statements of every rank)",
+   "financials-microsoft first: Wikidata: company facts (SPARQL) -> Wikidata entity API (www.wikidata.org)",
+   "financials-microsoft first: Wikidata: company details (SPARQL) -> Wikidata entity API (www.wikidata.org)",
+   "compare-uber-lyft first: Wikidata: company facts (SPARQL) -> Wikidata entity API (www.wikidata.org)",
+   "compare-uber-lyft first: Wikidata: company details (SPARQL) -> Wikidata entity API (www.wikidata.org)"
+  ],
+  "overlap_with_benchmark": [
+   {
+    "id": "rivals-emirates",
+    "benchmark_question": "Who are the competitors of Emirates?",
+    "benchmark_state": "COMPLETE",
+    "benchmark_detail": "Qatar Airways, Etihad Airways, Air China, Singapore Airlines, China Airlines, Air France, Malaysia Airlines, flydubai, Korean Air, Philippine Airlines",
+    "state": "COMPLETE",
+    "list": "Qatar Airways, Etihad Airways, Air China, Singapore Airlines, China Airlines, Air France, Malaysia Airlines, flydubai, Korean Air, Philippine Airlines",
+    "same_list": true
+   },
+   {
+    "id": "rivals-bmw",
+    "benchmark_question": "Who are the competitors of BMW?",
+    "benchmark_state": "COMPLETE",
+    "benchmark_detail": "Mercedes-Benz Group, Audi AG, Porsche, Opel, Avtotor, Ford Germany, Volkswagen, Ruf Automobile, smart, Abt Sportsline",
+    "state": "COMPLETE",
+    "list": "Mercedes-Benz Group, Audi AG, Porsche, Opel, Avtotor, Ford Germany, Volkswagen, Ruf Automobile, smart, Abt Sportsline",
+    "same_list": true
+   },
+   {
+    "id": "rivals-pepsico",
+    "benchmark_question": "Who are the competitors of PepsiCo?",
+    "benchmark_state": "COMPLETE",
+    "benchmark_detail": "The Coca-Cola Company, Monster Beverage, Keurig Dr Pepper",
+    "state": "COMPLETE",
+    "list": "The Coca-Cola Company, Monster Beverage, Keurig Dr Pepper",
+    "same_list": true
+   },
+   {
+    "id": "rivals-fedex",
+    "benchmark_question": "Who are the competitors of FedEx?",
+    "benchmark_state": "COMPLETE",
+    "benchmark_detail": "United Parcel Service, DHL, XPO, Inc., Flexport, OnTrac, Ryder, Expeditors International, Saia",
+    "state": "COMPLETE",
+    "list": "United Parcel Service, DHL, XPO, Inc., Flexport, OnTrac, Ryder, Expeditors International, Saia",
+    "same_list": true
+   },
+   {
+    "id": "financials-netflix",
+    "benchmark_question": "What was the revenue of Netflix in 2023?",
+    "benchmark_state": "COMPLETE",
+    "benchmark_detail": "VERIFIED: Revenue, Netflix, Inc.: 33.723 billion USD (2023).",
+    "state": "COMPLETE",
+    "list": null,
+    "same_list": null
+   },
+   {
+    "id": "claim-canada-inflation",
+    "benchmark_question": "Inflation in Canada was 6.8% in 2022",
+    "benchmark_state": "COMPLETE",
+    "benchmark_detail": "VERIFIED: It matches the official figure for 2022: World Bank Open Data says 6.8%, IMF World Economic Outlook says 6.78%, ILOSTAT says 6.8%.",
+    "state": "COMPLETE",
+    "list": null,
+    "same_list": null
+   }
+  ]
+ },
+ "records": [
+  {
+   "id": "facts-unilever",
+   "category": "company_facts",
+   "pass": "first",
+   "tool": "search_company",
+   "query": {
+    "company_name": "Unilever"
+   },
+   "country": "GB",
+   "industry": "consumer goods",
+   "started_at": "2026-12-20T14:17:29.421Z",
+   "ms": 7757,
+   "http": 200,
+   "is_error": false,
+   "error": null,
+   "state": "COMPLETE",
+   "status": "found",
+   "failed": [],
+   "recovered": [],
+   "stale": [],
+   "freshness": [
+    "Wikidata: live_and_reused"
+   ],
+   "sources": [
+    "Wikidata"
+   ],
+   "citation_count": 4,
+   "citation_urls": 4,
+   "claims": 0,
+   "claims_with_source": 0,
+   "list": null,
+   "list_ids": null,
+   "left_out": [],
+   "change": null,
+   "flags": []
+  },
+  {
+   "id": "facts-unilever",
+   "category": "company_facts",
+   "pass": "repeat",
+   "tool": "search_company",
+   "query": {
+    "company_name": "Unilever"
+   },
+   "country": "GB",
+   "industry": "consumer goods",
+   "started_at": "2026-12-20T14:17:39.191Z",
+   "ms": 153,
+   "http": 200,
+   "is_error": false,
+   "error": null,
+   "state": "COMPLETE",
+   "status": "found",
+   "failed": [],
+   "recovered": [],
+   "stale": [],
+   "freshness": [
+    "Wikidata: reused_from_memory"
+   ],
+   "sources": [
+    "Wikidata"
+   ],
+   "citation_count": 4,
+   "citation_urls": 4,
+   "claims": 0,
+   "claims_with_source": 0,
+   "list": null,
+   "list_ids": null,
+   "left_out": [],
+   "change": null,
+   "flags": []
+  },
+  {
+   "id": "facts-tata-motors",
+   "category": "company_facts",
+   "pass": "first",
+   "tool": "search_company",
+   "query": {
+    "company_name": "Tata Motors",
+    "country": "IN"
+   },
+   "country": "IN",
+   "industry": "automotive",
+   "started_at": "2026-12-20T14:17:44.349Z",
+   "ms": 9692,
+   "http": 200,
+   "is_error": false,
+   "error": null,
+   "state": "COMPLETE",
+   "status": "found",
+   "failed": [],
+   "recovered": [
+    "Wikidata: company facts (SPARQL) -> Wikidata entity API (www.wikidata.org)"
+   ],
+   "stale": [],
+   "freshness": [
+    "Wikidata: live"
+   ],
+   "sources": [
+    "Wikidata"
+   ],
+   "citation_count": 2,
+   "citation_urls": 2,
+   "claims": 0,
+   "claims_with_source": 0,
+   "list": null,
+   "list_ids": null,
+   "left_out": [],
+   "change": null,
+   "flags": []
+  },
+  {
+   "id": "facts-tata-motors",
+   "category": "company_facts",
+   "pass": "repeat",
+   "tool": "search_company",
+   "query": {
+    "company_name": "Tata Motors",
+    "country": "IN"
+   },
+   "country": "IN",
+   "industry": "automotive",
+   "started_at": "2026-12-20T14:17:56.059Z",
+   "ms": 174,
+   "http": 200,
+   "is_error": false,
+   "error": null,
+   "state": "COMPLETE",
+   "status": "found",
+   "failed": [],
+   "recovered": [],
+   "stale": [],
+   "freshness": [
+    "Wikidata: reused_from_memory"
+   ],
+   "sources": [
+    "Wikidata"
+   ],
+   "citation_count": 2,
+   "citation_urls": 2,
+   "claims": 0,
+   "claims_with_source": 0,
+   "list": null,
+   "list_ids": null,
+   "left_out": [],
+   "change": null,
+   "flags": []
+  },
+  {
+   "id": "facts-samsung",
+   "category": "company_facts",
+   "pass": "first",
+   "tool": "search_company",
+   "query": {
+    "company_name": "Samsung Electronics"
+   },
+   "country": "KR",
+   "industry": "electronics",
+   "started_at": "2026-12-20T14:18:01.238Z",
+   "ms": 11047,
+   "http": 200,
+   "is_error": false,
+   "error": null,
+   "state": "COMPLETE",
+   "status": "found",
+   "failed": [],
+   "recovered": [
+    "Wikidata: company facts (SPARQL) -> Wikidata entity API (www.wikidata.org)"
+   ],
+   "stale": [],
+   "freshness": [
+    "Wikidata: live"
+   ],
+   "sources": [
+    "Wikidata"
+   ],
+   "citation_count": 5,
+   "citation_urls": 5,
+   "claims": 0,
+   "claims_with_source": 0,
+   "list": null,
+   "list_ids": null,
+   "left_out": [],
+   "change": null,
+   "flags": []
+  },
+  {
+   "id": "facts-samsung",
+   "category": "company_facts",
+   "pass": "repeat",
+   "tool": "search_company",
+   "query": {
+    "company_name": "Samsung Electronics"
+   },
+   "country": "KR",
+   "industry": "electronics",
+   "started_at": "2026-12-20T14:18:14.291Z",
+   "ms": 171,
+   "http": 200,
+   "is_error": false,
+   "error": null,
+   "state": "COMPLETE",
+   "status": "found",
+   "failed": [],
+   "recovered": [],
+   "stale": [],
+   "freshness": [
+    "Wikidata: reused_from_memory"
+   ],
+   "sources": [
+    "Wikidata"
+   ],
+   "citation_count": 5,
+   "citation_urls": 5,
+   "claims": 0,
+   "claims_with_source": 0,
+   "list": null,
+   "list_ids": null,
+   "left_out": [],
+   "change": null,
+   "flags": []
+  },
+  {
+   "id": "facts-petrobras",
+   "category": "company_facts",
+   "pass": "first",
+   "tool": "search_company",
+   "query": {
+    "company_name": "Petrobras"
+   },
+   "country": "BR",
+   "industry": "oil and gas",
+   "started_at": "2026-12-20T14:18:19.467Z",
+   "ms": 10151,
+   "http": 200,
+   "is_error": false,
+   "error": null,
+   "state": "COMPLETE",
+   "status": "found",
+   "failed": [],
+   "recovered": [
+    "Wikidata: company facts (SPARQL) -> Wikidata entity API (www.wikidata.org)"
+   ],
+   "stale": [],
+   "freshness": [
+    "Wikidata: live"
+   ],
+   "sources": [
+    "Wikidata"
+   ],
+   "citation_count": 3,
+   "citation_urls": 3,
+   "claims": 0,
+   "claims_with_source": 0,
+   "list": null,
+   "list_ids": null,
+   "left_out": [],
+   "change": null,
+   "flags": []
+  },
+  {
+   "id": "facts-petrobras",
+   "category": "company_facts",
+   "pass": "repeat",
+   "tool": "search_company",
+   "query": {
+    "company_name": "Petrobras"
+   },
+   "country": "BR",
+   "industry": "oil and gas",
+   "started_at": "2026-12-20T14:18:31.633Z",
+   "ms": 178,
+   "http": 200,
+   "is_error": false,
+   "error": null,
+   "state": "COMPLETE",
+   "status": "found",
+   "failed": [],
+   "recovered": [],
+   "stale": [],
+   "freshness": [
+    "Wikidata: reused_from_memory"
+   ],
+   "sources": [
+    "Wikidata"
+   ],
+   "citation_count": 3,
+   "citation_urls": 3,
+   "claims": 0,
+   "claims_with_source": 0,
+   "list": null,
+   "list_ids": null,
+   "left_out": [],
+   "change": null,
+   "flags": []
+  },
+  {
+   "id": "details-siemens",
+   "category": "company_details",
+   "pass": "first",
+   "tool": "analyse_company",
+   "query": {
+    "company_name": "Siemens",
+    "country": "DE"
+   },
+   "country": "DE",
+   "industry": "industrial",
+   "started_at": "2026-12-20T14:18:36.818Z",
+   "ms": 13603,
+   "http": 200,
+   "is_error": false,
+   "error": null,
+   "state": "PARTIAL",
+   "status": "found",
+   "failed": [],
+   "recovered": [
+    "Wikidata: company details (SPARQL) -> Wikidata entity API (www.wikidata.org)"
+   ],
+   "stale": [],
+   "freshness": [
+    "Wikidata: live_and_reused",
+    "Wikipedia: live_and_reused"
+   ],
+   "sources": [
+    "Wikidata",
+    "Wikipedia"
+   ],
+   "citation_count": 14,
+   "citation_urls": 12,
+   "claims": 0,
+   "claims_with_source": 0,
+   "list": null,
+   "list_ids": null,
+   "left_out": [],
+   "change": null,
+   "flags": []
+  },
+  {
+   "id": "details-siemens",
+   "category": "company_details",
+   "pass": "repeat",
+   "tool": "analyse_company",
+   "query": {
+    "company_name": "Siemens",
+    "country": "DE"
+   },
+   "country": "DE",
+   "industry": "industrial",
+   "started_at": "2026-12-20T14:18:52.434Z",
+   "ms": 171,
+   "http": 200,
+   "is_error": false,
+   "error": null,
+   "state": "PARTIAL",
+   "status": "found",
+   "failed": [],
+   "recovered": [],
+   "stale": [],
+   "freshness": [
+    "Wikidata: reused_from_memory",
+    "Wikipedia: reused_from_memory"
+   ],
+   "sources": [
+    "Wikidata",
+    "Wikipedia"
+   ],
+   "citation_count": 14,
+   "citation_urls": 12,
+   "claims": 0,
+   "claims_with_source": 0,
+   "list": null,
+   "list_ids": null,
+   "left_out": [],
+   "change": null,
+   "flags": []
+  },
+  {
+   "id": "details-woolworths",
+   "category": "company_details",
+   "pass": "first",
+   "tool": "analyse_company",
+   "query": {
+    "company_name": "Woolworths Group",
+    "country": "AU"
+   },
+   "country": "AU",
+   "industry": "retail",
+   "started_at": "2026-12-20T14:18:57.624Z",
+   "ms": 2531,
+   "http": 200,
+   "is_error": false,
+   "error": null,
+   "state": "PARTIAL",
+   "status": "found",
+   "failed": [],
+   "recovered": [
+    "Wikidata: company facts (SPARQL) -> Wikidata entity API (www.wikidata.org)",
+    "Wikidata: company details (SPARQL) -> Wikidata entity API (www.wikidata.org)"
+   ],
+   "stale": [],
+   "freshness": [
+    "Wikidata: live_and_reused",
+    "Wikipedia: live_and_reused"
+   ],
+   "sources": [
+    "Wikidata",
+    "Wikipedia"
+   ],
+   "citation_count": 11,
+   "citation_urls": 10,
+   "claims": 0,
+   "claims_with_source": 0,
+   "list": null,
+   "list_ids": null,
+   "left_out": [],
+   "change": null,
+   "flags": []
+  },
+  {
+   "id": "details-woolworths",
+   "category": "company_details",
+   "pass": "repeat",
+   "tool": "analyse_company",
+   "query": {
+    "company_name": "Woolworths Group",
+    "country": "AU"
+   },
+   "country": "AU",
+   "industry": "retail",
+   "started_at": "2026-12-20T14:19:02.159Z",
+   "ms": 165,
+   "http": 200,
+   "is_error": false,
+   "error": null,
+   "state": "PARTIAL",
+   "status": "found",
+   "failed": [],
+   "recovered": [],
+   "stale": [],
+   "freshness": [
+    "Wikidata: reused_from_memory",
+    "Wikipedia: reused_from_memory"
+   ],
+   "sources": [
+    "Wikidata",
+    "Wikipedia"
+   ],
+   "citation_count": 11,
+   "citation_urls": 10,
+   "claims": 0,
+   "claims_with_source": 0,
+   "list": null,
+   "list_ids": null,
+   "left_out": [],
+   "change": null,
+   "flags": []
+  },
+  {
+   "id": "details-aramco",
+   "category": "company_details",
+   "pass": "first",
+   "tool": "analyse_company",
+   "query": {
+    "company_name": "Saudi Aramco"
+   },
+   "country": "SA",
+   "industry": "oil and gas",
+   "started_at": "2026-12-20T14:19:07.335Z",
+   "ms": 3254657,
+   "http": null,
+   "is_error": true,
+   "error": "terminated",
+   "state": null,
+   "status": null,
+   "failed": [],
+   "recovered": [],
+   "stale": [],
+   "freshness": [],
+   "sources": [],
+   "citation_count": 0,
+   "citation_urls": 0,
+   "claims": 0,
+   "claims_with_source": 0,
+   "list": null,
+   "list_ids": null,
+   "left_out": [],
+   "change": null,
+   "flags": [
+    "error"
+   ]
+  },
+  {
+   "id": "details-aramco",
+   "category": "company_details",
+   "pass": "repeat",
+   "tool": "analyse_company",
+   "query": {
+    "company_name": "Saudi Aramco"
+   },
+   "country": "SA",
+   "industry": "oil and gas",
+   "started_at": "2026-12-20T15:13:24.287Z",
+   "ms": 9204,
+   "http": 200,
+   "is_error": false,
+   "error": null,
+   "state": "PARTIAL",
+   "status": "found",
+   "failed": [],
+   "recovered": [],
+   "stale": [],
+   "freshness": [
+    "Wikidata: live_and_reused",
+    "Wikipedia: live_and_reused"
+   ],
+   "sources": [
+    "Wikidata",
+    "Wikipedia"
+   ],
+   "citation_count": 15,
+   "citation_urls": 13,
+   "claims": 0,
+   "claims_with_source": 0,
+   "list": null,
+   "list_ids": null,
+   "left_out": [],
+   "change": null,
+   "flags": []
+  },
+  {
+   "id": "details-safaricom",
+   "category": "company_details",
+   "pass": "first",
+   "tool": "analyse_company",
+   "query": {
+    "company_name": "Safaricom"
+   },
+   "country": "KE",
+   "industry": "telecommunications",
+   "started_at": "2026-12-20T15:13:38.509Z",
+   "ms": 7817,
+   "http": 200,
+   "is_error": false,
+   "error": null,
+   "state": "PARTIAL",
+   "status": "found",
+   "failed": [],
+   "recovered": [],
+   "stale": [],
+   "freshness": [
+    "Wikidata: live_and_reused",
+    "Wikipedia: live_and_reused"
+   ],
+   "sources": [
+    "Wikidata",
+    "Wikipedia"
+   ],
+   "citation_count": 12,
+   "citation_urls": 10,
+   "claims": 0,
+   "claims_with_source": 0,
+   "list": null,
+   "list_ids": null,
+   "left_out": [],
+   "change": null,
+   "flags": []
+  },
+  {
+   "id": "details-safaricom",
+   "category": "company_details",
+   "pass": "repeat",
+   "tool": "analyse_company",
+   "query": {
+    "company_name": "Safaricom"
+   },
+   "country": "KE",
+   "industry": "telecommunications",
+   "started_at": "2026-12-20T15:13:48.345Z",
+   "ms": 173,
+   "http": 200,
+   "is_error": false,
+   "error": null,
+   "state": "PARTIAL",
+   "status": "found",
+   "failed": [],
+   "recovered": [],
+   "stale": [],
+   "freshness": [
+    "Wikidata: reused_from_memory",
+    "Wikipedia: reused_from_memory"
+   ],
+   "sources": [
+    "Wikidata",
+    "Wikipedia"
+   ],
+   "citation_count": 12,
+   "citation_urls": 10,
+   "claims": 0,
+   "claims_with_source": 0,
+   "list": null,
+   "list_ids": null,
+   "left_out": [],
+   "change": null,
+   "flags": []
+  },
+  {
+   "id": "rivals-lufthansa",
+   "category": "competitors",
+   "pass": "first",
+   "tool": "find_competitors",
+   "query": {
+    "company_name": "Lufthansa"
+   },
+   "country": "DE",
+   "industry": "airline",
+   "started_at": "2026-12-20T15:13:53.547Z",
+   "ms": 24563,
+   "http": 200,
+   "is_error": false,
+   "error": null,
+   "state": "COMPLETE",
+   "status": "found",
+   "failed": [],
+   "recovered": [
+    "Wikidata: company descriptions (SPARQL) -> Wikidata search index (www.wikidata.org; it keeps statements of every rank)",
+    "Wikidata: company traits (SPARQL) -> Wikidata search index (www.wikidata.org; it keeps statements of every rank)",
+    "Wikidata: company facts (SPARQL) -> Wikidata entity API (www.wikidata.org)"
+   ],
+   "stale": [],
+   "freshness": [
+    "Wikidata: live_and_reused",
+    "Wikipedia: live_and_reused"
+   ],
+   "sources": [
+    "Wikidata",
+    "Wikipedia"
+   ],
+   "citation_count": 22,
+   "citation_urls": 17,
+   "claims": 0,
+   "claims_with_source": 0,
+   "list": [
+    "Ryanair",
+    "Etihad Airways",
+    "Singapore Airlines",
+    "Luxair",
+    "Thai Airways International",
+    "Qatar Airways",
+    "Emirates",
+    "All Nippon Airways",
+    "Air Algérie",
+    "TUI fly Deutschland"
+   ],
+   "list_ids": [
+    "Q170614",
+    "Q212304",
+    "Q32245",
+    "Q726813",
+    "Q188710",
+    "Q208033",
+    "Q180432",
+    "Q204284",
+    "Q406764",
+    "Q508417"
+   ],
+   "left_out": [
+    "Air Hamburg: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed.",
+    "Jetisfaction: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed."
+   ],
+   "change": "first_answer",
+   "flags": []
+  },
+  {
+   "id": "rivals-lufthansa",
+   "category": "competitors",
+   "pass": "repeat",
+   "tool": "find_competitors",
+   "query": {
+    "company_name": "Lufthansa"
+   },
+   "country": "DE",
+   "industry": "airline",
+   "started_at": "2026-12-20T15:14:20.130Z",
+   "ms": 245,
+   "http": 200,
+   "is_error": false,
+   "error": null,
+   "state": "COMPLETE",
+   "status": "found",
+   "failed": [],
+   "recovered": [],
+   "stale": [],
+   "freshness": [
+    "Wikidata: reused_from_memory",
+    "Wikipedia: reused_from_memory"
+   ],
+   "sources": [
+    "Wikidata",
+    "Wikipedia"
+   ],
+   "citation_count": 22,
+   "citation_urls": 17,
+   "claims": 0,
+   "claims_with_source": 0,
+   "list": [
+    "Ryanair",
+    "Etihad Airways",
+    "Singapore Airlines",
+    "Luxair",
+    "Thai Airways International",
+    "Qatar Airways",
+    "Emirates",
+    "All Nippon Airways",
+    "Air Algérie",
+    "TUI fly Deutschland"
+   ],
+   "list_ids": [
+    "Q170614",
+    "Q212304",
+    "Q32245",
+    "Q726813",
+    "Q188710",
+    "Q208033",
+    "Q180432",
+    "Q204284",
+    "Q406764",
+    "Q508417"
+   ],
+   "left_out": [
+    "Air Hamburg: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed.",
+    "Jetisfaction: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed."
+   ],
+   "change": "no_change",
+   "flags": []
+  },
+  {
+   "id": "rivals-tesco",
+   "category": "competitors",
+   "pass": "first",
+   "tool": "find_competitors",
+   "query": {
+    "company_name": "Tesco"
+   },
+   "country": "GB",
+   "industry": "retail",
+   "started_at": "2026-12-20T15:14:25.377Z",
+   "ms": 17049,
+   "http": 200,
+   "is_error": false,
+   "error": null,
+   "state": "COMPLETE",
+   "status": "found",
+   "failed": [],
+   "recovered": [
+    "Wikidata: company facts (SPARQL) -> Wikidata entity API (www.wikidata.org)",
+    "Wikidata: company descriptions (SPARQL) -> Wikidata search index (www.wikidata.org; it keeps statements of every rank)",
+    "Wikidata: company traits (SPARQL) -> Wikidata search index (www.wikidata.org; it keeps statements of every rank)"
+   ],
+   "stale": [],
+   "freshness": [
+    "Wikidata: live_and_reused",
+    "Wikipedia: live_and_reused"
+   ],
+   "sources": [
+    "Wikidata",
+    "Wikipedia"
+   ],
+   "citation_count": 30,
+   "citation_urls": 21,
+   "claims": 0,
+   "claims_with_source": 0,
+   "list": [
+    "Aldi",
+    "Lidl",
+    "7-Eleven",
+    "Dunnes Stores",
+    "Costcutter",
+    "FamilyMart",
+    "Waitrose & Partners",
+    "Sainsbury's",
+    "Morrisons",
+    "Iceland"
+   ],
+   "list_ids": [
+    "Q125054",
+    "Q151954",
+    "Q259340",
+    "Q1266203",
+    "Q5175072",
+    "Q1191685",
+    "Q771734",
+    "Q152096",
+    "Q922344",
+    "Q721810"
+   ],
+   "left_out": [
+    "Budgens: Wikipedia says it belongs to the same group as Tesco.",
+    "Kwik Save: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed.",
+    "Somerfield: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed.",
+    "3 Guys: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed."
+   ],
+   "change": "first_answer",
+   "flags": []
+  },
+  {
+   "id": "rivals-tesco",
+   "category": "competitors",
+   "pass": "repeat",
+   "tool": "find_competitors",
+   "query": {
+    "company_name": "Tesco"
+   },
+   "country": "GB",
+   "industry": "retail",
+   "started_at": "2026-12-20T15:14:44.436Z",
+   "ms": 345,
+   "http": 200,
+   "is_error": false,
+   "error": null,
+   "state": "COMPLETE",
+   "status": "found",
+   "failed": [],
+   "recovered": [],
+   "stale": [],
+   "freshness": [
+    "Wikidata: reused_from_memory",
+    "Wikipedia: reused_from_memory"
+   ],
+   "sources": [
+    "Wikidata",
+    "Wikipedia"
+   ],
+   "citation_count": 30,
+   "citation_urls": 21,
+   "claims": 0,
+   "claims_with_source": 0,
+   "list": [
+    "Aldi",
+    "Lidl",
+    "7-Eleven",
+    "Dunnes Stores",
+    "Costcutter",
+    "FamilyMart",
+    "Waitrose & Partners",
+    "Sainsbury's",
+    "Morrisons",
+    "Iceland"
+   ],
+   "list_ids": [
+    "Q125054",
+    "Q151954",
+    "Q259340",
+    "Q1266203",
+    "Q5175072",
+    "Q1191685",
+    "Q771734",
+    "Q152096",
+    "Q922344",
+    "Q721810"
+   ],
+   "left_out": [
+    "Budgens: Wikipedia says it belongs to the same group as Tesco.",
+    "Kwik Save: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed.",
+    "Somerfield: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed.",
+    "3 Guys: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed."
+   ],
+   "change": "no_change",
+   "flags": []
+  },
+  {
+   "id": "rivals-unilever",
+   "category": "competitors",
+   "pass": "first",
+   "tool": "find_competitors",
+   "query": {
+    "company_name": "Unilever"
+   },
+   "country": "GB",
+   "industry": "consumer goods",
+   "started_at": "2026-12-20T15:14:49.789Z",
+   "ms": 19250,
+   "http": 200,
+   "is_error": false,
+   "error": null,
+   "state": "COMPLETE",
+   "status": "found",
+   "failed": [],
+   "recovered": [
+    "Wikidata: company descriptions (SPARQL) -> Wikidata search index (www.wikidata.org; it keeps statements of every rank)",
+    "Wikidata: company traits (SPARQL) -> Wikidata search index (www.wikidata.org; it keeps statements of every rank)",
+    "Wikidata: company facts (SPARQL) -> Wikidata entity API (www.wikidata.org)"
+   ],
+   "stale": [],
+   "freshness": [
+    "Wikidata: live_and_reused",
+    "Wikipedia: live_and_reused"
+   ],
+   "sources": [
+    "Wikidata",
+    "Wikipedia"
+   ],
+   "citation_count": 17,
+   "citation_urls": 13,
+   "claims": 0,
+   "claims_with_source": 0,
+   "list": [
+    "Nestlé",
+    "Procter & Gamble",
+    "Eat Just",
+    "Kraft Heinz",
+    "Birds Eye",
+    "Reckitt",
+    "McCormick & Company"
+   ],
+   "list_ids": [
+    "Q160746",
+    "Q212405",
+    "Q16994745",
+    "Q19681433",
+    "Q4916058",
+    "Q1190881",
+    "Q1915049"
+   ],
+   "left_out": [
+    "Dean Foods: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed."
+   ],
+   "change": "first_answer",
+   "flags": []
+  },
+  {
+   "id": "rivals-unilever",
+   "category": "competitors",
+   "pass": "repeat",
+   "tool": "find_competitors",
+   "query": {
+    "company_name": "Unilever"
+   },
+   "country": "GB",
+   "industry": "consumer goods",
+   "started_at": "2026-12-20T15:15:11.048Z",
+   "ms": 204,
+   "http": 200,
+   "is_error": false,
+   "error": null,
+   "state": "COMPLETE",
+   "status": "found",
+   "failed": [],
+   "recovered": [],
+   "stale": [],
+   "freshness": [
+    "Wikidata: reused_from_memory",
+    "Wikipedia: reused_from_memory"
+   ],
+   "sources": [
+    "Wikidata",
+    "Wikipedia"
+   ],
+   "citation_count": 17,
+   "citation_urls": 13,
+   "claims": 0,
+   "claims_with_source": 0,
+   "list": [
+    "Nestlé",
+    "Procter & Gamble",
+    "Eat Just",
+    "Kraft Heinz",
+    "Birds Eye",
+    "Reckitt",
+    "McCormick & Company"
+   ],
+   "list_ids": [
+    "Q160746",
+    "Q212405",
+    "Q16994745",
+    "Q19681433",
+    "Q4916058",
+    "Q1190881",
+    "Q1915049"
+   ],
+   "left_out": [
+    "Dean Foods: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed."
+   ],
+   "change": "no_change",
+   "flags": []
+  },
+  {
+   "id": "rivals-toyota",
+   "category": "competitors",
+   "pass": "first",
+   "tool": "find_competitors",
+   "query": {
+    "company_name": "Toyota"
+   },
+   "country": "JP",
+   "industry": "automotive",
+   "started_at": "2026-12-20T15:15:16.263Z",
+   "ms": 25456,
+   "http": 200,
+   "is_error": false,
+   "error": null,
+   "state": "COMPLETE",
+   "status": "found",
+   "failed": [],
+   "recovered": [
+    "Wikidata: company facts (SPARQL) -> Wikidata entity API (www.wikidata.org)",
+    "Wikidata: company traits (SPARQL) -> Wikidata search index (www.wikidata.org; it keeps statements of every rank)",
+    "Wikidata: company descriptions (SPARQL) -> Wikidata search index (www.wikidata.org; it keeps statements of every rank)"
+   ],
+   "stale": [],
+   "freshness": [
+    "Wikidata: live_and_reused",
+    "Wikipedia: live_and_reused"
+   ],
+   "sources": [
+    "Wikidata",
+    "Wikipedia"
+   ],
+   "citation_count": 25,
+   "citation_urls": 16,
+   "claims": 0,
+   "claims_with_source": 0,
+   "list": [
+    "Infiniti",
+    "BMW",
+    "Ford Motor Company",
+    "General Motors",
+    "Mercedes-Benz",
+    "Mitsubishi Motors",
+    "Honda",
+    "Nissan",
+    "Isuzu",
+    "Mitsuoka Motor"
+   ],
+   "list_ids": [
+    "Q29714",
+    "Q26678",
+    "Q44294",
+    "Q81965",
+    "Q36008",
+    "Q36033",
+    "Q9584",
+    "Q20165",
+    "Q29803",
+    "Q1544189"
+   ],
+   "left_out": [
+    "Kojima Engineering: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed.",
+    "Subaru: It belongs to Toyota: Subaru → Subaru Corporation (Wikidata: Subaru: parent organisation (P749) Subaru Corporation); the"
+   ],
+   "change": "first_answer",
+   "flags": []
+  },
+  {
+   "id": "rivals-toyota",
+   "category": "competitors",
+   "pass": "repeat",
+   "tool": "find_competitors",
+   "query": {
+    "company_name": "Toyota"
+   },
+   "country": "JP",
+   "industry": "automotive",
+   "started_at": "2026-12-20T15:15:43.732Z",
+   "ms": 204,
+   "http": 200,
+   "is_error": false,
+   "error": null,
+   "state": "COMPLETE",
+   "status": "found",
+   "failed": [],
+   "recovered": [],
+   "stale": [],
+   "freshness": [
+    "Wikidata: reused_from_memory",
+    "Wikipedia: reused_from_memory"
+   ],
+   "sources": [
+    "Wikidata",
+    "Wikipedia"
+   ],
+   "citation_count": 25,
+   "citation_urls": 16,
+   "claims": 0,
+   "claims_with_source": 0,
+   "list": [
+    "Infiniti",
+    "BMW",
+    "Ford Motor Company",
+    "General Motors",
+    "Mercedes-Benz",
+    "Mitsubishi Motors",
+    "Honda",
+    "Nissan",
+    "Isuzu",
+    "Mitsuoka Motor"
+   ],
+   "list_ids": [
+    "Q29714",
+    "Q26678",
+    "Q44294",
+    "Q81965",
+    "Q36008",
+    "Q36033",
+    "Q9584",
+    "Q20165",
+    "Q29803",
+    "Q1544189"
+   ],
+   "left_out": [
+    "Kojima Engineering: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed.",
+    "Subaru: It belongs to Toyota: Subaru → Subaru Corporation (Wikidata: Subaru: parent organisation (P749) Subaru Corporation); the"
+   ],
+   "change": "no_change",
+   "flags": []
+  },
+  {
+   "id": "rivals-spotify",
+   "category": "competitors",
+   "pass": "first",
+   "tool": "find_competitors",
+   "query": {
+    "company_name": "Spotify"
+   },
+   "country": "SE",
+   "industry": "music streaming",
+   "started_at": "2026-12-20T15:15:48.957Z",
+   "ms": 21915,
+   "http": 200,
+   "is_error": false,
+   "error": null,
+   "state": "COMPLETE",
+   "status": "found",
+   "failed": [],
+   "recovered": [
+    "Wikidata: company facts (SPARQL) -> Wikidata entity API (www.wikidata.org)",
+    "Wikidata: company descriptions (SPARQL) -> Wikidata search index (www.wikidata.org; it keeps statements of every rank)",
+    "Wikidata: company traits (SPARQL) -> Wikidata search index (www.wikidata.org; it keeps statements of every rank)"
+   ],
+   "stale": [],
+   "freshness": [
+    "Wikidata: live_and_reused",
+    "Wikipedia: live_and_reused"
+   ],
+   "sources": [
+    "Wikidata",
+    "Wikipedia"
+   ],
+   "citation_count": 30,
+   "citation_urls": 29,
+   "claims": 0,
+   "claims_with_source": 0,
+   "list": [
+    "Mixcloud",
+    "Apple Music",
+    "SoundCloud",
+    "Deezer",
+    "Tidal",
+    "Anghami",
+    "Gaana"
+   ],
+   "list_ids": [
+    "Q6883832",
+    "Q20056642",
+    "Q568769",
+    "Q602243",
+    "Q19711013",
+    "Q16526979",
+    "Q17015170"
+   ],
+   "left_out": [
+    "Songza: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed.",
+    "Napster: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed.",
+    "NEVER VIBE: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed.",
+    "8tracks.com: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed.",
+    "Samsung Music Hub: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed.",
+    "TikTok Music: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed.",
+    "WOWLOUD: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed.",
+    "Napster: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed.",
+    "Soribada: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed."
+   ],
+   "change": "first_answer",
+   "flags": []
+  },
+  {
+   "id": "rivals-spotify",
+   "category": "competitors",
+   "pass": "repeat",
+   "tool": "find_competitors",
+   "query": {
+    "company_name": "Spotify"
+   },
+   "country": "SE",
+   "industry": "music streaming",
+   "started_at": "2026-12-20T15:16:12.882Z",
+   "ms": 189,
+   "http": 200,
+   "is_error": false,
+   "error": null,
+   "state": "COMPLETE",
+   "status": "found",
+   "failed": [],
+   "recovered": [],
+   "stale": [],
+   "freshness": [
+    "Wikidata: reused_from_memory",
+    "Wikipedia: reused_from_memory"
+   ],
+   "sources": [
+    "Wikidata",
+    "Wikipedia"
+   ],
+   "citation_count": 30,
+   "citation_urls": 29,
+   "claims": 0,
+   "claims_with_source": 0,
+   "list": [
+    "Mixcloud",
+    "Apple Music",
+    "SoundCloud",
+    "Deezer",
+    "Tidal",
+    "Anghami",
+    "Gaana"
+   ],
+   "list_ids": [
+    "Q6883832",
+    "Q20056642",
+    "Q568769",
+    "Q602243",
+    "Q19711013",
+    "Q16526979",
+    "Q17015170"
+   ],
+   "left_out": [
+    "Songza: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed.",
+    "Napster: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed.",
+    "NEVER VIBE: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed.",
+    "8tracks.com: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed.",
+    "Samsung Music Hub: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed.",
+    "TikTok Music: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed.",
+    "WOWLOUD: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed.",
+    "Napster: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed.",
+    "Soribada: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed."
+   ],
+   "change": "no_change",
+   "flags": []
+  },
+  {
+   "id": "rivals-grab",
+   "category": "competitors",
+   "pass": "first",
+   "tool": "find_competitors",
+   "query": {
+    "company_name": "Grab Holdings"
+   },
+   "country": "SG",
+   "industry": "ride hailing",
+   "started_at": "2026-12-20T15:16:18.087Z",
+   "ms": 204468,
+   "http": 200,
+   "is_error": false,
+   "error": null,
+   "state": "COMPLETE",
+   "status": "found",
+   "failed": [],
+   "recovered": [
+    "Wikidata: company facts (SPARQL) -> Wikidata entity API (www.wikidata.org)",
+    "Wikidata: company descriptions (SPARQL) -> Wikidata search index (www.wikidata.org; it keeps statements of every rank)",
+    "Wikidata: company traits (SPARQL) -> Wikidata search index (www.wikidata.org; it keeps statements of every rank)"
+   ],
+   "stale": [],
+   "freshness": [
+    "Wikidata: live_and_reused",
+    "Wikipedia: live_and_reused"
+   ],
+   "sources": [
+    "Wikidata",
+    "Wikipedia"
+   ],
+   "citation_count": 20,
+   "citation_urls": 18,
+   "claims": 0,
+   "claims_with_source": 0,
+   "list": [
+    "Uber",
+    "Drive.ai",
+    "InDrive",
+    "Foodpanda",
+    "Bolt",
+    "Careem"
+   ],
+   "list_ids": [
+    "Q780442",
+    "Q60741239",
+    "Q29960503",
+    "Q16981132",
+    "Q20529164",
+    "Q25112257"
+   ],
+   "left_out": [
+    "Hailo: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed."
+   ],
+   "change": "first_answer",
+   "flags": []
+  },
+  {
+   "id": "rivals-grab",
+   "category": "competitors",
+   "pass": "repeat",
+   "tool": "find_competitors",
+   "query": {
+    "company_name": "Grab Holdings"
+   },
+   "country": "SG",
+   "industry": "ride hailing",
+   "started_at": "2026-12-20T15:19:44.688Z",
+   "ms": 232,
+   "http": 200,
+   "is_error": false,
+   "error": null,
+   "state": "COMPLETE",
+   "status": "found",
+   "failed": [],
+   "recovered": [],
+   "stale": [],
+   "freshness": [
+    "Wikidata: reused_from_memory",
+    "Wikipedia: reused_from_memory"
+   ],
+   "sources": [
+    "Wikidata",
+    "Wikipedia"
+   ],
+   "citation_count": 20,
+   "citation_urls": 18,
+   "claims": 0,
+   "claims_with_source": 0,
+   "list": [
+    "Uber",
+    "Drive.ai",
+    "InDrive",
+    "Foodpanda",
+    "Bolt",
+    "Careem"
+   ],
+   "list_ids": [
+    "Q780442",
+    "Q60741239",
+    "Q29960503",
+    "Q16981132",
+    "Q20529164",
+    "Q25112257"
+   ],
+   "left_out": [
+    "Hailo: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed."
+   ],
+   "change": "no_change",
+   "flags": []
+  },
+  {
+   "id": "rivals-nestle",
+   "category": "competitors",
+   "pass": "first",
+   "tool": "find_competitors",
+   "query": {
+    "company_name": "Nestlé"
+   },
+   "country": "CH",
+   "industry": "food",
+   "started_at": "2026-12-20T15:19:49.926Z",
+   "ms": 24411,
+   "http": 200,
+   "is_error": false,
+   "error": null,
+   "state": "COMPLETE",
+   "status": "found",
+   "failed": [],
+   "recovered": [
+    "Wikidata: company traits (SPARQL) -> Wikidata search index (www.wikidata.org; it keeps statements of every rank)",
+    "Wikidata: company facts (SPARQL) -> Wikidata entity API (www.wikidata.org)"
+   ],
+   "stale": [],
+   "freshness": [
+    "Wikidata: live_and_reused",
+    "Wikipedia: live_and_reused"
+   ],
+   "sources": [
+    "Wikidata",
+    "Wikipedia"
+   ],
+   "citation_count": 9,
+   "citation_urls": 9,
+   "claims": 0,
+   "claims_with_source": 0,
+   "list": [
+    "Danone",
+    "Cailler",
+    "Ferrero",
+    "Mondelez International",
+    "Mars Inc."
+   ],
+   "list_ids": [
+    "Q329426",
+    "Q1025865",
+    "Q269792",
+    "Q12857502",
+    "Q695087"
+   ],
+   "left_out": [
+    "Peter's Chocolate: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed."
+   ],
+   "change": "first_answer",
+   "flags": []
+  },
+  {
+   "id": "rivals-nestle",
+   "category": "competitors",
+   "pass": "repeat",
+   "tool": "find_competitors",
+   "query": {
+    "company_name": "Nestlé"
+   },
+   "country": "CH",
+   "industry": "food",
+   "started_at": "2026-12-20T15:20:16.341Z",
+   "ms": 217,
+   "http": 200,
+   "is_error": false,
+   "error": null,
+   "state": "COMPLETE",
+   "status": "found",
+   "failed": [],
+   "recovered": [],
+   "stale": [],
+   "freshness": [
+    "Wikidata: reused_from_memory",
+    "Wikipedia: reused_from_memory"
+   ],
+   "sources": [
+    "Wikidata",
+    "Wikipedia"
+   ],
+   "citation_count": 9,
+   "citation_urls": 9,
+   "claims": 0,
+   "claims_with_source": 0,
+   "list": [
+    "Danone",
+    "Cailler",
+    "Ferrero",
+    "Mondelez International",
+    "Mars Inc."
+   ],
+   "list_ids": [
+    "Q329426",
+    "Q1025865",
+    "Q269792",
+    "Q12857502",
+    "Q695087"
+   ],
+   "left_out": [
+    "Peter's Chocolate: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed."
+   ],
+   "change": "no_change",
+   "flags": []
+  },
+  {
+   "id": "rivals-careem",
+   "category": "competitors",
+   "pass": "first",
+   "tool": "find_competitors",
+   "query": {
+    "company_name": "Careem"
+   },
+   "country": "AE",
+   "industry": "ride hailing",
+   "started_at": "2026-12-20T15:20:21.575Z",
+   "ms": 18171,
+   "http": 200,
+   "is_error": false,
+   "error": null,
+   "state": "COMPLETE",
+   "status": "found",
+   "failed": [],
+   "recovered": [
+    "Wikidata: company facts (SPARQL) -> Wikidata entity API (www.wikidata.org)",
+    "Wikidata: company descriptions (SPARQL) -> Wikidata search index (www.wikidata.org; it keeps statements of every rank)",
+    "Wikidata: company traits (SPARQL) -> Wikidata search index (www.wikidata.org; it keeps statements of every rank)"
+   ],
+   "stale": [],
+   "freshness": [
+    "Wikidata: live_and_reused",
+    "Wikipedia: live_and_reused"
+   ],
+   "sources": [
+    "Wikidata",
+    "Wikipedia"
+   ],
+   "citation_count": 16,
+   "citation_urls": 16,
+   "claims": 0,
+   "claims_with_source": 0,
+   "list": [
+    "Bolt",
+    "Grab",
+    "InDrive"
+   ],
+   "list_ids": [
+    "Q20529164",
+    "Q20873932",
+    "Q29960503"
+   ],
+   "left_out": [
+    "Uber: Wikipedia says it belongs to the same group as Careem.",
+    "The Abraaj Group: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed.",
+    "Hailo: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed.",
+    "Uber Eats: It belongs to Uber, which also owns Careem: Uber Eats → Uber (Wikidata: Uber Eats: owned by (P127) Uber); and Careem → U"
+   ],
+   "change": "no_change",
+   "flags": []
+  },
+  {
+   "id": "rivals-careem",
+   "category": "competitors",
+   "pass": "repeat",
+   "tool": "find_competitors",
+   "query": {
+    "company_name": "Careem"
+   },
+   "country": "AE",
+   "industry": "ride hailing",
+   "started_at": "2026-12-20T15:20:41.751Z",
+   "ms": 230,
+   "http": 200,
+   "is_error": false,
+   "error": null,
+   "state": "COMPLETE",
+   "status": "found",
+   "failed": [],
+   "recovered": [],
+   "stale": [],
+   "freshness": [
+    "Wikidata: reused_from_memory",
+    "Wikipedia: reused_from_memory"
+   ],
+   "sources": [
+    "Wikidata",
+    "Wikipedia"
+   ],
+   "citation_count": 16,
+   "citation_urls": 16,
+   "claims": 0,
+   "claims_with_source": 0,
+   "list": [
+    "Bolt",
+    "Grab",
+    "InDrive"
+   ],
+   "list_ids": [
+    "Q20529164",
+    "Q20873932",
+    "Q29960503"
+   ],
+   "left_out": [
+    "Uber: Wikipedia says it belongs to the same group as Careem.",
+    "The Abraaj Group: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed.",
+    "Hailo: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed.",
+    "Uber Eats: It belongs to Uber, which also owns Careem: Uber Eats → Uber (Wikidata: Uber Eats: owned by (P127) Uber); and Careem → U"
+   ],
+   "change": "no_change",
+   "flags": []
+  },
+  {
+   "id": "rivals-shopify",
+   "category": "competitors",
+   "pass": "first",
+   "tool": "find_competitors",
+   "query": {
+    "company_name": "Shopify"
+   },
+   "country": "CA",
+   "industry": "e-commerce software",
+   "started_at": "2026-12-20T15:20:46.992Z",
+   "ms": 20288,
+   "http": 200,
+   "is_error": false,
+   "error": null,
+   "state": "COMPLETE",
+   "status": "found",
+   "failed": [],
+   "recovered": [
+    "Wikidata: company facts (SPARQL) -> Wikidata entity API (www.wikidata.org)",
+    "Wikidata: company descriptions (SPARQL) -> Wikidata search index (www.wikidata.org; it keeps statements of every rank)",
+    "Wikidata: company traits (SPARQL) -> Wikidata search index (www.wikidata.org; it keeps statements of every rank)"
+   ],
+   "stale": [],
+   "freshness": [
+    "Wikidata: live_and_reused",
+    "Wikipedia: live_and_reused"
+   ],
+   "sources": [
+    "Wikidata",
+    "Wikipedia"
+   ],
+   "citation_count": 8,
+   "citation_urls": 8,
+   "claims": 0,
+   "claims_with_source": 0,
+   "list": [
+    "Klaviyo",
+    "Wix.com",
+    "Alibaba Group"
+   ],
+   "list_ids": [
+    "Q106631196",
+    "Q420506",
+    "Q1359568"
+   ],
+   "left_out": [],
+   "change": "first_answer",
+   "flags": []
+  },
+  {
+   "id": "rivals-shopify",
+   "category": "competitors",
+   "pass": "repeat",
+   "tool": "find_competitors",
+   "query": {
+    "company_name": "Shopify"
+   },
+   "country": "CA",
+   "industry": "e-commerce software",
+   "started_at": "2026-12-20T15:21:09.294Z",
+   "ms": 292,
+   "http": 200,
+   "is_error": false,
+   "error": null,
+   "state": "COMPLETE",
+   "status": "found",
+   "failed": [],
+   "recovered": [],
+   "stale": [],
+   "freshness": [
+    "Wikidata: reused_from_memory",
+    "Wikipedia: reused_from_memory"
+   ],
+   "sources": [
+    "Wikidata",
+    "Wikipedia"
+   ],
+   "citation_count": 8,
+   "citation_urls": 8,
+   "claims": 0,
+   "claims_with_source": 0,
+   "list": [
+    "Klaviyo",
+    "Wix.com",
+    "Alibaba Group"
+   ],
+   "list_ids": [
+    "Q106631196",
+    "Q420506",
+    "Q1359568"
+   ],
+   "left_out": [],
+   "change": "no_change",
+   "flags": []
+  },
+  {
+   "id": "rivals-heineken",
+   "category": "competitors",
+   "pass": "first",
+   "tool": "find_competitors",
+   "query": {
+    "company_name": "Heineken"
+   },
+   "country": "NL",
+   "industry": "brewing",
+   "started_at": "2026-12-20T15:21:14.592Z",
+   "ms": 20517,
+   "http": 200,
+   "is_error": false,
+   "error": null,
+   "state": "COMPLETE",
+   "status": "found",
+   "failed": [],
+   "recovered": [
+    "Wikidata: company facts (SPARQL) -> Wikidata entity API (www.wikidata.org)",
+    "Wikidata: company traits (SPARQL) -> Wikidata search index (www.wikidata.org; it keeps statements of every rank)",
+    "Wikidata: company descriptions (SPARQL) -> Wikidata search index (www.wikidata.org; it keeps statements of every rank)"
+   ],
+   "stale": [],
+   "freshness": [
+    "Wikidata: live_and_reused",
+    "Wikipedia: live_and_reused"
+   ],
+   "sources": [
+    "Wikidata",
+    "Wikipedia"
+   ],
+   "citation_count": 16,
+   "citation_urls": 14,
+   "claims": 0,
+   "claims_with_source": 0,
+   "list": [
+    "Grolsch",
+    "Royal Swinkels",
+    "FEMSA",
+    "AB InBev"
+   ],
+   "list_ids": [
+    "Q153075",
+    "Q2072541",
+    "Q1435628",
+    "Q128738"
+   ],
+   "left_out": [
+    "Foster's Group: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed."
+   ],
+   "change": "first_answer",
+   "flags": []
+  },
+  {
+   "id": "rivals-heineken",
+   "category": "competitors",
+   "pass": "repeat",
+   "tool": "find_competitors",
+   "query": {
+    "company_name": "Heineken"
+   },
+   "country": "NL",
+   "industry": "brewing",
+   "started_at": "2026-12-20T15:21:37.124Z",
+   "ms": 239,
+   "http": 200,
+   "is_error": false,
+   "error": null,
+   "state": "COMPLETE",
+   "status": "found",
+   "failed": [],
+   "recovered": [],
+   "stale": [],
+   "freshness": [
+    "Wikidata: reused_from_memory",
+    "Wikipedia: reused_from_memory"
+   ],
+   "sources": [
+    "Wikidata",
+    "Wikipedia"
+   ],
+   "citation_count": 16,
+   "citation_urls": 14,
+   "claims": 0,
+   "claims_with_source": 0,
+   "list": [
+    "Grolsch",
+    "Royal Swinkels",
+    "FEMSA",
+    "AB InBev"
+   ],
+   "list_ids": [
+    "Q153075",
+    "Q2072541",
+    "Q1435628",
+    "Q128738"
+   ],
+   "left_out": [
+    "Foster's Group: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed."
+   ],
+   "change": "no_change",
+   "flags": []
+  },
+  {
+   "id": "rivals-flipkart",
+   "category": "competitors",
+   "pass": "first",
+   "tool": "find_competitors",
+   "query": {
+    "company_name": "Flipkart"
+   },
+   "country": "IN",
+   "industry": "e-commerce",
+   "started_at": "2026-12-20T15:21:42.386Z",
+   "ms": 20632,
+   "http": 200,
+   "is_error": false,
+   "error": null,
+   "state": "COMPLETE",
+   "status": "found",
+   "failed": [],
+   "recovered": [
+    "Wikidata: company descriptions (SPARQL) -> Wikidata search index (www.wikidata.org; it keeps statements of every rank)",
+    "Wikidata: company traits (SPARQL) -> Wikidata search index (www.wikidata.org; it keeps statements of every rank)",
+    "Wikidata: company facts (SPARQL) -> Wikidata entity API (www.wikidata.org)"
+   ],
+   "stale": [],
+   "freshness": [
+    "Wikidata: live_and_reused",
+    "Wikipedia: live_and_reused"
+   ],
+   "sources": [
+    "Wikidata",
+    "Wikipedia"
+   ],
+   "citation_count": 14,
+   "citation_urls": 11,
+   "claims": 0,
+   "claims_with_source": 0,
+   "list": [
+    "Snapdeal",
+    "Amazon",
+    "Meesho"
+   ],
+   "list_ids": [
+    "Q7547283",
+    "Q3884",
+    "Q55622683"
+   ],
+   "left_out": [
+    "Future Group: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed.",
+    "HomeShop18: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed."
+   ],
+   "change": "first_answer",
+   "flags": []
+  },
+  {
+   "id": "rivals-flipkart",
+   "category": "competitors",
+   "pass": "repeat",
+   "tool": "find_competitors",
+   "query": {
+    "company_name": "Flipkart"
+   },
+   "country": "IN",
+   "industry": "e-commerce",
+   "started_at": "2026-12-20T15:22:05.030Z",
+   "ms": 196,
+   "http": 200,
+   "is_error": false,
+   "error": null,
+   "state": "COMPLETE",
+   "status": "found",
+   "failed": [],
+   "recovered": [],
+   "stale": [],
+   "freshness": [
+    "Wikidata: reused_from_memory",
+    "Wikipedia: reused_from_memory"
+   ],
+   "sources": [
+    "Wikidata",
+    "Wikipedia"
+   ],
+   "citation_count": 14,
+   "citation_urls": 11,
+   "claims": 0,
+   "claims_with_source": 0,
+   "list": [
+    "Snapdeal",
+    "Amazon",
+    "Meesho"
+   ],
+   "list_ids": [
+    "Q7547283",
+    "Q3884",
+    "Q55622683"
+   ],
+   "left_out": [
+    "Future Group: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed.",
+    "HomeShop18: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed."
+   ],
+   "change": "no_change",
+   "flags": []
+  },
+  {
+   "id": "rivals-walkers",
+   "category": "competitors",
+   "pass": "first",
+   "tool": "find_competitors",
+   "query": {
+    "company_name": "Walkers",
+    "industry": "snack food"
+   },
+   "country": "GB",
+   "industry": "snack food",
+   "started_at": "2026-12-20T15:22:10.236Z",
+   "ms": 11831,
+   "http": 200,
+   "is_error": false,
+   "error": null,
+   "state": "NO_RELIABLE_DATA",
+   "status": "none_found",
+   "failed": [],
+   "recovered": [
+    "Wikidata: company facts (SPARQL) -> Wikidata entity API (www.wikidata.org)"
+   ],
+   "stale": [],
+   "freshness": [
+    "Wikidata: live_and_reused",
+    "Wikipedia: live_and_reused"
+   ],
+   "sources": [
+    "Wikidata"
+   ],
+   "citation_count": 4,
+   "citation_urls": 3,
+   "claims": 0,
+   "claims_with_source": 0,
+   "list": [],
+   "list_ids": [],
+   "left_out": [],
+   "change": "first_answer",
+   "flags": []
+  },
+  {
+   "id": "rivals-walkers",
+   "category": "competitors",
+   "pass": "repeat",
+   "tool": "find_competitors",
+   "query": {
+    "company_name": "Walkers",
+    "industry": "snack food"
+   },
+   "country": "GB",
+   "industry": "snack food",
+   "started_at": "2026-12-20T15:22:24.080Z",
+   "ms": 214,
+   "http": 200,
+   "is_error": false,
+   "error": null,
+   "state": "NO_RELIABLE_DATA",
+   "status": "none_found",
+   "failed": [],
+   "recovered": [],
+   "stale": [],
+   "freshness": [
+    "Wikidata: reused_from_storage",
+    "Wikipedia: reused_from_memory"
+   ],
+   "sources": [
+    "Wikidata"
+   ],
+   "citation_count": 4,
+   "citation_urls": 3,
+   "claims": 0,
+   "claims_with_source": 0,
+   "list": [],
+   "list_ids": [],
+   "left_out": [],
+   "change": "no_change",
+   "flags": []
+  },
+  {
+   "id": "rivals-emirates",
+   "category": "competitors",
+   "pass": "first",
+   "tool": "find_competitors",
+   "query": {
+    "company_name": "Emirates"
+   },
+   "country": "AE",
+   "industry": "airline",
+   "started_at": "2026-12-20T15:22:29.314Z",
+   "ms": 2105,
+   "http": 200,
+   "is_error": false,
+   "error": null,
+   "state": "COMPLETE",
+   "status": "found",
+   "failed": [],
+   "recovered": [],
+   "stale": [],
+   "freshness": [
+    "Wikidata: reused_from_storage",
+    "Wikipedia: live_and_reused"
+   ],
+   "sources": [
+    "Wikidata",
+    "Wikipedia"
+   ],
+   "citation_count": 28,
+   "citation_urls": 22,
+   "claims": 0,
+   "claims_with_source": 0,
+   "list": [
+    "Qatar Airways",
+    "Etihad Airways",
+    "Air China",
+    "Singapore Airlines",
+    "China Airlines",
+    "Air France",
+    "Malaysia Airlines",
+    "flydubai",
+    "Korean Air",
+    "Philippine Airlines"
+   ],
+   "list_ids": [
+    "Q208033",
+    "Q212304",
+    "Q51747",
+    "Q32245",
+    "Q51756",
+    "Q131005",
+    "Q308952",
+    "Q1048495",
+    "Q213147",
+    "Q846910"
+   ],
+   "left_out": [
+    "Wizz Air Abu Dhabi: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed.",
+    "Eastern SkyJets: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed.",
+    "SkyLink Arabia: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed.",
+    "British Gulf International Airlines: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed.",
+    "Al Jaber Aviation: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed.",
+    "Click Airways: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed.",
+    "Jupiter Airlines: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed.",
+    "The Emirates Group: Wikipedia says it belongs to the same group as Emirates."
+   ],
+   "change": "no_change",
+   "flags": []
+  },
+  {
+   "id": "rivals-emirates",
+   "category": "competitors",
+   "pass": "repeat",
+   "tool": "find_competitors",
+   "query": {
+    "company_name": "Emirates"
+   },
+   "country": "AE",
+   "industry": "airline",
+   "started_at": "2026-12-20T15:22:33.430Z",
+   "ms": 327,
+   "http": 200,
+   "is_error": false,
+   "error": null,
+   "state": "COMPLETE",
+   "status": "found",
+   "failed": [],
+   "recovered": [],
+   "stale": [],
+   "freshness": [
+    "Wikidata: reused_from_memory",
+    "Wikipedia: reused_from_memory"
+   ],
+   "sources": [
+    "Wikidata",
+    "Wikipedia"
+   ],
+   "citation_count": 28,
+   "citation_urls": 22,
+   "claims": 0,
+   "claims_with_source": 0,
+   "list": [
+    "Qatar Airways",
+    "Etihad Airways",
+    "Air China",
+    "Singapore Airlines",
+    "China Airlines",
+    "Air France",
+    "Malaysia Airlines",
+    "flydubai",
+    "Korean Air",
+    "Philippine Airlines"
+   ],
+   "list_ids": [
+    "Q208033",
+    "Q212304",
+    "Q51747",
+    "Q32245",
+    "Q51756",
+    "Q131005",
+    "Q308952",
+    "Q1048495",
+    "Q213147",
+    "Q846910"
+   ],
+   "left_out": [
+    "Wizz Air Abu Dhabi: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed.",
+    "Eastern SkyJets: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed.",
+    "SkyLink Arabia: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed.",
+    "British Gulf International Airlines: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed.",
+    "Al Jaber Aviation: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed.",
+    "Click Airways: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed.",
+    "Jupiter Airlines: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed.",
+    "The Emirates Group: Wikipedia says it belongs to the same group as Emirates."
+   ],
+   "change": "no_change",
+   "flags": []
+  },
+  {
+   "id": "rivals-bmw",
+   "category": "competitors",
+   "pass": "first",
+   "tool": "find_competitors",
+   "query": {
+    "company_name": "BMW"
+   },
+   "country": "DE",
+   "industry": "automotive",
+   "started_at": "2026-12-20T15:22:38.766Z",
+   "ms": 22868,
+   "http": 200,
+   "is_error": false,
+   "error": null,
+   "state": "COMPLETE",
+   "status": "found",
+   "failed": [],
+   "recovered": [
+    "Wikidata: company descriptions (SPARQL) -> Wikidata search index (www.wikidata.org; it keeps statements of every rank)",
+    "Wikidata: company facts (SPARQL) -> Wikidata entity API (www.wikidata.org)"
+   ],
+   "stale": [],
+   "freshness": [
+    "Wikidata: live_and_reused",
+    "Wikipedia: live_and_reused"
+   ],
+   "sources": [
+    "Wikidata",
+    "Wikipedia"
+   ],
+   "citation_count": 30,
+   "citation_urls": 23,
+   "claims": 0,
+   "claims_with_source": 0,
+   "list": [
+    "Mercedes-Benz Group",
+    "Audi AG",
+    "Porsche",
+    "Opel",
+    "Avtotor",
+    "Ford Germany",
+    "Volkswagen",
+    "Ruf Automobile",
+    "smart",
+    "Abt Sportsline"
+   ],
+   "list_ids": [
+    "Q27530",
+    "Q23317",
+    "Q40993",
+    "Q40966",
+    "Q202969",
+    "Q571943",
+    "Q246",
+    "Q559608",
+    "Q156490",
+    "Q202468"
+   ],
+   "left_out": [
+    "Isdera: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed.",
+    "Martin Motors: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed.",
+    "Alex von Falkenhausen Motorenbau: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed.",
+    "Loremo: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed.",
+    "Brütsch: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed.",
+    "Edelsbrunner Automobile München: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed.",
+    "Argus Motoren: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed."
+   ],
+   "change": "no_change",
+   "flags": []
+  },
+  {
+   "id": "rivals-bmw",
+   "category": "competitors",
+   "pass": "repeat",
+   "tool": "find_competitors",
+   "query": {
+    "company_name": "BMW"
+   },
+   "country": "DE",
+   "industry": "automotive",
+   "started_at": "2026-12-20T15:23:03.649Z",
+   "ms": 235,
+   "http": 200,
+   "is_error": false,
+   "error": null,
+   "state": "COMPLETE",
+   "status": "found",
+   "failed": [],
+   "recovered": [],
+   "stale": [],
+   "freshness": [
+    "Wikidata: reused_from_memory",
+    "Wikipedia: reused_from_memory"
+   ],
+   "sources": [
+    "Wikidata",
+    "Wikipedia"
+   ],
+   "citation_count": 30,
+   "citation_urls": 23,
+   "claims": 0,
+   "claims_with_source": 0,
+   "list": [
+    "Mercedes-Benz Group",
+    "Audi AG",
+    "Porsche",
+    "Opel",
+    "Avtotor",
+    "Ford Germany",
+    "Volkswagen",
+    "Ruf Automobile",
+    "smart",
+    "Abt Sportsline"
+   ],
+   "list_ids": [
+    "Q27530",
+    "Q23317",
+    "Q40993",
+    "Q40966",
+    "Q202969",
+    "Q571943",
+    "Q246",
+    "Q559608",
+    "Q156490",
+    "Q202468"
+   ],
+   "left_out": [
+    "Isdera: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed.",
+    "Martin Motors: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed.",
+    "Alex von Falkenhausen Motorenbau: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed.",
+    "Loremo: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed.",
+    "Brütsch: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed.",
+    "Edelsbrunner Automobile München: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed.",
+    "Argus Motoren: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed."
+   ],
+   "change": "no_change",
+   "flags": []
+  },
+  {
+   "id": "rivals-pepsico",
+   "category": "competitors",
+   "pass": "first",
+   "tool": "find_competitors",
+   "query": {
+    "company_name": "PepsiCo"
+   },
+   "country": "US",
+   "industry": "food and drink",
+   "started_at": "2026-12-20T15:23:08.916Z",
+   "ms": 19806,
+   "http": 200,
+   "is_error": false,
+   "error": null,
+   "state": "COMPLETE",
+   "status": "found",
+   "failed": [],
+   "recovered": [
+    "Wikidata: company facts (SPARQL) -> Wikidata entity API (www.wikidata.org)",
+    "Wikidata: company descriptions (SPARQL) -> Wikidata search index (www.wikidata.org; it keeps statements of every rank)"
+   ],
+   "stale": [],
+   "freshness": [
+    "Wikidata: live_and_reused",
+    "Wikipedia: live_and_reused"
+   ],
+   "sources": [
+    "Wikidata",
+    "Wikipedia"
+   ],
+   "citation_count": 11,
+   "citation_urls": 11,
+   "claims": 0,
+   "claims_with_source": 0,
+   "list": [
+    "The Coca-Cola Company",
+    "Monster Beverage",
+    "Keurig Dr Pepper"
+   ],
+   "list_ids": [
+    "Q3295867",
+    "Q1945295",
+    "Q3116111"
+   ],
+   "left_out": [
+    "Sabritas: Wikipedia says it belongs to the same group as PepsiCo.",
+    "Kellogg's: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed.",
+    "Kraft Foods Group: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed.",
+    "Dean Foods: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed."
+   ],
+   "change": "no_change",
+   "flags": []
+  },
+  {
+   "id": "rivals-pepsico",
+   "category": "competitors",
+   "pass": "repeat",
+   "tool": "find_competitors",
+   "query": {
+    "company_name": "PepsiCo"
+   },
+   "country": "US",
+   "industry": "food and drink",
+   "started_at": "2026-12-20T15:23:30.744Z",
+   "ms": 200,
+   "http": 200,
+   "is_error": false,
+   "error": null,
+   "state": "COMPLETE",
+   "status": "found",
+   "failed": [],
+   "recovered": [],
+   "stale": [],
+   "freshness": [
+    "Wikidata: reused_from_memory",
+    "Wikipedia: reused_from_memory"
+   ],
+   "sources": [
+    "Wikidata",
+    "Wikipedia"
+   ],
+   "citation_count": 11,
+   "citation_urls": 11,
+   "claims": 0,
+   "claims_with_source": 0,
+   "list": [
+    "The Coca-Cola Company",
+    "Monster Beverage",
+    "Keurig Dr Pepper"
+   ],
+   "list_ids": [
+    "Q3295867",
+    "Q1945295",
+    "Q3116111"
+   ],
+   "left_out": [
+    "Sabritas: Wikipedia says it belongs to the same group as PepsiCo.",
+    "Kellogg's: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed.",
+    "Kraft Foods Group: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed.",
+    "Dean Foods: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed."
+   ],
+   "change": "no_change",
+   "flags": []
+  },
+  {
+   "id": "rivals-fedex",
+   "category": "competitors",
+   "pass": "first",
+   "tool": "find_competitors",
+   "query": {
+    "company_name": "FedEx"
+   },
+   "country": "US",
+   "industry": "logistics",
+   "started_at": "2026-12-20T15:23:35.948Z",
+   "ms": 4414,
+   "http": 200,
+   "is_error": false,
+   "error": null,
+   "state": "COMPLETE",
+   "status": "found",
+   "failed": [],
+   "recovered": [],
+   "stale": [],
+   "freshness": [
+    "Wikidata: live_and_reused",
+    "Wikipedia: live_and_reused"
+   ],
+   "sources": [
+    "Wikidata",
+    "Wikipedia"
+   ],
+   "citation_count": 17,
+   "citation_urls": 16,
+   "claims": 0,
+   "claims_with_source": 0,
+   "list": [
+    "United Parcel Service",
+    "DHL",
+    "XPO, Inc.",
+    "Flexport",
+    "OnTrac",
+    "Ryder",
+    "Expeditors International",
+    "Saia"
+   ],
+   "list_ids": [
+    "Q155026",
+    "Q489815",
+    "Q8042415",
+    "Q23016856",
+    "Q18154269",
+    "Q2178198",
+    "Q1384324",
+    "Q7399844"
+   ],
+   "left_out": [
+    "Celadon Group: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed.",
+    "Consolidated Freightways: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed.",
+    "Roadway Express: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed.",
+    "Central Freight Lines: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed.",
+    "OnTrac Logistics, Inc.: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed."
+   ],
+   "change": "no_change",
+   "flags": []
+  },
+  {
+   "id": "rivals-fedex",
+   "category": "competitors",
+   "pass": "repeat",
+   "tool": "find_competitors",
+   "query": {
+    "company_name": "FedEx"
+   },
+   "country": "US",
+   "industry": "logistics",
+   "started_at": "2026-12-20T15:23:42.367Z",
+   "ms": 233,
+   "http": 200,
+   "is_error": false,
+   "error": null,
+   "state": "COMPLETE",
+   "status": "found",
+   "failed": [],
+   "recovered": [],
+   "stale": [],
+   "freshness": [
+    "Wikidata: reused_from_memory",
+    "Wikipedia: reused_from_memory"
+   ],
+   "sources": [
+    "Wikidata",
+    "Wikipedia"
+   ],
+   "citation_count": 17,
+   "citation_urls": 16,
+   "claims": 0,
+   "claims_with_source": 0,
+   "list": [
+    "United Parcel Service",
+    "DHL",
+    "XPO, Inc.",
+    "Flexport",
+    "OnTrac",
+    "Ryder",
+    "Expeditors International",
+    "Saia"
+   ],
+   "list_ids": [
+    "Q155026",
+    "Q489815",
+    "Q8042415",
+    "Q23016856",
+    "Q18154269",
+    "Q2178198",
+    "Q1384324",
+    "Q7399844"
+   ],
+   "left_out": [
+    "Celadon Group: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed.",
+    "Consolidated Freightways: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed.",
+    "Roadway Express: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed.",
+    "Central Freight Lines: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed.",
+    "OnTrac Logistics, Inc.: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed."
+   ],
+   "change": "no_change",
+   "flags": []
+  },
+  {
+   "id": "market-airline-ae",
+   "category": "market",
+   "pass": "first",
+   "tool": "analyse_market",
+   "query": {
+    "industry": "airline",
+    "country": "AE"
+   },
+   "country": "AE",
+   "industry": "airline",
+   "started_at": "2026-12-20T15:23:47.616Z",
+   "ms": 1231,
+   "http": 200,
+   "is_error": false,
+   "error": null,
+   "state": "COMPLETE",
+   "status": null,
+   "failed": [],
+   "recovered": [],
+   "stale": [],
+   "freshness": [
+    "Wikidata: live_and_reused",
+    "Wikipedia: live_and_reused",
+    "World Bank: live"
+   ],
+   "sources": [
+    "World Bank Open Data",
+    "Wikidata",
+    "Wikipedia"
+   ],
+   "citation_count": 26,
+   "citation_urls": 26,
+   "claims": 0,
+   "claims_with_source": 0,
+   "list": [
+    "Emirates",
+    "Etihad Airways",
+    "flydubai",
+    "Air Arabia",
+    "Emirates SkyCargo",
+    "Rotana Jet",
+    "Presidential Flight (UAE)",
+    "Aerovista",
+    "Dubai Royal Air Wing",
+    "Maximus Air Cargo"
+   ],
+   "list_ids": [
+    "Q180432",
+    "Q212304",
+    "Q1048495",
+    "Q406798",
+    "Q1317487",
+    "Q4845484",
+    "Q4670122",
+    "Q247886",
+    "Q5310603",
+    "Q1530024"
+   ],
+   "left_out": [],
+   "change": null,
+   "flags": []
+  },
+  {
+   "id": "market-airline-ae",
+   "category": "market",
+   "pass": "repeat",
+   "tool": "analyse_market",
+   "query": {
+    "industry": "airline",
+    "country": "AE"
+   },
+   "country": "AE",
+   "industry": "airline",
+   "started_at": "2026-12-20T15:23:50.857Z",
+   "ms": 170,
+   "http": 200,
+   "is_error": false,
+   "error": null,
+   "state": "COMPLETE",
+   "status": null,
+   "failed": [],
+   "recovered": [],
+   "stale": [],
+   "freshness": [
+    "Wikidata: reused_from_memory",
+    "Wikipedia: reused_from_memory",
+    "World Bank: reused_from_memory"
+   ],
+   "sources": [
+    "World Bank Open Data",
+    "Wikidata",
+    "Wikipedia"
+   ],
+   "citation_count": 26,
+   "citation_urls": 26,
+   "claims": 0,
+   "claims_with_source": 0,
+   "list": [
+    "Emirates",
+    "Etihad Airways",
+    "flydubai",
+    "Air Arabia",
+    "Emirates SkyCargo",
+    "Rotana Jet",
+    "Presidential Flight (UAE)",
+    "Aerovista",
+    "Dubai Royal Air Wing",
+    "Maximus Air Cargo"
+   ],
+   "list_ids": [
+    "Q180432",
+    "Q212304",
+    "Q1048495",
+    "Q406798",
+    "Q1317487",
+    "Q4845484",
+    "Q4670122",
+    "Q247886",
+    "Q5310603",
+    "Q1530024"
+   ],
+   "left_out": [],
+   "change": null,
+   "flags": []
+  },
+  {
+   "id": "market-software-de",
+   "category": "market",
+   "pass": "first",
+   "tool": "analyse_market",
+   "query": {
+    "industry": "software",
+    "country": "DE"
+   },
+   "country": "DE",
+   "industry": "software",
+   "started_at": "2026-12-20T15:23:56.034Z",
+   "ms": 17524,
+   "http": 200,
+   "is_error": false,
+   "error": null,
+   "state": "COMPLETE",
+   "status": null,
+   "failed": [],
+   "recovered": [
+    "Wikidata: company descriptions (SPARQL) -> Wikidata search index (www.wikidata.org; it keeps statements of every rank)"
+   ],
+   "stale": [],
+   "freshness": [
+    "Wikidata: live_and_reused",
+    "Wikipedia: live_and_reused",
+    "World Bank: live"
+   ],
+   "sources": [
+    "World Bank Open Data",
+    "Wikidata"
+   ],
+   "citation_count": 19,
+   "citation_urls": 19,
+   "claims": 0,
+   "claims_with_source": 0,
+   "list": [
+    "SAP",
+    "Crytek",
+    "Wolters Kluwer",
+    "Avira",
+    "Steinberg",
+    "Deep Silver",
+    "Ubisoft Blue Byte",
+    "Gameforge",
+    "InnoGames",
+    "Nero Inc"
+   ],
+   "list_ids": [
+    "Q552581",
+    "Q164716",
+    "Q249798",
+    "Q468381",
+    "Q686292",
+    "Q553658",
+    "Q107257663",
+    "Q287560",
+    "Q673888",
+    "Q705891"
+   ],
+   "left_out": [],
+   "change": null,
+   "flags": []
+  },
+  {
+   "id": "market-software-de",
+   "category": "market",
+   "pass": "repeat",
+   "tool": "analyse_market",
+   "query": {
+    "industry": "software",
+    "country": "DE"
+   },
+   "country": "DE",
+   "industry": "software",
+   "started_at": "2026-12-20T15:24:15.565Z",
+   "ms": 189,
+   "http": 200,
+   "is_error": false,
+   "error": null,
+   "state": "COMPLETE",
+   "status": null,
+   "failed": [],
+   "recovered": [],
+   "stale": [],
+   "freshness": [
+    "Wikidata: reused_from_memory",
+    "Wikipedia: reused_from_memory",
+    "World Bank: reused_from_memory"
+   ],
+   "sources": [
+    "World Bank Open Data",
+    "Wikidata"
+   ],
+   "citation_count": 19,
+   "citation_urls": 19,
+   "claims": 0,
+   "claims_with_source": 0,
+   "list": [
+    "SAP",
+    "Crytek",
+    "Wolters Kluwer",
+    "Avira",
+    "Steinberg",
+    "Deep Silver",
+    "Ubisoft Blue Byte",
+    "Gameforge",
+    "InnoGames",
+    "Nero Inc"
+   ],
+   "list_ids": [
+    "Q552581",
+    "Q164716",
+    "Q249798",
+    "Q468381",
+    "Q686292",
+    "Q553658",
+    "Q107257663",
+    "Q287560",
+    "Q673888",
+    "Q705891"
+   ],
+   "left_out": [],
+   "change": null,
+   "flags": []
+  },
+  {
+   "id": "market-food-delivery-in",
+   "category": "market",
+   "pass": "first",
+   "tool": "analyse_market",
+   "query": {
+    "industry": "food delivery",
+    "country": "IN"
+   },
+   "country": "IN",
+   "industry": "food delivery",
+   "started_at": "2026-12-20T15:24:20.760Z",
+   "ms": 10579,
+   "http": 200,
+   "is_error": false,
+   "error": null,
+   "state": "COMPLETE",
+   "status": null,
+   "failed": [],
+   "recovered": [
+    "Wikidata: company descriptions (SPARQL) -> Wikidata search index (www.wikidata.org; it keeps statements of every rank)"
+   ],
+   "stale": [],
+   "freshness": [
+    "Wikidata: live_and_reused",
+    "Wikipedia: live_and_reused",
+    "World Bank: live"
+   ],
+   "sources": [
+    "World Bank Open Data",
+    "Wikidata"
+   ],
+   "citation_count": 11,
+   "citation_urls": 11,
+   "claims": 0,
+   "claims_with_source": 0,
+   "list": [
+    "Swiggy",
+    "Accesco Living"
+   ],
+   "list_ids": [
+    "Q65944364",
+    "Q137661216"
+   ],
+   "left_out": [],
+   "change": null,
+   "flags": []
+  },
+  {
+   "id": "market-food-delivery-in",
+   "category": "market",
+   "pass": "repeat",
+   "tool": "analyse_market",
+   "query": {
+    "industry": "food delivery",
+    "country": "IN"
+   },
+   "country": "IN",
+   "industry": "food delivery",
+   "started_at": "2026-12-20T15:24:33.347Z",
+   "ms": 163,
+   "http": 200,
+   "is_error": false,
+   "error": null,
+   "state": "COMPLETE",
+   "status": null,
+   "failed": [],
+   "recovered": [],
+   "stale": [],
+   "freshness": [
+    "Wikidata: reused_from_memory",
+    "Wikipedia: reused_from_memory",
+    "World Bank: reused_from_memory"
+   ],
+   "sources": [
+    "World Bank Open Data",
+    "Wikidata"
+   ],
+   "citation_count": 11,
+   "citation_urls": 11,
+   "claims": 0,
+   "claims_with_source": 0,
+   "list": [
+    "Swiggy",
+    "Accesco Living"
+   ],
+   "list_ids": [
+    "Q65944364",
+    "Q137661216"
+   ],
+   "left_out": [],
+   "change": null,
+   "flags": []
+  },
+  {
+   "id": "market-telecom-gb",
+   "category": "market",
+   "pass": "first",
+   "tool": "analyse_market",
+   "query": {
+    "industry": "telecommunications",
+    "country": "GB"
+   },
+   "country": "GB",
+   "industry": "telecommunications",
+   "started_at": "2026-12-20T15:24:38.511Z",
+   "ms": 15281,
+   "http": 200,
+   "is_error": false,
+   "error": null,
+   "state": "COMPLETE",
+   "status": null,
+   "failed": [],
+   "recovered": [
+    "Wikidata: company descriptions (SPARQL) -> Wikidata search index (www.wikidata.org; it keeps statements of every rank)"
+   ],
+   "stale": [],
+   "freshness": [
+    "Wikidata: live_and_reused",
+    "Wikipedia: live_and_reused",
+    "World Bank: live"
+   ],
+   "sources": [
+    "World Bank Open Data",
+    "Wikidata",
+    "Wikipedia"
+   ],
+   "citation_count": 21,
+   "citation_urls": 21,
+   "claims": 0,
+   "claims_with_source": 0,
+   "list": [
+    "Reuters",
+    "Vodafone",
+    "Virgin Group",
+    "BT Group",
+    "Virgin Media",
+    "Ofcom",
+    "O2",
+    "Lebara Group",
+    "Lyca Mobile",
+    "Colt Technology Services"
+   ],
+   "list_ids": [
+    "Q130879",
+    "Q122141",
+    "Q494917",
+    "Q593786",
+    "Q1199764",
+    "Q1529532",
+    "Q1759255",
+    "Q2428816",
+    "Q2357706",
+    "Q567477"
+   ],
+   "left_out": [],
+   "change": null,
+   "flags": []
+  },
+  {
+   "id": "market-telecom-gb",
+   "category": "market",
+   "pass": "repeat",
+   "tool": "analyse_market",
+   "query": {
+    "industry": "telecommunications",
+    "country": "GB"
+   },
+   "country": "GB",
+   "industry": "telecommunications",
+   "started_at": "2026-12-20T15:24:55.806Z",
+   "ms": 240,
+   "http": 200,
+   "is_error": false,
+   "error": null,
+   "state": "COMPLETE",
+   "status": null,
+   "failed": [],
+   "recovered": [],
+   "stale": [],
+   "freshness": [
+    "Wikidata: reused_from_memory",
+    "Wikipedia: reused_from_memory",
+    "World Bank: reused_from_memory"
+   ],
+   "sources": [
+    "World Bank Open Data",
+    "Wikidata",
+    "Wikipedia"
+   ],
+   "citation_count": 21,
+   "citation_urls": 21,
+   "claims": 0,
+   "claims_with_source": 0,
+   "list": [
+    "Reuters",
+    "Vodafone",
+    "Virgin Group",
+    "BT Group",
+    "Virgin Media",
+    "Ofcom",
+    "O2",
+    "Lebara Group",
+    "Lyca Mobile",
+    "Colt Technology Services"
+   ],
+   "list_ids": [
+    "Q130879",
+    "Q122141",
+    "Q494917",
+    "Q593786",
+    "Q1199764",
+    "Q1529532",
+    "Q1759255",
+    "Q2428816",
+    "Q2357706",
+    "Q567477"
+   ],
+   "left_out": [],
+   "change": null,
+   "flags": []
+  },
+  {
+   "id": "market-retail-br",
+   "category": "market",
+   "pass": "first",
+   "tool": "analyse_market",
+   "query": {
+    "industry": "retail",
+    "country": "BR"
+   },
+   "country": "BR",
+   "industry": "retail",
+   "started_at": "2026-12-20T15:25:01.053Z",
+   "ms": 75,
+   "http": null,
+   "is_error": true,
+   "error": "fetch failed",
+   "state": null,
+   "status": null,
+   "failed": [],
+   "recovered": [],
+   "stale": [],
+   "freshness": [],
+   "sources": [],
+   "citation_count": 0,
+   "citation_urls": 0,
+   "claims": 0,
+   "claims_with_source": 0,
+   "list": null,
+   "list_ids": null,
+   "left_out": [],
+   "change": null,
+   "flags": [
+    "error"
+   ]
+  },
+  {
+   "id": "market-retail-br",
+   "category": "market",
+   "pass": "repeat",
+   "tool": "analyse_market",
+   "query": {
+    "industry": "retail",
+    "country": "BR"
+   },
+   "country": "BR",
+   "industry": "retail",
+   "started_at": "2026-12-20T15:25:03.144Z",
+   "ms": 20,
+   "http": null,
+   "is_error": true,
+   "error": "fetch failed",
+   "state": null,
+   "status": null,
+   "failed": [],
+   "recovered": [],
+   "stale": [],
+   "freshness": [],
+   "sources": [],
+   "citation_count": 0,
+   "citation_urls": 0,
+   "claims": 0,
+   "claims_with_source": 0,
+   "list": null,
+   "list_ids": null,
+   "left_out": [],
+   "change": null,
+   "flags": [
+    "error"
+   ]
+  },
+  {
+   "id": "research-ecommerce-id",
+   "category": "research",
+   "pass": "first",
+   "tool": "research_question",
+   "query": {
+    "question": "How big is the e-commerce market in Indonesia?",
+    "country": "ID",
+    "industry": "e-commerce"
+   },
+   "country": "ID",
+   "industry": "e-commerce",
+   "started_at": "2026-12-20T15:25:08.168Z",
+   "ms": 1423,
+   "http": 200,
+   "is_error": false,
+   "error": null,
+   "state": "NO_RELIABLE_DATA",
+   "status": "insufficient_evidence",
+   "failed": [],
+   "recovered": [],
+   "stale": [],
+   "freshness": [
+    "ILOSTAT: live",
+    "IMF World Economic Outlook: live",
+    "World Bank: live"
+   ],
+   "sources": [
+    "World Bank Open Data",
+    "IMF World Economic Outlook",
+    "ILOSTAT"
+   ],
+   "citation_count": 19,
+   "citation_urls": 13,
+   "claims": 12,
+   "claims_with_source": 12,
+   "list": null,
+   "list_ids": null,
+   "left_out": [],
+   "change": null,
+   "flags": []
+  },
+  {
+   "id": "research-ecommerce-id",
+   "category": "research",
+   "pass": "repeat",
+   "tool": "research_question",
+   "query": {
+    "question": "How big is the e-commerce market in Indonesia?",
+    "country": "ID",
+    "industry": "e-commerce"
+   },
+   "country": "ID",
+   "industry": "e-commerce",
+   "started_at": "2026-12-20T15:25:11.602Z",
+   "ms": 226,
+   "http": 200,
+   "is_error": false,
+   "error": null,
+   "state": "NO_RELIABLE_DATA",
+   "status": "insufficient_evidence",
+   "failed": [],
+   "recovered": [],
+   "stale": [],
+   "freshness": [
+    "ILOSTAT: reused_from_memory",
+    "IMF World Economic Outlook: reused_from_memory",
+    "World Bank: reused_from_memory"
+   ],
+   "sources": [
+    "World Bank Open Data",
+    "IMF World Economic Outlook",
+    "ILOSTAT"
+   ],
+   "citation_count": 19,
+   "citation_urls": 13,
+   "claims": 12,
+   "claims_with_source": 12,
+   "list": null,
+   "list_ids": null,
+   "left_out": [],
+   "change": null,
+   "flags": []
+  },
+  {
+   "id": "research-vietnam-growth",
+   "category": "research",
+   "pass": "first",
+   "tool": "research_question",
+   "query": {
+    "question": "How fast did Vietnam's economy grow in 2023?",
+    "country": "VN"
+   },
+   "country": "VN",
+   "industry": null,
+   "started_at": "2026-12-20T15:25:16.847Z",
+   "ms": 1859,
+   "http": 200,
+   "is_error": false,
+   "error": null,
+   "state": "CONFLICTING",
+   "status": "evidence_found",
+   "failed": [],
+   "recovered": [],
+   "stale": [],
+   "freshness": [
+    "ILOSTAT: live",
+    "IMF World Economic Outlook: live",
+    "World Bank: live"
+   ],
+   "sources": [
+    "World Bank Open Data",
+    "IMF World Economic Outlook",
+    "ILOSTAT"
+   ],
+   "citation_count": 12,
+   "citation_urls": 12,
+   "claims": 6,
+   "claims_with_source": 6,
+   "list": null,
+   "list_ids": null,
+   "left_out": [],
+   "change": null,
+   "flags": []
+  },
+  {
+   "id": "research-vietnam-growth",
+   "category": "research",
+   "pass": "repeat",
+   "tool": "research_question",
+   "query": {
+    "question": "How fast did Vietnam's economy grow in 2023?",
+    "country": "VN"
+   },
+   "country": "VN",
+   "industry": null,
+   "started_at": "2026-12-20T15:25:20.723Z",
+   "ms": 195,
+   "http": 200,
+   "is_error": false,
+   "error": null,
+   "state": "CONFLICTING",
+   "status": "evidence_found",
+   "failed": [],
+   "recovered": [],
+   "stale": [],
+   "freshness": [
+    "ILOSTAT: reused_from_memory",
+    "IMF World Economic Outlook: reused_from_memory",
+    "World Bank: reused_from_memory"
+   ],
+   "sources": [
+    "World Bank Open Data",
+    "IMF World Economic Outlook",
+    "ILOSTAT"
+   ],
+   "citation_count": 12,
+   "citation_urls": 12,
+   "claims": 6,
+   "claims_with_source": 6,
+   "list": null,
+   "list_ids": null,
+   "left_out": [],
+   "change": null,
+   "flags": []
+  },
+  {
+   "id": "research-spotify-rivals",
+   "category": "research",
+   "pass": "first",
+   "tool": "research_question",
+   "query": {
+    "question": "Who are Spotify's main competitors?",
+    "company": "Spotify"
+   },
+   "country": "SE",
+   "industry": "music streaming",
+   "started_at": "2026-12-20T15:25:25.927Z",
+   "ms": 10973,
+   "http": 200,
+   "is_error": false,
+   "error": null,
+   "state": "COMPLETE",
+   "status": "evidence_found",
+   "failed": [],
+   "recovered": [
+    "Wikidata: company facts (SPARQL) -> Wikidata entity API (www.wikidata.org)",
+    "Wikidata: company details (SPARQL) -> Wikidata entity API (www.wikidata.org)",
+    "Wikidata: company descriptions (SPARQL) -> Wikidata search index (www.wikidata.org; it keeps statements of every rank)",
+    "Wikidata: company traits (SPARQL) -> Wikidata search index (www.wikidata.org; it keeps statements of every rank)"
+   ],
+   "stale": [],
+   "freshness": [
+    "SEC EDGAR: live",
+    "Wikidata: live_and_reused",
+    "Wikipedia: live_and_reused"
+   ],
+   "sources": [
+    "Wikidata",
+    "Wikipedia"
+   ],
+   "citation_count": 12,
+   "citation_urls": 12,
+   "claims": 12,
+   "claims_with_source": 12,
+   "list": null,
+   "list_ids": null,
+   "left_out": [],
+   "change": null,
+   "flags": []
+  },
+  {
+   "id": "research-spotify-rivals",
+   "category": "research",
+   "pass": "repeat",
+   "tool": "research_question",
+   "query": {
+    "question": "Who are Spotify's main competitors?",
+    "company": "Spotify"
+   },
+   "country": "SE",
+   "industry": "music streaming",
+   "started_at": "2026-12-20T15:25:38.912Z",
+   "ms": 489,
+   "http": 200,
+   "is_error": false,
+   "error": null,
+   "state": "COMPLETE",
+   "status": "evidence_found",
+   "failed": [],
+   "recovered": [],
+   "stale": [],
+   "freshness": [
+    "SEC EDGAR: reused_from_memory",
+    "Wikidata: reused_from_memory",
+    "Wikipedia: reused_from_memory"
+   ],
+   "sources": [
+    "Wikidata",
+    "Wikipedia"
+   ],
+   "citation_count": 12,
+   "citation_urls": 12,
+   "claims": 12,
+   "claims_with_source": 12,
+   "list": null,
+   "list_ids": null,
+   "left_out": [],
+   "change": null,
+   "flags": []
+  },
+  {
+   "id": "financials-microsoft",
+   "category": "financials",
+   "pass": "first",
+   "tool": "company_financials",
+   "query": {
+    "company_name": "Microsoft",
+    "period": "2023"
+   },
+   "country": "US",
+   "industry": "software",
+   "started_at": "2026-12-20T15:25:44.409Z",
+   "ms": 13269,
+   "http": 200,
+   "is_error": false,
+   "error": null,
+   "state": "COMPLETE",
+   "status": "found",
+   "failed": [],
+   "recovered": [
+    "Wikidata: company facts (SPARQL) -> Wikidata entity API (www.wikidata.org)",
+    "Wikidata: company details (SPARQL) -> Wikidata entity API (www.wikidata.org)"
+   ],
+   "stale": [],
+   "freshness": [
+    "SEC EDGAR: live_and_reused",
+    "Wikidata: live_and_reused",
+    "Wikipedia: live_and_reused"
+   ],
+   "sources": [
+    "SEC EDGAR"
+   ],
+   "citation_count": 4,
+   "citation_urls": 2,
+   "claims": 4,
+   "claims_with_source": 4,
+   "list": null,
+   "list_ids": null,
+   "left_out": [],
+   "change": null,
+   "flags": []
+  },
+  {
+   "id": "financials-microsoft",
+   "category": "financials",
+   "pass": "repeat",
+   "tool": "company_financials",
+   "query": {
+    "company_name": "Microsoft",
+    "period": "2023"
+   },
+   "country": "US",
+   "industry": "software",
+   "started_at": "2026-12-20T15:25:59.689Z",
+   "ms": 183,
+   "http": 200,
+   "is_error": false,
+   "error": null,
+   "state": "COMPLETE",
+   "status": "found",
+   "failed": [],
+   "recovered": [],
+   "stale": [],
+   "freshness": [
+    "SEC EDGAR: reused_from_memory",
+    "Wikidata: reused_from_memory",
+    "Wikipedia: reused_from_memory"
+   ],
+   "sources": [
+    "SEC EDGAR"
+   ],
+   "citation_count": 4,
+   "citation_urls": 2,
+   "claims": 4,
+   "claims_with_source": 4,
+   "list": null,
+   "list_ids": null,
+   "left_out": [],
+   "change": null,
+   "flags": []
+  },
+  {
+   "id": "financials-netflix",
+   "category": "financials",
+   "pass": "first",
+   "tool": "company_financials",
+   "query": {
+    "company_name": "Netflix",
+    "period": "2023"
+   },
+   "country": "US",
+   "industry": "streaming",
+   "started_at": "2026-12-20T15:26:04.879Z",
+   "ms": 1739,
+   "http": 200,
+   "is_error": false,
+   "error": null,
+   "state": "COMPLETE",
+   "status": "found",
+   "failed": [],
+   "recovered": [],
+   "stale": [],
+   "freshness": [
+    "SEC EDGAR: live_and_reused",
+    "Wikidata: reused_from_storage",
+    "Wikipedia: live_and_reused"
+   ],
+   "sources": [
+    "SEC EDGAR"
+   ],
+   "citation_count": 4,
+   "citation_urls": 2,
+   "claims": 4,
+   "claims_with_source": 4,
+   "list": null,
+   "list_ids": null,
+   "left_out": [],
+   "change": null,
+   "flags": []
+  },
+  {
+   "id": "financials-netflix",
+   "category": "financials",
+   "pass": "repeat",
+   "tool": "company_financials",
+   "query": {
+    "company_name": "Netflix",
+    "period": "2023"
+   },
+   "country": "US",
+   "industry": "streaming",
+   "started_at": "2026-12-20T15:26:08.622Z",
+   "ms": 566,
+   "http": 200,
+   "is_error": false,
+   "error": null,
+   "state": "COMPLETE",
+   "status": "found",
+   "failed": [],
+   "recovered": [],
+   "stale": [],
+   "freshness": [
+    "SEC EDGAR: reused_from_memory",
+    "Wikidata: reused_from_memory",
+    "Wikipedia: reused_from_memory"
+   ],
+   "sources": [
+    "SEC EDGAR"
+   ],
+   "citation_count": 4,
+   "citation_urls": 2,
+   "claims": 4,
+   "claims_with_source": 4,
+   "list": null,
+   "list_ids": null,
+   "left_out": [],
+   "change": null,
+   "flags": []
+  },
+  {
+   "id": "compare-uber-lyft",
+   "category": "comparison",
+   "pass": "first",
+   "tool": "compare_companies",
+   "query": {
+    "company_names": [
+     "Uber",
+     "Lyft"
+    ]
+   },
+   "country": "US",
+   "industry": "ride hailing",
+   "started_at": "2026-12-20T15:26:14.204Z",
+   "ms": 21999,
+   "http": 200,
+   "is_error": false,
+   "error": null,
+   "state": "PARTIAL",
+   "status": "compared",
+   "failed": [],
+   "recovered": [
+    "Wikidata: company facts (SPARQL) -> Wikidata entity API (www.wikidata.org)",
+    "Wikidata: company details (SPARQL) -> Wikidata entity API (www.wikidata.org)"
+   ],
+   "stale": [],
+   "freshness": [
+    "SEC EDGAR: live",
+    "Wikidata: live_and_reused",
+    "Wikipedia: live_and_reused"
+   ],
+   "sources": [
+    "Wikidata",
+    "Wikipedia",
+    "SEC EDGAR"
+   ],
+   "citation_count": 29,
+   "citation_urls": 25,
+   "claims": 0,
+   "claims_with_source": 0,
+   "list": null,
+   "list_ids": null,
+   "left_out": [],
+   "change": null,
+   "flags": []
+  },
+  {
+   "id": "compare-uber-lyft",
+   "category": "comparison",
+   "pass": "repeat",
+   "tool": "compare_companies",
+   "query": {
+    "company_names": [
+     "Uber",
+     "Lyft"
+    ]
+   },
+   "country": "US",
+   "industry": "ride hailing",
+   "started_at": "2026-12-20T15:26:38.206Z",
+   "ms": 452,
+   "http": 200,
+   "is_error": false,
+   "error": null,
+   "state": "PARTIAL",
+   "status": "compared",
+   "failed": [],
+   "recovered": [],
+   "stale": [],
+   "freshness": [
+    "SEC EDGAR: reused_from_memory",
+    "Wikidata: reused_from_memory",
+    "Wikipedia: reused_from_memory"
+   ],
+   "sources": [
+    "Wikidata",
+    "Wikipedia",
+    "SEC EDGAR"
+   ],
+   "citation_count": 29,
+   "citation_urls": 25,
+   "claims": 0,
+   "claims_with_source": 0,
+   "list": null,
+   "list_ids": null,
+   "left_out": [],
+   "change": null,
+   "flags": []
+  },
+  {
+   "id": "report-ev-norway",
+   "category": "report",
+   "pass": "first",
+   "tool": "generate_research_report",
+   "query": {
+    "research_topic": "electric vehicles",
+    "country": "NO",
+    "report_type": "market"
+   },
+   "country": "NO",
+   "industry": "automotive",
+   "started_at": "2026-12-20T15:26:43.666Z",
+   "ms": 1964,
+   "http": 200,
+   "is_error": false,
+   "error": null,
+   "state": "COMPLETE",
+   "status": "generated",
+   "failed": [],
+   "recovered": [],
+   "stale": [],
+   "freshness": [
+    "Wikidata: live",
+    "World Bank: live"
+   ],
+   "sources": [
+    "World Bank Open Data"
+   ],
+   "citation_count": 8,
+   "citation_urls": 8,
+   "claims": 0,
+   "claims_with_source": 0,
+   "list": null,
+   "list_ids": null,
+   "left_out": [],
+   "change": null,
+   "flags": []
+  },
+  {
+   "id": "report-ev-norway",
+   "category": "report",
+   "pass": "repeat",
+   "tool": "generate_research_report",
+   "query": {
+    "research_topic": "electric vehicles",
+    "country": "NO",
+    "report_type": "market"
+   },
+   "country": "NO",
+   "industry": "automotive",
+   "started_at": "2026-12-20T15:26:47.644Z",
+   "ms": 184,
+   "http": 200,
+   "is_error": false,
+   "error": null,
+   "state": "COMPLETE",
+   "status": "generated",
+   "failed": [],
+   "recovered": [],
+   "stale": [],
+   "freshness": [
+    "Wikidata: reused_from_memory",
+    "World Bank: reused_from_memory"
+   ],
+   "sources": [
+    "World Bank Open Data"
+   ],
+   "citation_count": 8,
+   "citation_urls": 8,
+   "claims": 0,
+   "claims_with_source": 0,
+   "list": null,
+   "list_ids": null,
+   "left_out": [],
+   "change": null,
+   "flags": []
+  },
+  {
+   "id": "claim-canada-inflation",
+   "category": "claims",
+   "pass": "first",
+   "tool": "verify_claims",
+   "query": {
+    "claims": [
+     {
+      "claim": "Inflation in Canada was 6.8% in 2022"
+     }
+    ]
+   },
+   "country": "CA",
+   "industry": null,
+   "started_at": "2026-12-20T15:26:52.837Z",
+   "ms": 943,
+   "http": 200,
+   "is_error": false,
+   "error": null,
+   "state": "COMPLETE",
+   "status": null,
+   "failed": [],
+   "recovered": [],
+   "stale": [],
+   "freshness": [
+    "ILOSTAT: live",
+    "IMF World Economic Outlook: live",
+    "World Bank: live"
+   ],
+   "sources": [
+    "World Bank Open Data",
+    "IMF World Economic Outlook",
+    "ILOSTAT"
+   ],
+   "citation_count": 3,
+   "citation_urls": 3,
+   "claims": 1,
+   "claims_with_source": 1,
+   "list": null,
+   "list_ids": null,
+   "left_out": [],
+   "change": null,
+   "flags": []
+  },
+  {
+   "id": "claim-canada-inflation",
+   "category": "claims",
+   "pass": "repeat",
+   "tool": "verify_claims",
+   "query": {
+    "claims": [
+     {
+      "claim": "Inflation in Canada was 6.8% in 2022"
+     }
+    ]
+   },
+   "country": "CA",
+   "industry": null,
+   "started_at": "2026-12-20T15:26:55.783Z",
+   "ms": 273,
+   "http": 200,
+   "is_error": false,
+   "error": null,
+   "state": "COMPLETE",
+   "status": null,
+   "failed": [],
+   "recovered": [],
+   "stale": [],
+   "freshness": [
+    "ILOSTAT: reused_from_memory",
+    "IMF World Economic Outlook: reused_from_memory",
+    "World Bank: reused_from_memory"
+   ],
+   "sources": [
+    "World Bank Open Data",
+    "IMF World Economic Outlook",
+    "ILOSTAT"
+   ],
+   "citation_count": 3,
+   "citation_urls": 3,
+   "claims": 1,
+   "claims_with_source": 1,
+   "list": null,
+   "list_ids": null,
+   "left_out": [],
+   "change": null,
+   "flags": []
+  }
+ ]
+}
