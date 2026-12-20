@@ -74,6 +74,31 @@ Each question was asked 20 times in a row against the local server. "Same answer
 
 Every answer that differed from the others was marked INCOMPLETE and named the failed source. No answer changed while claiming to be complete. A first attempt at this test was interrupted by the computer pausing and a Wikidata outage, and was restarted on a fresh server.
 
+## Update, 20 December 2026: fallbacks and list changes (staging only)
+
+Branch `marketmind-v2`, commit `421f3f9` and later; staging version `733b7266`. Details in [MARKETMIND_WIKIDATA_STORE.md](MARKETMIND_WIKIDATA_STORE.md).
+
+| Check | Command | Result |
+|---|---|---|
+| Type check | `npx tsc --noEmit -p .` | No errors |
+| Mocked tests | `npx vitest run --no-file-parallelism` | **249 passed, 0 failed, 0 skipped**, 15 files (230 before this work) |
+| Live: entity-API fallback against the query service | `npx vitest run --config vitest.live.config.ts tests/wikidata-fallback.live.ts` | 8 of 8; 501 of 501 rows identical |
+| Live: query service made to fail | `... tests/wikidata-unavailable.live.ts` | 4 of 4 |
+| Live: record once, replay 5 times, then ask live again | `... tests/competitor-stability.live.ts` | 3 of 3 (Emirates, FedEx, Vodafone) |
+
+What the brief for this work asked, and where it is checked:
+
+| Asked | Where |
+|---|---|
+| First-time questions with Wikidata available and unavailable | Live: `wikidata-unavailable.live.ts`; staging: Etihad Airways and Wizz Air recovered from real query-service failures; mocked: "fetches the same facts from the entity API…", "reports both failures…" |
+| Cache expiry and the next retrieval | Mocked: "asks Wikidata again, and uses its reply, once a copy is 24 hours old"; "never uses a copy 7 days old or more"; "keeps a copy in memory built from stale data for one minute only"; the source-change test moves the clock past 24 hours |
+| Fallback behaviour | Mocked: "uses a copy 1 to 7 days old only when Wikidata fails…", "prefers a live fallback…", "falls back to a stale copy when the live fallback fails too…"; live: Emirates STALE from a two-day-old copy |
+| Repeated identical list questions on the same source snapshot | Live record-and-replay test; mocked "gives identical entries, order and fingerprints when the same source data is read five times" |
+| Entries, order and duplicates compared | Both of the above compare entries, ranks, signals and fingerprints, and check for duplicate ids |
+| Real source changes told apart from extraction instability | Mocked: "names the source that changed…" (source_changed), "flags a changed list from unchanged sources as unexplained…"; live: fresh runs after replays said no_change |
+
+Changed tests: two expectations changed because the behaviour changed on purpose. The stored copy's KV lifetime is now 7 days (was 24 hours); the 24-hour limit on using a copy freely is still tested. An error reply's label is now UNAVAILABLE (was NO_RELIABLE_DATA); the test still checks every failed provider and operation, and now also that NO_RELIABLE_DATA is not used. The completeness test now covers seven states (STALE added). No test was deleted, skipped or loosened.
+
 ## How to run the tests
 
 ```

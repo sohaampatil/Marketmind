@@ -207,10 +207,10 @@ The server understands the question, picks sources, collects and compares figure
 - [Performance investigation](MARKETMIND_PERFORMANCE_INVESTIGATION.md): where Cloudflare's processing time goes, and why competitor lists changed between runs
 - [Final audit](MARKETMIND_FINAL_AUDIT.md), [accuracy](MARKETMIND_FINAL_ACCURACY_REPORT.md), [tests](MARKETMIND_FINAL_TEST_REPORT.md), [performance](MARKETMIND_FINAL_PERFORMANCE_REPORT.md) and [security](MARKETMIND_FINAL_SECURITY_REPORT.md) reports from the stabilisation work
 - [Entity resolution](MARKETMIND_ENTITY_RESOLUTION.md): how parents, subsidiaries and brands are told apart
-- [Stored Wikidata replies](MARKETMIND_WIKIDATA_STORE.md): why and how Wikidata replies are kept for 24 hours, and the checks
+- [Stored Wikidata replies](MARKETMIND_WIKIDATA_STORE.md): why and how Wikidata replies are kept, the fallbacks when Wikidata fails, how competitor-list changes are explained, and the checks
 - [Deployment readiness](MARKETMIND_DEPLOYMENT_READINESS.md): what is deployed where, the production release checks, and how to go back to the previous version
 
-Every answer starts with `evidence_completeness`: COMPLETE, PARTIAL, INCOMPLETE, CONFLICTING, UNVERIFIED or NO_RELIABLE_DATA, with each failed provider and operation, and whether data was fetched now or reused from memory.
+Every answer starts with `evidence_completeness`: COMPLETE, PARTIAL, INCOMPLETE, STALE, CONFLICTING, UNVERIFIED or NO_RELIABLE_DATA, with each failed provider and operation, any operation recovered by a second route, any stale stored copy used (with its fetch time), and whether data was fetched now or reused. An error reply with no answer says UNAVAILABLE. (STALE, recovered operations and UNAVAILABLE are on staging only for now.)
 
 ## Limitations
 

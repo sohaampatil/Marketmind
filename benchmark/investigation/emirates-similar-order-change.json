@@ -1,0 +1,168 @@
+{
+ "note": "Wikipedia similar-article (morelike) order for Emirates, 1-based, from local debug runs. 19 Dec run recorded 16:00 local (dbg-b-0), 20 Dec run 14:01 local (dbg-em-now). Both runs had the same company-facts timeout, so that is not the difference.",
+ "run_19_dec": {
+  "file_time": "2026-12-19T10:29:25.036Z",
+  "failures": [
+   {
+    "provider": "Wikidata",
+    "operation": "company facts (SPARQL)",
+    "failure": "timeout",
+    "message": "Wikidata did not respond in time. Try again later."
+   }
+  ]
+ },
+ "run_20_dec": {
+  "file_time": "2026-12-20T08:31:44.852Z",
+  "failures": [
+   {
+    "provider": "Wikidata",
+    "operation": "company facts (SPARQL)",
+    "failure": "timeout",
+    "message": "Wikidata did not respond in time. Try again later."
+   }
+  ]
+ },
+ "positions": {
+  "Kuwait Airways": {
+   "dec19": 42,
+   "dec20": 45
+  },
+  "Philippine Airlines": {
+   "dec19": 46,
+   "dec20": 42
+  },
+  "Korean Air": {
+   "dec19": 21,
+   "dec20": 20
+  },
+  "Lufthansa": {
+   "dec19": 26,
+   "dec20": 27
+  },
+  "SriLankan Airlines": {
+   "dec19": 28,
+   "dec20": 26
+  }
+ },
+ "left_list": [
+  "UPS Airlines",
+  "Pokémon Jet"
+ ],
+ "joined_list": [
+  "Thai Airways International",
+  "Ethiopian Airlines fleet"
+ ],
+ "order_19_dec": [
+  "Emirates fleet",
+  "Etihad Airways",
+  "Singapore Airlines",
+  "British Airways fleet",
+  "Singapore Airlines fleet",
+  "History of Emirates",
+  "Qatar Airways",
+  "Air China",
+  "Qatar Airways fleet",
+  "China Airlines",
+  "First class",
+  "Airbus A350",
+  "Wide-body aircraft",
+  "Malaysia Airlines",
+  "Airbus A380",
+  "Air France fleet",
+  "Boeing 777X",
+  "Thai Airways International fleet",
+  "Dubai Airshow",
+  "List of Airbus A380 operators",
+  "Korean Air",
+  "All Nippon Airways",
+  "Premium economy class",
+  "Flydubai",
+  "Cathay Pacific fleet",
+  "Lufthansa",
+  "Longest flights",
+  "SriLankan Airlines",
+  "China Southern Airlines",
+  "Qantas fleet",
+  "Air France",
+  "List of Boeing 777 operators",
+  "The Emirates Group",
+  "EVA Air",
+  "Air India fleet",
+  "Gulf Air",
+  "Air India",
+  "KLM fleet",
+  "Rolls-Royce Trent XWB",
+  "Dubai International Airport",
+  "List of Airbus A350 operators",
+  "Kuwait Airways",
+  "Riyadh Air",
+  "China Eastern Airlines",
+  "List of Boeing 777X orders and deliveries",
+  "Philippine Airlines",
+  "List of Airbus A380 orders and deliveries",
+  "Malaysia Airlines fleet",
+  "UPS Airlines",
+  "Pokémon Jet"
+ ],
+ "order_20_dec": [
+  "Emirates fleet",
+  "Etihad Airways",
+  "Singapore Airlines",
+  "British Airways fleet",
+  "Singapore Airlines fleet",
+  "History of Emirates",
+  "Qatar Airways",
+  "Air China",
+  "Qatar Airways fleet",
+  "China Airlines",
+  "First class",
+  "Airbus A350",
+  "Wide-body aircraft",
+  "Malaysia Airlines",
+  "Boeing 777X",
+  "Airbus A380",
+  "Thai Airways International fleet",
+  "List of Airbus A380 operators",
+  "Dubai Airshow",
+  "Korean Air",
+  "Premium economy class",
+  "All Nippon Airways",
+  "Air France fleet",
+  "Flydubai",
+  "Cathay Pacific fleet",
+  "SriLankan Airlines",
+  "Lufthansa",
+  "Longest flights",
+  "List of Boeing 777 operators",
+  "China Southern Airlines",
+  "Air France",
+  "Qantas fleet",
+  "The Emirates Group",
+  "EVA Air",
+  "Air India fleet",
+  "Air India",
+  "Gulf Air",
+  "List of Airbus A350 operators",
+  "KLM fleet",
+  "Dubai International Airport",
+  "China Eastern Airlines",
+  "Philippine Airlines",
+  "Riyadh Air",
+  "List of Boeing 777X orders and deliveries",
+  "Kuwait Airways",
+  "Malaysia Airlines fleet",
+  "Thai Airways International",
+  "List of Airbus A380 orders and deliveries",
+  "Rolls-Royce Trent XWB",
+  "Ethiopian Airlines fleet"
+ ],
+ "other_keys": [
+  "similarIds",
+  "mentionsFailed",
+  "articlesFailed",
+  "similarFailed",
+  "shortlist",
+  "candidates",
+  "competing"
+ ]
+}

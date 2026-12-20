@@ -38,6 +38,30 @@ Earlier runs of the same benchmark, for history: 64/1/0 and 61/1/3 (17 December,
 
 **Second full run on production, 18 December 2026 from about 23:17 to 23:27 UTC, with the new reference:** 65 correct, 0 wrong, 0 unanswered. 356 of 356 factual claims had a source and quoted evidence; 220 of 220 figures appeared in their evidence and had a period; 18 expected competitors among the first three (24 slots); 1 question re-asked after a busy source. UAE growth: VERIFIED, 6.56% (2024). Seven of the eight competitor lists were identical to staging, Mastercard included. Emirates had the same first eight names, with places 5 and 6 swapped, and SriLankan Airlines in tenth place where staging had Lufthansa (the first production run had Korean Air there), so the end of long lists can still vary between runs. **Investigated on 19 December 2026:** the ranking itself is fixed for the same data (equal scores are ordered by Wikidata id). In fresh runs on this computer, every COMPLETE answer for Emirates gave the same ten names in the same order; each different list came from a run in which a Wikidata or Wikipedia lookup failed (timeouts, rate limits, "could not be reached"), and those answers were marked INCOMPLETE. When the company-category lookup fails, for example, the companies it would have added and their link counts are missing, and flydubai drops out for Lufthansa. Letting the query service wait up to 30 seconds instead of 15 was tested against the old limit in 10 alternating fresh runs (1 complete each way; one 63-second run still failed) and was not kept. The benchmark now records each answer's completeness label, so a changed list can be told apart from an incomplete one. Files: [benchmark/investigation/final-results-production-2.json](benchmark/investigation/final-results-production-2.json), [benchmark/performance-main-production-2.json](benchmark/performance-main-production-2.json). Unlike the other references, this one comes from a source MarketMind itself uses, so this question now checks that the figure is reported faithfully, not that it agrees with an independent source.
 
+## Staging run after the reliability work, 20 December 2026
+
+Code: `marketmind-v2` at `421f3f9` (stale-copy fallback, entity-API route for company facts, ranking and change fields; see [MARKETMIND_WIKIDATA_STORE.md](MARKETMIND_WIKIDATA_STORE.md)). Staging version `733b7266`. Run from 09:38 to 09:47 UTC on 20 December 2026, the same 65 questions and grader.
+
+| | Production, 18 Dec (second run) | **Staging, 20 Dec** |
+|---|---|---|
+| Correct / wrong / not answered | 65 / 0 / 0 | **65 / 0 / 0** |
+| Factual claims with a source and quoted evidence | 356 of 356 | **356 of 356** |
+| Figures whose number appears in the quoted evidence | 220 of 220 | **220 of 220** |
+| Figures with a reporting period | 220 of 220 | **220 of 220** |
+| Expected competitors among the first three (24 slots) | 18 | **17** |
+| Questions re-asked after a busy source | 1 | 1 |
+| Completeness labels | not recorded | COMPLETE 40, CONFLICTING 9, NO_RELIABLE_DATA 7, UNVERIFIED 5, INCOMPLETE 3, none 1 (the calculator's refusal to mix currencies, which is graded correct) |
+
+The 3 INCOMPLETE answers were questions that cannot be answered from public data (Careem users, Salesforce prices, Swiggy valuation), graded correct; the news search was rate-limited during them. No answer was STALE, and no Wikidata failure was logged during the run. Cloudflare processing time over 65 calls: median 37 ms, p95 114 ms, maximum 160 ms, none cut off ([benchmark/performance-reliability-staging.json](benchmark/performance-reliability-staging.json)).
+
+Competitor lists compared with production's second run of 18 December: FedEx, Mastercard, Talabat and BMW identical. The other four differ, and each was checked:
+- **Emirates**: tenth place Philippine Airlines (was Kuwait Airways) and places 5–6 swapped. Wikipedia's similar-article order changed between 19 and 20 December ([benchmark/investigation/emirates-similar-order-change.json](benchmark/investigation/emirates-similar-order-change.json)); production's complete answers give the same list.
+- **Pfizer**: Jazz Pharmaceuticals and AstraZeneca swapped (scores 7.55 and 7.45, so not a rounding tie). Production, with the old code, gave exactly the same list when asked at 09:49 UTC: a source change.
+- **Ryanair**: Belavia no longer listed. Production stopped listing it on 19 December too: a source change.
+- **PepsiCo**: third place is now Matutano instead of Keurig Dr Pepper; this cost one expected competitor in the first three (17 instead of 18). Production, with the old code, gives the same three names, so the change came from the sources, not from this work. It is still a weak answer: Matutano's own Wikipedia text says it is owned by Frito Lay, which belongs to PepsiCo, and MarketMind did not leave it out, because the ownership is named only through Frito Lay. This is recorded as an open accuracy gap.
+
+Raw files: [benchmark/investigation/reliability-results-staging.json](benchmark/investigation/reliability-results-staging.json), [benchmark/performance-reliability-staging.json](benchmark/performance-reliability-staging.json).
+
 ## Citation accuracy
 
 For every factual claim the benchmark checks that a source and quoted evidence are present, and for every figure that the number appears in the quoted evidence (allowing for "thousand", "million" and similar). After: 356 of 356 claims and 220 of 220 figures passed. Claims marked INFERRED (66 after) are conclusions drawn by fixed rules; they have no source by design and are labelled as inferences.
@@ -53,7 +77,7 @@ For every factual claim the benchmark checks that a source and quoted evidence a
 | CONFLICTING EVIDENCE | `CONFLICTING` (every disagreeing figure is shown) |
 | STRATEGIC RECOMMENDATION | The report's "recommendations" section, which only suggests what to check next; MarketMind does not give business advice |
 
-Each answer also has one overall `evidence_completeness` state (COMPLETE, PARTIAL, INCOMPLETE, CONFLICTING, UNVERIFIED, NO_RELIABLE_DATA).
+Each answer also has one overall `evidence_completeness` state (COMPLETE, PARTIAL, INCOMPLETE, CONFLICTING, UNVERIFIED, NO_RELIABLE_DATA; on staging since 20 December 2026 also STALE, and UNAVAILABLE for an error reply with no answer).
 
 ## Failure attribution
 
