@@ -1,7 +1,7 @@
-import { bookTurn, recordOutcome } from "../data-sources/health";
+import { bookTurn, openBreaker, recordOutcome, resetBreaker, tripBreaker } from "../data-sources/health";
 import { readSetting, sourceForHost } from "../data-sources/registry";
 import { ProviderError, type ProviderErrorKind, toSafeMessage } from "./errors";
-import { noteDownload, noteFailure, noteLive, noteRecovery, noteRetrieval, noteReuse, noteStale, shareRunning, useRequest } from "./request-scope";
+import { noteDownload, noteFailure, noteLive, noteRecovery, noteRetrieval, noteReuse, noteStale, questionAge, shareRunning, useRequest } from "./request-scope";
 import { keepReply, readStored, type StoredReply } from "./store";
 import { externalEnded, externalStarted } from "./timing";
 
@@ -26,6 +26,17 @@ const DEFAULT_TIMEOUT_MS = 15_000;
 const QUICK_HOSTS = new Set(["www.wikidata.org", "en.wikipedia.org"]);
 const QUICK_TIMEOUT_MS = 7_000;
 const DEFAULT_MAX_BYTES = 1_000_000;
+/**
+ * How long a request with a fallback route is given. In a sample of 22 query-service requests, 15 of the 20 that
+ * answered did so within 6 seconds and 17 within 11 (benchmark/investigation/wdqs-latency-sample.json); 2 never answered.
+ * Past 8 seconds, the fallback, which usually answers in 1 to 2 seconds, is the quicker way to the same data.
+ */
+export const FALLBACK_TIMEOUT_MS = 8_000;
+/**
+ * Once a question has run this long, a failure is not retried: it goes straight to its fallback or stored copy, or is
+ * reported, so a partial answer that says what is missing comes back instead of a much later one.
+ */
+export const RETRY_BUDGET_MS = 20_000;
 /** A failure that is usually brief is tried at most this many times in all. */
 export const MAX_ATTEMPTS = 3;
 /**
@@ -122,7 +133,8 @@ export interface FetchJsonOptions {
 /**
  * Fetches JSON from an approved source, with a time limit, a size limit and clear errors.
  * Tries up to three times in all after a dropped connection or a server error, and twice after a quick lookup that hangs,
- * waiting longer each time. After a rate limit it tries again only if the source itself says that it will be ready within three seconds.
+ * waiting longer each time, but makes no new tries once the question has run 20 seconds. A request with a fallback
+ * route gets 8 seconds instead of 15, and a host that failed in the last minute is skipped (see health.ts). After a rate limit it tries again only if the source itself says that it will be ready within three seconds.
  * A failure that remains is recorded for the answer, with the provider and the operation.
  */
 export function fetchJson(url: URL, options: FetchJsonOptions): Promise<unknown> {
@@ -141,20 +153,31 @@ async function fetchWithRetry(url: URL, options: FetchJsonOptions): Promise<unkn
     noteRetrieval(options.provider, stored.fetchedAt);
     return stored.data;
   }
+  // A host that failed in the last minute is not asked again: its fallback route or stored copy is used at once.
+  const skipped = openBreaker(url.hostname);
+  if (skipped) {
+    const replacement = await replaceFailed(options, operation, "unavailable", stored);
+    if (replacement.found) return replacement.data;
+    const error = new ProviderError(options.provider, "unavailable", `${options.provider} was not asked, because it stopped answering less than a minute ago. Try again in a minute.`);
+    recordFailure(error, options.provider, operation);
+    throw error;
+  }
   for (let attempt = 1; ; attempt += 1) {
     try {
       const data = await fetchOnce(url, options);
       if (!hasError(data)) keepReply(url, body, data, new Date().toISOString());
       // Health counts one outcome per request, after its retries, so retrying does not pause a source sooner.
       recordOutcome(url.hostname, null);
+      resetBreaker(url.hostname);
       return data;
     } catch (error) {
       logFailure(error, operation, attempt);
       const limit = error instanceof ProviderError && error.kind === "timeout" ? MAX_ATTEMPTS_AFTER_TIMEOUT : MAX_ATTEMPTS;
-      if (!(error instanceof TemporaryError) || attempt >= limit) {
+      if (!(error instanceof TemporaryError) || attempt >= limit || questionAge() >= RETRY_BUDGET_MS) {
         // "Not found" is a proper answer, so the source is working. A refusal to ask was not an answer from the source.
         if (!isOwnRefusal(error)) recordOutcome(url.hostname, error instanceof ProviderError && error.kind === "not_found" ? null : error instanceof ProviderError ? error.kind : "unavailable");
         const failure = error instanceof ProviderError ? error.kind : "unavailable";
+        if (!isOwnRefusal(error) && (failure === "timeout" || failure === "unavailable" || failure === "rate_limited")) tripBreaker(url.hostname, failure);
         if (failure !== "not_found") {
           const replacement = await replaceFailed(options, operation, failure, stored);
           if (replacement.found) return replacement.data;
@@ -254,7 +277,8 @@ async function contact(url: URL, options: FetchJsonOptions): Promise<unknown> {
 
 async function ask(url: URL, options: FetchJsonOptions): Promise<unknown> {
   const isQuick = QUICK_HOSTS.has(url.hostname);
-  const { provider, init, timeoutMs = isQuick ? QUICK_TIMEOUT_MS : DEFAULT_TIMEOUT_MS, maxBytes = DEFAULT_MAX_BYTES } = options;
+  const fallbackReady = options.fallback !== undefined;
+  const { provider, init, timeoutMs = isQuick ? QUICK_TIMEOUT_MS : fallbackReady ? FALLBACK_TIMEOUT_MS : DEFAULT_TIMEOUT_MS, maxBytes = DEFAULT_MAX_BYTES } = options;
 
   try {
     const response = await fetch(url, {

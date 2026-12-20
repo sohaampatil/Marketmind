@@ -46,6 +46,8 @@ function mockServices(failures: Failures = {}) {
     }
     if (url.hostname === "query.wikidata.org") {
       const query = new URLSearchParams(String(init?.body)).get("query") ?? "";
+      // The category search's second route goes through the query service. For a failed category search, it fails too.
+      if (failures.industrySearch && query.includes("VALUES (?p ?kind)")) return new Response("", { status: 429 });
       const rows = query.includes("?itemDescription") ? COMPANIES : query.includes("P2541") ? DETAILS : FACTS;
       return json({ results: { bindings: rows } });
     }

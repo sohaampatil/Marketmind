@@ -6,7 +6,10 @@ import { fetchJson } from "../utils/http";
 import { parseReply } from "../utils/parse-reply";
 import { retrievalTime } from "../utils/request-scope";
 import { cleanText } from "../utils/validation";
-import { fetchFactsFromEntities } from "./wikidata-entities";
+import { ProviderError } from "../utils/errors";
+import { fetchDetailsFromEntities, fetchFactsFromEntities } from "./wikidata-entities";
+import { checkLiveIsoCode, CORRECTIONS_KEY, CORRECTIONS_TTL_S, isoCorrections } from "./wikidata-iso-codes";
+import { keepValue } from "../utils/store";
 import { findBusinessArticles } from "./wikipedia";
 
 const PROVIDER = "Wikidata";
@@ -122,7 +125,18 @@ export async function searchWikidata(name: string): Promise<WikidataSearch> {
     formatversion: "2",
   }).toString();
 
-  const { search } = parseReply(PROVIDER, searchSchema, await fetchJson(searchUrl, { provider: PROVIDER }), "name search");
+  // If Wikidata's name search fails, Wikipedia's article search can still find the company's Wikidata id, from the
+  // link that each article keeps to its Wikidata entry. It finds only articles about businesses with the same name, so
+  // a person or place of that name is missed; finding nothing proves nothing, so that counts as a failure.
+  const fallback = {
+    name: "Wikipedia article search (en.wikipedia.org), which links each article to its Wikidata entry",
+    run: async () => {
+      const articles = await findBusinessArticles(name);
+      if (articles.length === 0) throw new ProviderError(PROVIDER, "unavailable", "Wikipedia's search found no business with this name either.");
+      return { search: articles.map(({ id, name: title, description }) => ({ id, label: title, ...(description ? { description } : {}) })) };
+    },
+  };
+  const { search } = parseReply(PROVIDER, searchSchema, await fetchJson(searchUrl, { provider: PROVIDER, fallback }), "name search");
   const entities = new Map<string, WikidataEntity>();
   for (const { id, label, description, match } of search) {
     entities.set(id, {
@@ -209,8 +223,23 @@ async function fetchFacts(ids: string[]): Promise<FactRow[]> {
   const query = factsQuery(ids);
   // If the query service fails, the same facts are fetched from Wikidata's entity API, and the answer lists the
   // query as recovered. Only if that fails too is a stored copy up to 7 days old used, labelled stale.
-  const fallback = { name: "Wikidata entity API (www.wikidata.org)", run: () => fetchFactsFromEntities(ids, FACT_PROPERTIES) };
-  return (await runQuery(factsSchema, query, "company facts (SPARQL)", fallback)).sort(byFact);
+  let viaFallback = false;
+  const fallback = { name: "Wikidata entity API (www.wikidata.org)", run: () => ((viaFallback = true), fetchFactsFromEntities(ids, FACT_PROPERTIES)) };
+  const rows = (await runQuery(factsSchema, query, "company facts (SPARQL)", fallback)).sort(byFact);
+  if (!viaFallback) checkIsoCodes(rows);
+  return rows;
+}
+
+/** Checks the country codes the query gave against MarketMind's copy, and keeps any difference for the fallback. */
+function checkIsoCodes(rows: FactRow[]): void {
+  const seen = new Map<string, string | null>();
+  for (const row of rows) {
+    const id = row.value.value.match(/\/entity\/(Q\d+)$/)?.[1];
+    if (id && (row.iso || !seen.has(id))) seen.set(id, row.iso?.value ?? seen.get(id) ?? null);
+  }
+  let changed = false;
+  for (const [id, code] of seen) changed = checkLiveIsoCode(id, code) || changed;
+  if (changed) keepValue(CORRECTIONS_KEY, Object.fromEntries(isoCorrections()), CORRECTIONS_TTL_S);
 }
 
 /**
@@ -306,6 +335,7 @@ export async function getCompanyDetails(id: string): Promise<CompanyDetails> {
   SERVICE wikibase:label { bd:serviceParam wikibase:language "en,mul" }
 } LIMIT ${MAX_ROWS}`,
     "company details (SPARQL)",
+    { name: "Wikidata entity API (www.wikidata.org)", run: () => fetchDetailsFromEntities(id) },
   );
 
   const latest = (kind: string): DatedFigure | null => {

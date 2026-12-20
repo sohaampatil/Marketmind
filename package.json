@@ -4,6 +4,9 @@
   "description": "MCP server for business research using free public data sources",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": ">=26.15.0 <27"
+  },
   "scripts": {
     "dev": "wrangler dev --env= --var MARKETMIND_ENVIRONMENT:local",
     "typecheck": "wrangler types --env= && tsc --noEmit",

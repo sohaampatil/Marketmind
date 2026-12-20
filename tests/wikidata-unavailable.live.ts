@@ -15,6 +15,8 @@ import { withStore } from "../src/utils/store";
 const realFetch = globalThis.fetch;
 const queryServiceDown = (async (input: RequestInfo | URL, init?: RequestInit) =>
   new URL(String(input)).hostname === "query.wikidata.org" ? new Response("unavailable", { status: 503 }) : realFetch(input, init)) as typeof fetch;
+const wikidataDown = (async (input: RequestInfo | URL, init?: RequestInit) =>
+  /(^|\.)wikidata\.org$/.test(new URL(String(input)).hostname) ? new Response("unavailable", { status: 503 }) : realFetch(input, init)) as typeof fetch;
 const clearAll = () => {
   clearWikidataCache();
   clearIndustryCache();
@@ -73,30 +75,41 @@ describe("first-time questions with the Wikidata query service unavailable (live
     });
   }
 
-  it("find_competitors for Emirates: an error naming the failed operations without a copy, STALE with the same list from a 2-day-old copy", { timeout: 300_000 }, async () => {
+  it("find_competitors for Emirates: answered through the fallbacks without a copy; live fallbacks preferred over a 2-day-old copy; STALE with the same list when Wikidata is down altogether", { timeout: 400_000 }, async () => {
     const kv = fakeKv();
     // A normal first-time question, which keeps Wikidata's replies.
     vi.useFakeTimers({ now: new Date(), toFake: ["Date"] });
     clearAll();
     globalThis.fetch = realFetch;
     const normal = outcome(await ask(kv, () => runTool("find_competitors", () => findCompetitors({ company_name: "Emirates" }))));
-    // Without any stored copy, and the query service down.
+    // Without any stored copy, and the query service down: every query has a second route.
     clearAll();
     globalThis.fetch = queryServiceDown;
     const downNoCopy = outcome(await ask(fakeKv(), () => runTool("find_competitors", () => findCompetitors({ company_name: "Emirates" }))));
-    // Two days later, the query service down: only the stored copies, now stale, can stand in.
+    // Two days later, the query service down: the live second routes come before the stale copies.
     vi.setSystemTime(new Date(Date.now() + 2 * 24 * 60 * 60 * 1000));
     clearAll();
     const downWithCopy = outcome(await ask(kv, () => runTool("find_competitors", () => findCompetitors({ company_name: "Emirates" }))));
+    // Still two days later, with both Wikidata hosts down: only the stale copies can stand in.
+    clearAll();
+    globalThis.fetch = wikidataDown;
+    const allDownWithCopy = outcome(await ask(kv, () => runTool("find_competitors", () => findCompetitors({ company_name: "Emirates" }))));
     vi.useRealTimers();
     globalThis.fetch = realFetch;
-    evidence["find_competitors Emirates"] = { normal, query_service_down_no_copy: downNoCopy, query_service_down_two_day_old_copy: downWithCopy };
-    console.log(JSON.stringify({ normal: [normal.state, normal.competitors], downNoCopy: [downNoCopy.state, downNoCopy.is_error, downNoCopy.failed, downNoCopy.competitors], downWithCopy: [downWithCopy.state, downWithCopy.stale.length, downWithCopy.competitors] }));
-    // Without the query service or a copy, the category search and traits cannot be had: either an error that names them,
-    // or an answer marked INCOMPLETE. Never COMPLETE.
-    if (downNoCopy.is_error) expect(downNoCopy.error_text).toContain("Evidence completeness: UNAVAILABLE.");
-    else expect(downNoCopy.state).toBe("INCOMPLETE");
-    expect(downWithCopy.state).toBe("STALE");
-    if (normal.state === "COMPLETE") expect(downWithCopy.competitors).toEqual(normal.competitors);
+    evidence["find_competitors Emirates"] = { normal, query_service_down_no_copy: downNoCopy, query_service_down_two_day_old_copy: downWithCopy, wikidata_down_two_day_old_copy: allDownWithCopy };
+    console.log(JSON.stringify({ normal: [normal.state, normal.competitors], downNoCopy: [downNoCopy.state, downNoCopy.is_error, downNoCopy.recovered, downNoCopy.failed, downNoCopy.competitors], downWithCopy: [downWithCopy.state, downWithCopy.stale.length, downWithCopy.competitors], allDownWithCopy: [allDownWithCopy.state, allDownWithCopy.stale.length, allDownWithCopy.competitors] }));
+    // Without the query service or a copy, the answer comes through the second routes, each listed as recovered.
+    expect(downNoCopy.is_error).toBe(false);
+    expect(downNoCopy.recovered.some((item: string) => item.startsWith("Wikidata: company facts (SPARQL)"))).toBe(true);
+    expect(downNoCopy.recovered.some((item: string) => item.startsWith("Wikidata: company descriptions (SPARQL)"))).toBe(true);
+    expect(downNoCopy.recovered.some((item: string) => item.startsWith("Wikidata: company traits (SPARQL)"))).toBe(true);
+    expect(downNoCopy.stale).toEqual([]);
+    // A failure that remains is never hidden: then the answer is INCOMPLETE, not COMPLETE.
+    expect(downNoCopy.state).toBe(downNoCopy.failed.length > 0 ? "INCOMPLETE" : "COMPLETE");
+    // With a copy, the live second routes are still used first, so no stale data is needed.
+    expect(downWithCopy.stale).toEqual([]);
+    // With Wikidata down altogether, the 2-day-old copies stand in, the answer says so, and the list is the same.
+    expect(allDownWithCopy.state).toBe("STALE");
+    if (normal.state === "COMPLETE") expect(allDownWithCopy.competitors).toEqual(normal.competitors);
   });
 });

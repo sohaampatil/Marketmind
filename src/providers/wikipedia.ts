@@ -62,6 +62,8 @@ const titleCache = new TtlCache<string | null>(60 * 60 * 1000, 500, "Wikidata");
 const mentionsCache = new TtlCache<Map<string, number>>(60 * 60 * 1000, 100, PROVIDER);
 const fullTextCache = new TtlCache<FullText | null>(60 * 60 * 1000, 20, PROVIDER);
 const similarCache = new TtlCache<SimilarArticles>(60 * 60 * 1000, 100, PROVIDER);
+/** Articles found for a name, or an empty list if there is none. */
+const namesCache = new TtlCache<NamedArticle[]>(60 * 60 * 1000, 500, PROVIDER);
 
 export function clearWikipediaCache(): void {
   cache.clear();
@@ -69,6 +71,7 @@ export function clearWikipediaCache(): void {
   similarCache.clear();
   rivalCache.clear();
   fullTextCache.clear();
+  namesCache.clear();
   mentionsCache.clear();
 }
 
@@ -179,8 +182,15 @@ const titlesFor = (name: string) => {
  * "Target (company)" are returned, and the caller picks the one that is a company. Uses one request.
  */
 export async function findByName(names: string[]): Promise<Map<string, NamedArticle[]>> {
-  const wanted = names.filter((name) => !/[|#<>[\]{}]/.test(name)).slice(0, Math.floor(MAX_TITLES / 3));
+  const asked = names.filter((name) => !/[|#<>[\]{}]/.test(name)).slice(0, Math.floor(MAX_TITLES / 3));
   const found = new Map<string, NamedArticle[]>();
+  // Names looked up in the last hour are answered from memory; only the others are asked for.
+  const wanted = asked.filter((name) => {
+    const known = namesCache.get(name);
+    if (known === undefined) return true;
+    if (known.length > 0) found.set(name, known);
+    return false;
+  });
   if (wanted.length === 0) return found;
   const { query } = await request(namesSchema, "en.wikipedia.org", {
     action: "query",
@@ -200,6 +210,7 @@ export async function findByName(names: string[]): Promise<Map<string, NamedArti
       return [{ id, name: cleanText(page.title.replace(/ \([^)]*\)$/, "")), description: page.description ? cleanText(page.description) : null }];
     });
     if (articles.length > 0) found.set(name, articles);
+    namesCache.set(name, articles);
   }
   return found;
 }

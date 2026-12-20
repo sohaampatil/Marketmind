@@ -20,6 +20,8 @@ interface Scope {
   stale: StaleUse[];
   /** Failed operations whose data was then fetched live another way, from the same source. */
   recovered: Recovery[];
+  /** When the question arrived, for the retry budget. */
+  startedAt: number;
 }
 
 /** A stored copy older than 24 hours that was used only because the live request failed. */
@@ -72,7 +74,7 @@ const storage = new AsyncLocalStorage<Scope>();
  */
 export const withRequestScope = <T>(work: () => Promise<T>): Promise<T> =>
   storage.getStore() ? work() : storage.run(
-        { running: new Map(), used: 0, stats: { cache_hits: 0, cache_misses: 0, bytes: 0, hosts: {} }, retrieved: new Map(), failures: [], freshness: new Map(), stale: [], recovered: [] },
+        { running: new Map(), used: 0, stats: { cache_hits: 0, cache_misses: 0, bytes: 0, hosts: {} }, retrieved: new Map(), failures: [], freshness: new Map(), stale: [], recovered: [], startedAt: Date.now() },
         work,
       );
 
@@ -96,6 +98,12 @@ export function useRequest(): boolean {
 }
 
 export const requestsUsed = (): number => storage.getStore()?.used ?? 0;
+
+/** Milliseconds since the question arrived, or 0 outside a question. */
+export const questionAge = (now = Date.now()): number => {
+  const scope = storage.getStore();
+  return scope ? now - scope.startedAt : 0;
+};
 
 export const requestStats = (): RequestStats | null => storage.getStore()?.stats ?? null;
 

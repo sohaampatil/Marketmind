@@ -5,6 +5,9 @@ import { describeOperation, fetchJson } from "../utils/http";
 import { parseReply } from "../utils/parse-reply";
 import { retrievalTime } from "../utils/request-scope";
 import { cleanText } from "../utils/validation";
+import { ProviderError } from "../utils/errors";
+import { fetchDescriptionsFromIndex, fetchTraitsFromIndex, INDEX_ROUTE } from "./wikidata-search-index";
+import { ISO_CODES_BY_ENTITY, ISO_CODES_TAKEN_ON } from "./wikidata-iso-codes";
 
 const PROVIDER = "Wikidata";
 const API_URL = "https://www.wikidata.org/w/api.php";
@@ -76,11 +79,19 @@ export function clearIndustryCache(): void {
 
 const parse = <T>(schema: z.ZodType<T>, data: unknown, operation?: string): T => parseReply(PROVIDER, schema, data, operation);
 
-async function callApi<T>(schema: z.ZodType<T>, params: Record<string, string>): Promise<T> {
+type Fallback = { name: string; run: () => Promise<unknown> };
+
+async function callApi<T>(schema: z.ZodType<T>, params: Record<string, string>, fallback?: Fallback): Promise<T> {
   const url = new URL(API_URL);
   url.search = new URLSearchParams({ ...params, format: "json", formatversion: "2" }).toString();
-  return parse(schema, await fetchJson(url, { provider: PROVIDER }), describeOperation(url));
+  return parse(schema, await fetchJson(url, { provider: PROVIDER, ...(fallback ? { fallback } : {}) }), describeOperation(url));
 }
+
+const sparqlInit = (query: string) => ({
+  method: "POST",
+  headers: { Accept: "application/sparql-results+json", "Content-Type": "application/x-www-form-urlencoded" },
+  body: new URLSearchParams({ query }).toString(),
+});
 
 async function findTerms(term: string) {
   const { search } = await callApi(termSchema, {
@@ -98,7 +109,7 @@ async function findTerms(term: string) {
  * Lists entries matching a search. Sorting by relevance gave a different set of 500 out of 1,137 matches from one
  * identical request to the next, so the most linked-to entries are asked for, which is the same set every time.
  */
-function searchItems(query: string, limit: number) {
+function searchItems(query: string, limit: number, fallback?: Fallback) {
   return callApi(searchSchema, {
     action: "query",
     list: "search",
@@ -107,13 +118,62 @@ function searchItems(query: string, limit: number) {
     srlimit: String(limit),
     srsort: "incoming_links_desc",
     srsearch: query,
-  });
+  }, fallback);
+}
+
+/**
+ * The entries with a country code, from MarketMind's dated copy of Wikidata's list (wikidata-iso-codes.ts). It stands in
+ * for the search when the search fails; an unknown code gives nothing, never a guess.
+ */
+export function countryIdsFromCopy(countryCode: string) {
+  const ids = Object.entries(ISO_CODES_BY_ENTITY).filter(([, code]) => code === countryCode).map(([id]) => id);
+  return { query: { searchinfo: { totalhits: ids.length }, search: sortedIds(ids).slice(0, 3).map((title) => ({ title })) } };
+}
+
+/** The most rows the category fallback reads. A longer list cannot be counted, so the fallback then fails rather than guess a total. */
+const MAX_CATEGORY_ROWS = 10_000;
+
+/**
+ * The category search, through the query service instead of the search servers: the entries with one of the
+ * industries (P452) or types (P31), in one of the countries, not closed and not owned by an excluded company, most
+ * Wikipedia pages first. It returns the search's reply shape, with the exact number of matches.
+ */
+export function categoryQuery(filter: { industryIds: string[]; typeIds: string[]; countryIds: string[]; excludeIds: string[] }): string {
+  const list = (ids: string[]) => ids.map((id) => `wd:${id}`).join(" ");
+  const pairs = [...filter.industryIds.map((id) => `(wdt:P452 wd:${id})`), ...filter.typeIds.map((id) => `(wdt:P31 wd:${id})`)].join(" ");
+  return `SELECT ?item ?links WHERE {
+  { SELECT DISTINCT ?item WHERE {
+    VALUES (?p ?kind) { ${pairs} }
+    ?item ?p ?kind .
+    ${filter.countryIds.length > 0 ? `VALUES ?country { ${list(filter.countryIds)} } ?item wdt:P17 ?country .` : ""}
+    FILTER NOT EXISTS { ?item wdt:P576 ?closed }
+    ${filter.excludeIds.length > 0 ? `FILTER NOT EXISTS { VALUES ?owner { ${list(filter.excludeIds)} } ?item wdt:P749|wdt:P127 ?owner }` : ""}
+  } }
+  ?item wikibase:sitelinks ?links .
+} ORDER BY DESC(?links) ?item LIMIT ${MAX_CATEGORY_ROWS}`;
+}
+
+const categorySchema = z.object({ results: z.object({ bindings: z.array(z.object({ item: cell })) }) });
+
+async function searchByQuery(filter: Parameters<typeof categoryQuery>[0]) {
+  const operation = "category search (SPARQL)";
+  const data = await fetchJson(new URL(QUERY_URL), { provider: PROVIDER, operation, maxBytes: 3_000_000, init: sparqlInit(categoryQuery(filter)) });
+  const ids = parse(categorySchema, data, operation).results.bindings.map(({ item }) => item.value.split("/").pop() ?? "").filter((id) => /^Q\d+$/.test(id));
+  if (ids.length >= MAX_CATEGORY_ROWS) throw new ProviderError(PROVIDER, "too_large", "Wikidata lists too many companies in this category to count them.");
+  return { query: { searchinfo: { totalhits: ids.length }, search: ids.slice(0, MAX_COMPANIES_CHECKED).map((title) => ({ title })) } };
 }
 
 export async function findCountryIds(countryCode: string): Promise<string[]> {
   const cached = countryCache.get(countryCode);
   if (cached) return cached;
-  const { query } = await searchItems(`haswbstatement:P297=${countryCode}`, 3);
+  const { query } = await searchItems(`haswbstatement:P297=${countryCode}`, 3, {
+    name: `MarketMind's copy of Wikidata's country codes (taken ${ISO_CODES_TAKEN_ON})`,
+    run: async () => {
+      const copy = countryIdsFromCopy(countryCode);
+      if (copy.query.search.length === 0) throw new ProviderError(PROVIDER, "not_found", "The country code is not in MarketMind's copy.");
+      return copy;
+    },
+  });
   const ids = query.search.map(({ title }) => title);
   countryCache.set(countryCode, ids);
   return ids;
@@ -171,7 +231,10 @@ export async function searchCompanies(filter: CompanyFilter): Promise<IndustryCo
   ].join(" ");
   const cached = companiesCache.get(statements);
   if (cached) return cached;
-  const { query } = await searchItems(statements, MAX_COMPANIES_CHECKED);
+  const { query } = await searchItems(statements, MAX_COMPANIES_CHECKED, {
+    name: "Wikidata query service (query.wikidata.org; ordered by number of Wikipedia pages)",
+    run: () => searchByQuery({ industryIds, typeIds, countryIds, excludeIds }),
+  });
   const companyIds = query.search.map(({ title }) => title).filter((id) => !excludeIds.includes(id));
   const excluded = query.search.length - companyIds.length;
   result.totalListed = query.searchinfo.totalhits - excluded;
@@ -229,15 +292,12 @@ async function describeCompanies(companyIds: string[], { industryIds, typeIds, c
   const data = await fetchJson(new URL(QUERY_URL), {
     provider: PROVIDER,
     operation: "company descriptions (SPARQL)",
-    init: {
-      method: "POST",
-      headers: {
-        Accept: "application/sparql-results+json",
-        "Content-Type": "application/x-www-form-urlencoded",
-      },
-      body: new URLSearchParams({ query }).toString(),
-    },
+    fallback: { name: INDEX_ROUTE, run: () => fetchDescriptionsFromIndex(companyIds, { industryIds, typeIds, countryIds }) },
+    init: sparqlInit(query),
   });
+  // The fallback reads only the first 150 entries, so a longer list is then only partly ranked.
+  const checked = (data as { checked?: unknown }).checked;
+  const readAll = typeof checked !== "number" || checked >= companyIds.length;
 
   const rows = parse(rowsSchema, data, "company descriptions (SPARQL)").results.bindings;
   const wanted = new Set(companyIds);
@@ -264,7 +324,7 @@ async function describeCompanies(companyIds: string[], { industryIds, typeIds, c
   for (const company of companies.values()) company.matchedIndustries.sort();
   return {
     companies: [...companies.values()].sort((a, b) => b.linkedPages - a.linkedPages || a.name.localeCompare(b.name) || byEntityId(a.id, b.id)),
-    truncated: rows.length >= MAX_ROWS,
+    truncated: rows.length >= MAX_ROWS || !readAll,
   };
 }
 
@@ -303,11 +363,8 @@ export async function getTraits(ids: string[]): Promise<Map<string, Traits>> {
   const data = await fetchJson(new URL(QUERY_URL), {
     provider: PROVIDER,
     operation: "company traits (SPARQL)",
-    init: {
-      method: "POST",
-      headers: { Accept: "application/sparql-results+json", "Content-Type": "application/x-www-form-urlencoded" },
-      body: new URLSearchParams({ query }).toString(),
-    },
+    fallback: { name: INDEX_ROUTE, run: () => fetchTraitsFromIndex(wanted) },
+    init: sparqlInit(query),
   });
   for (const row of parse(traitsSchema, data, "company traits (SPARQL)").results.bindings) {
     const id = row.item.value.split("/").pop() ?? "";

@@ -82,14 +82,31 @@ function mockServices(options: {
       const pages = params.get("titles")!.split("|").map((title) => ({ title, extract: articles[title.replace("Title ", "")] }));
       return json({ query: { pages } });
     }
+    if (params.get("action") === "wbgetentities" && params.get("props")?.startsWith("labels")) {
+      const known = [...similar, ...callers.map(({ id }) => ({ id, typeId: "Q51", type: "snack company" }))];
+      const ids = params.get("ids")!.split("|");
+      return json({ entities: Object.fromEntries(ids.map((id) => [id, { labels: { en: { value: known.find(({ typeId }) => typeId === id)?.type ?? id } } }])) });
+    }
     if (params.get("action") === "wbgetentities") {
       if (titlesDown) return new Response("", { status: 400 });
       const ids = params.get("ids")!.split("|");
       const links = ids.map((id) => [id, { sitelinks: articles[id] ? { enwiki: { title: `Title ${id}` } } : {} }]);
       return json({ entities: Object.fromEntries(links) });
     }
+    // The traits query's second route, Wikidata's search index. For a failed traits query, it fails too.
+    if (params.get("prop") === "cirrusdoc") {
+      if (traitsDown) return new Response("", { status: 400 });
+      const known = [...similar, ...callers.map(({ id }) => ({ id, typeId: "Q51", type: "snack company" }))];
+      const pages = params.get("titles")!.split("|").map((title) => {
+        const found = known.find(({ id }) => id === title);
+        return found ? { title, cirrusdoc: [{ source: { statement_keywords: [`P31=${found.typeId}`], sitelink_count: 0 } }] } : { title, missing: true };
+      });
+      return json({ query: { pages } });
+    }
     if (url.hostname === "query.wikidata.org") {
       const query = new URLSearchParams(String(init?.body)).get("query") ?? "";
+      // The category search's second route goes through the query service. For a failed category search, it fails too.
+      if (categorySearchDown && query.includes("VALUES (?p ?kind)")) return new Response("", { status: 429 });
       if (query.includes("GROUP_CONCAT")) {
         if (traitsDown) return new Response("", { status: 400 });
         const rows = [...similar, ...callers.map(({ id }) => ({ id, typeId: "Q51", type: "snack company" }))].map(({ id, typeId, type }) => ({

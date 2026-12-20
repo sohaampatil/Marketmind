@@ -3,7 +3,8 @@ import { sortedIds } from "../utils/entity-id";
 import { ProviderError } from "../utils/errors";
 import { fetchJson } from "../utils/http";
 import { parseReply } from "../utils/parse-reply";
-import { ISO_CODES_BY_ENTITY } from "./wikidata-iso-codes";
+import { readValue } from "../utils/store";
+import { CORRECTIONS_KEY, ISO_CODES_BY_ENTITY, isoCodesWith, isoCorrections } from "./wikidata-iso-codes";
 
 /**
  * A second route to the company facts that the Wikidata query service gives, through Wikidata's own entity API
@@ -40,8 +41,9 @@ const entitySchema = z.object({
   sitelinks: z.record(z.string(), z.unknown()).optional(),
 });
 const entitiesSchema = z.object({ entities: z.record(z.string(), entitySchema) });
+const termsSchema = z.record(z.string(), z.object({ value: z.string() }));
 const labelsSchema = z.object({
-  entities: z.record(z.string(), z.object({ labels: z.record(z.string(), z.object({ value: z.string() })).optional() })),
+  entities: z.record(z.string(), z.object({ labels: termsSchema.optional(), descriptions: termsSchema.optional() })),
 });
 
 export type Entity = z.infer<typeof entitySchema>;
@@ -161,6 +163,38 @@ const api = (params: Record<string, string>) => {
 
 const OPERATION = "company facts (entity API)";
 
+type Terms = Record<string, { value: string }>;
+
+/** The English and multilingual names (and descriptions, if asked for) of some entries, 50 per request. Throws if any request fails. */
+async function fetchLabelRecords(ids: readonly string[], withDescriptions: boolean): Promise<Map<string, { labels: Terms; descriptions: Terms }>> {
+  const wanted = sortedIds(ids.filter((id) => /^Q\d+$/.test(id)));
+  if (wanted.length > LABELS_PER_REQUEST * MAX_LABEL_REQUESTS) {
+    throw new ProviderError(PROVIDER, "too_large", "Wikidata lists more linked entries than the fallback can name in one question.");
+  }
+  const records = new Map<string, { labels: Terms; descriptions: Terms }>();
+  for (let start = 0; start < wanted.length; start += LABELS_PER_REQUEST) {
+    const chunk = wanted.slice(start, start + LABELS_PER_REQUEST);
+    const url = api({ action: "wbgetentities", ids: chunk.join("|"), props: withDescriptions ? "labels|descriptions" : "labels", languages: "en|mul" });
+    const reply = parseReply(PROVIDER, labelsSchema, await fetchJson(url, { provider: PROVIDER, operation: "names of linked entries (entity API)" }), "names of linked entries (entity API)");
+    for (const [id, { labels, descriptions }] of Object.entries(reply.entities)) {
+      if (labels || descriptions) records.set(id, { labels: labels ?? {}, descriptions: descriptions ?? {} });
+    }
+  }
+  return records;
+}
+
+/** For each entry: its name as the query's label service "en,mul" gives it, every English and multilingual name, and its description. */
+export type Names = Map<string, { label: string | null; all: string[]; description: string | null }>;
+
+export async function fetchNames(ids: readonly string[], withDescriptions: boolean): Promise<Names> {
+  const names: Names = new Map();
+  for (const [id, record] of await fetchLabelRecords(ids, withDescriptions)) {
+    const all = [...new Set([record.labels.en?.value, record.labels.mul?.value].filter((value): value is string => Boolean(value)))];
+    names.set(id, { label: all[0] ?? null, all, description: record.descriptions?.en?.value ?? record.descriptions?.mul?.value ?? null });
+  }
+  return names;
+}
+
 /**
  * Fetches the facts the query service would give, through the entity API. Throws if any part fails, so that a
  * partial result is never passed off as the full one.
@@ -172,22 +206,88 @@ export async function fetchFactsFromEntities(ids: string[], properties: readonly
     const chunk = requested.slice(start, start + ENTITIES_PER_REQUEST);
     const url = api({ action: "wbgetentities", ids: chunk.join("|"), props: "claims|sitelinks" });
     const reply = parseReply(PROVIDER, entitiesSchema, await fetchJson(url, { provider: PROVIDER, operation: OPERATION, maxBytes: MAX_ENTITY_BYTES }), OPERATION);
+    // The API always answers for each id asked, if only to say that it is missing. No answer at all is a broken reply.
+    if (chunk.some((id) => !Object.hasOwn(reply.entities, id))) {
+      throw new ProviderError(PROVIDER, "invalid_response", "Wikidata's entity API left out an entry that was asked for.");
+    }
     Object.assign(entities, reply.entities);
   }
 
-  const wanted = linkedIds(entities, properties);
-  if (wanted.length > LABELS_PER_REQUEST * MAX_LABEL_REQUESTS) {
-    throw new ProviderError(PROVIDER, "too_large", "Wikidata lists more linked entries than the fallback can name in one question.");
-  }
-  const labels = new Map<string, Record<string, { value: string }>>();
-  for (let start = 0; start < wanted.length; start += LABELS_PER_REQUEST) {
-    const chunk = wanted.slice(start, start + LABELS_PER_REQUEST);
-    const url = api({ action: "wbgetentities", ids: chunk.join("|"), props: "labels", languages: "en|mul" });
-    const reply = parseReply(PROVIDER, labelsSchema, await fetchJson(url, { provider: PROVIDER, operation: "names of linked entries (entity API)" }), "names of linked entries (entity API)");
-    for (const [id, { labels: names }] of Object.entries(reply.entities)) if (names) labels.set(id, names);
-  }
+  const labels = new Map([...(await fetchLabelRecords(linkedIds(entities, properties), false))].map(([id, record]) => [id, record.labels]));
 
   // Country codes: the query reads each linked entry's ISO code (P297). They come from a dated copy of Wikidata's
   // list of entries with such a code (wikidata-iso-codes.ts), because a country's own entry can be several megabytes.
-  return { results: { bindings: rowsFromEntities(requested, entities, properties, labels, Date.now()) } };
+  // Differences that a live query found, here or in another copy of the Worker (kept in KV), replace the copy's codes.
+  const kept = (await readValue<Record<string, string | null>>(CORRECTIONS_KEY)) ?? {};
+  const found = new Map([...Object.entries(kept), ...isoCorrections()]);
+  return { results: { bindings: rowsFromEntities(requested, entities, properties, labels, Date.now(), isoCodesWith(found)) } };
+}
+
+/** One row of the company details query. */
+export interface DetailBinding {
+  kind: { value: string };
+  value: { value: string };
+  valueLabel: { value: string };
+  unitLabel?: { value: string };
+  date?: { value: string };
+}
+
+const quantitySchema = z.object({ amount: z.string(), unit: z.string() });
+
+/**
+ * Turns one entity-API entry into the rows the details query gives: operating areas (P2541, best rank, not ended), and
+ * every employee count (P1128) and revenue (P2139) that is not deprecated, with its unit and each point in time (P585). Pure.
+ */
+export function detailRows(entity: Entity, names: ReadonlyMap<string, { label: string | null }>): DetailBinding[] {
+  const rows: DetailBinding[] = [];
+  for (const statement of bestRank(entity.claims?.P2541 ?? [])) {
+    if (hasEnded(statement, Date.now())) continue;
+    const value = valueOf(statement.mainsnak);
+    if (value?.entity) rows.push({ kind: { value: "area" }, value: { value: value.value }, valueLabel: { value: names.get(value.entity)?.label ?? value.entity } });
+  }
+  for (const [kind, property] of [["employees", "P1128"], ["revenue", "P2139"]] as const) {
+    for (const statement of entity.claims?.[property] ?? []) {
+      if (statement.rank === "deprecated" || statement.mainsnak.snaktype !== "value" || statement.mainsnak.datavalue?.type !== "quantity") continue;
+      const quantity = quantitySchema.safeParse(statement.mainsnak.datavalue.value);
+      if (!quantity.success) continue;
+      const amount = quantity.data.amount.replace(/^\+/, "");
+      // The query service names the unit of a plain count "1", after the entry for the number one.
+      const unitId = /\/entity\/(Q\d+)$/.exec(quantity.data.unit)?.[1];
+      const unitLabel = quantity.data.unit === "1" ? "1" : unitId ? (names.get(unitId)?.label ?? unitId) : null;
+      if (unitLabel === null) continue;
+      const dates = (statement.qualifiers?.P585 ?? []).flatMap((snak) => {
+        const date = valueOf(snak);
+        return date && snak.datavalue?.type === "time" ? [date.value] : [];
+      });
+      for (const date of dates.length > 0 ? dates : [null]) {
+        rows.push({ kind: { value: kind }, value: { value: amount }, valueLabel: { value: amount }, unitLabel: { value: unitLabel }, ...(date ? { date: { value: date } } : {}) });
+      }
+    }
+  }
+  return rows;
+}
+
+/** The ids a details query needs names for: the operating areas and the units of the figures. */
+function detailIds(entity: Entity): string[] {
+  const ids = linkedIds({ entity }, ["P2541"]);
+  for (const property of ["P1128", "P2139"]) {
+    for (const statement of entity.claims?.[property] ?? []) {
+      const unit = quantitySchema.safeParse(statement.mainsnak.datavalue?.value);
+      const id = unit.success ? /\/entity\/(Q\d+)$/.exec(unit.data.unit)?.[1] : undefined;
+      if (id) ids.push(id);
+    }
+  }
+  return sortedIds([...new Set(ids)]);
+}
+
+/** The details the query service would give for one company, through the entity API. Throws if any part fails. */
+export async function fetchDetailsFromEntities(id: string): Promise<{ results: { bindings: DetailBinding[] } }> {
+  const url = api({ action: "wbgetentities", ids: id, props: "claims" });
+  const operation = "company details (entity API)";
+  const reply = parseReply(PROVIDER, entitiesSchema, await fetchJson(url, { provider: PROVIDER, operation, maxBytes: MAX_ENTITY_BYTES }), operation);
+  const entity = reply.entities[id];
+  // The API always answers for each id asked, if only to say that it is missing. No answer at all is a broken reply.
+  if (!entity) throw new ProviderError(PROVIDER, "invalid_response", "Wikidata's entity API left out the entry that was asked for.");
+  if (entity.missing !== undefined || entity.id !== id) return { results: { bindings: [] } };
+  return { results: { bindings: detailRows(entity, await fetchNames(detailIds(entity), false)) } };
 }

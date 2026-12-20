@@ -4,6 +4,9 @@
  * facts query without fetching each country's (very large) entry. An entry missing here is looked up on Wikidata.
  * Query: SELECT ?c ?iso WHERE { ?c p:P297 ?s . ?s ps:P297 ?iso ; a wikibase:BestRank . }
  */
+/** The day the copy below was taken. scripts/refresh-iso-codes.mjs checks it against Wikidata and writes a new one. */
+export const ISO_CODES_TAKEN_ON = "2026-12-20";
+
 export const ISO_CODES_BY_ENTITY: Readonly<Record<string, string>> = {
   Q16: "CA", Q17: "JP", Q20: "NO", Q27: "IE", Q28: "HU", Q29: "ES", Q30: "US", Q31: "BE",
   Q32: "LU", Q33: "FI", Q34: "SE", Q35: "DK", Q36: "PL", Q37: "LT", Q38: "IT", Q39: "CH",
@@ -39,3 +42,50 @@ export const ISO_CODES_BY_ENTITY: Readonly<Record<string, string>> = {
   Q126125: "MF", Q129003: "TF", Q129237: "PC", Q131198: "HM", Q161258: "CP", Q184851: "DG", Q192184: "SH", Q219060: "PS",
   Q644636: "CY", Q842829: "SJ", Q3405693: "CQ", Q31890709: "AC", Q34625512: "TA",
 };
+
+/**
+ * Keeps the copy above from drifting silently away from Wikidata. Every live facts query also returns the country codes
+ * (P297) of the entries it links to; each is checked against the copy here. A difference is logged, so the copy can be
+ * refreshed, and the live code is kept for 30 days (in memory and in KV storage), so the entity-API fallback gives the
+ * same code as the query instead of the copy's older one. The live query is the authority: it reads Wikidata itself.
+ */
+const CORRECTIONS_KEY = "reference:iso-code-corrections";
+const CORRECTIONS_TTL_S = 30 * 24 * 60 * 60;
+/** Entry id to the code the live query gave, or null if it gave none for an entry the copy has. */
+const corrections = new Map<string, string | null>();
+
+export function clearIsoCorrections(): void {
+  corrections.clear();
+}
+
+/**
+ * Checks one code from a live facts query against the copy. Returns true if they differ. `live` is null when the query
+ * gave no code for the entry; only entries the copy has are checked then, since most linked entries are not countries.
+ */
+export function checkLiveIsoCode(entityId: string, live: string | null): boolean {
+  const copy = Object.hasOwn(ISO_CODES_BY_ENTITY, entityId) ? ISO_CODES_BY_ENTITY[entityId]! : null;
+  if (live === copy || (live === null && copy === null)) {
+    corrections.delete(entityId);
+    return false;
+  }
+  if (corrections.get(entityId) !== live) {
+    corrections.set(entityId, live);
+    console.warn(JSON.stringify({ reference: "iso_codes", entity: entityId, copy, live, copy_taken_on: ISO_CODES_TAKEN_ON, action: "refresh with scripts/refresh-iso-codes.mjs" }));
+  }
+  return true;
+}
+
+/** The codes for the fallback: the copy, with any differences found live applied. Pure given its inputs. */
+export function isoCodesWith(found: ReadonlyMap<string, string | null>): Record<string, string> {
+  const codes: Record<string, string> = { ...ISO_CODES_BY_ENTITY };
+  for (const [id, code] of found) {
+    if (code === null) delete codes[id];
+    else codes[id] = code;
+  }
+  return codes;
+}
+
+/** The differences found live in this copy of the Worker. */
+export const isoCorrections = (): ReadonlyMap<string, string | null> => corrections;
+
+export { CORRECTIONS_KEY, CORRECTIONS_TTL_S };

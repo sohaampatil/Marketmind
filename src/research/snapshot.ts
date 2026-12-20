@@ -122,6 +122,64 @@ export function compareSnapshots(previous: ListSnapshot | null, current: ListSna
   return { ...report, verdict: "unexplained_change", explanation: "The list changed although every source gave the same data. This should not happen; please report it." };
 }
 
+/**
+ * One change between two answers to the same question, kept in the question's history. Only what changed is kept: the
+ * sources whose data differs, with their addresses, fetch times and fingerprints before and after; the entries that were
+ * added, removed or moved, with their ranks before and after; and the signals that changed for them, as evidence.
+ */
+export interface ChangeEvent {
+  detected_at: string;
+  previous_answer_at: string;
+  /** "list_changed": the list itself changed. "sources_changed": a source changed, but the list stayed the same. */
+  nature: "list_changed" | "sources_changed";
+  verdict: Verdict;
+  sources: {
+    source: string;
+    url: string | null;
+    before: { retrieved_at: string | null; fingerprint: string; items: number } | null;
+    after: { retrieved_at: string | null; fingerprint: string; items: number } | null;
+  }[];
+  entities: { wikidata_id: string; name: string; change: "added" | "removed" | "moved"; previous_rank: number | null; rank: number | null }[];
+  evidence: ChangeReport["signal_changes"];
+}
+
+/** Builds the history entry for a comparison, or null if nothing changed. Pure. */
+export function changeEvent(previous: ListSnapshot, current: ListSnapshot, report: ChangeReport): ChangeEvent | null {
+  if (report.verdict === "not_comparable" || report.verdict === "first_answer" || report.changed_sources.length + report.entries_added.length + report.entries_removed.length + report.entries_moved.length === 0) return null;
+  const side = (record: SourceRecord | undefined) => (record ? { retrieved_at: record.retrieved_at, fingerprint: record.fingerprint, items: record.items } : null);
+  return {
+    detected_at: current.answered_at,
+    previous_answer_at: previous.answered_at,
+    nature: report.verdict === "no_change" ? "sources_changed" : "list_changed",
+    verdict: report.verdict,
+    sources: report.changed_sources.map((name) => ({
+      source: name,
+      url: current.sources[name]?.url ?? previous.sources[name]?.url ?? null,
+      before: side(previous.sources[name]),
+      after: side(current.sources[name]),
+    })),
+    entities: [
+      ...report.entries_added.map(({ wikidata_id, name, rank }) => ({ wikidata_id, name, change: "added" as const, previous_rank: null, rank })),
+      ...report.entries_removed.map(({ wikidata_id, name, previous_rank }) => ({ wikidata_id, name, change: "removed" as const, previous_rank, rank: null })),
+      ...report.entries_moved.map(({ wikidata_id, name, previous_rank, rank }) => ({ wikidata_id, name, change: "moved" as const, previous_rank, rank })),
+    ],
+    evidence: report.signal_changes,
+  };
+}
+
+/** How many changes are kept for one question, newest first, and for how long after the last one. */
+export const MAX_HISTORY = 20;
+const HISTORY_TTL_S = 180 * 24 * 60 * 60;
+/** How many of the latest changes an answer shows. */
+const SHOWN_HISTORY = 5;
+
+export interface History {
+  events: ChangeEvent[];
+}
+
+/** Adds an event to a history, newest first, keeping at most 20. Pure. */
+export const addEvent = (history: History | null, event: ChangeEvent): History => ({ events: [event, ...(history?.events ?? [])].slice(0, MAX_HISTORY) });
+
 const SNAPSHOT_TTL_S = 30 * 24 * 60 * 60;
 /** An unchanged snapshot is written again after this long, so it does not expire while the question is still asked. */
 const REWRITE_AFTER_MS = 12 * 60 * 60 * 1000;
@@ -130,12 +188,18 @@ const REWRITE_AFTER_MS = 12 * 60 * 60 * 1000;
  * Compares with the last kept list for this question, then keeps this one if it may be compared later. Without
  * storage (local tests, a store that cannot be read) there is no earlier list, and nothing is kept.
  */
-export async function compareWithPrevious(key: string, current: ListSnapshot, isComparable: boolean): Promise<ChangeReport> {
-  const storeKey = `snapshot:${await fingerprint(key)}`;
-  const previous = await readValue<ListSnapshot>(storeKey);
+export async function compareWithPrevious(key: string, current: ListSnapshot, isComparable: boolean): Promise<ChangeReport & { history: { changes_kept: number; latest: ChangeEvent[] } }> {
+  const id = await fingerprint(key);
+  const storeKey = `snapshot:${id}`;
+  const historyKey = `history:${id}`;
+  const [previous, history] = await Promise.all([readValue<ListSnapshot>(storeKey), readValue<History>(historyKey)]);
   const report = compareSnapshots(previous, current, isComparable);
   const isOld = !previous || Date.parse(current.answered_at) - Date.parse(previous.answered_at) >= REWRITE_AFTER_MS;
   const differs = report.verdict !== "no_change" || report.changed_sources.length > 0;
   if (isComparable && (differs || isOld)) keepValue(storeKey, current, SNAPSHOT_TTL_S);
-  return report;
+  // History is written only when something changed, so an unchanged question costs no writes.
+  const event = previous && isComparable ? changeEvent(previous, current, report) : null;
+  const updated = event ? addEvent(history, event) : history;
+  if (event) keepValue(historyKey, updated, HISTORY_TTL_S);
+  return { ...report, history: { changes_kept: updated?.events.length ?? 0, latest: (updated?.events ?? []).slice(0, SHOWN_HISTORY) } };
 }
