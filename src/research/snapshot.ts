@@ -45,6 +45,11 @@ export type Signals = Record<string, number | boolean | null>;
 
 export interface ListSnapshot {
   answered_at: string;
+  /**
+   * The version of MarketMind's method for building the list. A list built by another version can differ for that
+   * reason alone, so such a change is reported as method_changed, not blamed on the sources. Missing in older snapshots.
+   */
+  method?: string;
   sources: Record<string, SourceRecord>;
   /** The list, in order. */
   result: { id: string; name: string }[];
@@ -52,7 +57,7 @@ export interface ListSnapshot {
   signals: Record<string, Signals>;
 }
 
-export type Verdict = "first_answer" | "no_change" | "source_changed" | "unexplained_change" | "not_comparable";
+export type Verdict = "first_answer" | "no_change" | "source_changed" | "method_changed" | "unexplained_change" | "not_comparable";
 
 export interface ChangeReport {
   verdict: Verdict;
@@ -115,6 +120,10 @@ export function compareSnapshots(previous: ListSnapshot | null, current: ListSna
   const listChanged = added.length + removed.length + moved.length > 0;
   if (!listChanged) {
     return { ...report, verdict: "no_change", explanation: changedSources.length > 0 ? `The list is the same as last time, although data from ${changedSources.join(", ")} changed.` : "The list and every source are the same as last time." };
+  }
+  if ((previous.method ?? null) !== (current.method ?? null)) {
+    const sources = changedSources.length > 0 ? ` Data from ${changedSources.join(", ")} also changed.` : "";
+    return { ...report, verdict: "method_changed", explanation: `MarketMind's method for building this list changed since the last answer (from ${previous.method ?? "an earlier version"} to ${current.method ?? "an unnamed version"}), so the change may come from that.${sources}` };
   }
   if (changedSources.length > 0) {
     return { ...report, verdict: "source_changed", explanation: `The list changed because data from ${changedSources.join(", ")} changed since the last answer. signal_changes shows how that moved each entry.` };

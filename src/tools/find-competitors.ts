@@ -49,6 +49,8 @@ import { cleanText, companyNameSchema, countrySchema, industrySchema } from "../
 import { COMPANY_TYPE, looksLikeCompany, matchCountry, pickWebsite } from "./search-company";
 
 const MAX_COMPETITORS = 10;
+/** Changed whenever the way the list is built changes, so that a change caused by MarketMind is not blamed on a source. */
+export const LIST_METHOD = "2026-12-20 ownership chains";
 /** A few more are checked for ownership, so that a list that loses its owner's own brands can still have 10. */
 const OWNERSHIP_SPARE = 5;
 const MAX_ELSEWHERE = 5;
@@ -203,6 +205,8 @@ const roundedScore = (candidate: Candidate) => Math.round(score(candidate) * 100
 export const RANKING_METHOD =
   "Candidates in the market that meet the evidence rules are ordered by score, highest first; equal scores are ordered by Wikidata id, lowest number first. " +
   "If at least 3 of them are rated medium or high (and no industry was given), only those are listed. If fewer than 3 are listed, up to 5 with weaker evidence, rated low, follow in the same order. " +
+  "A candidate that belongs to the company's own group (its owner, a subsidiary, brand, division or acquisition of it or of its owner), " +
+  "found by following ownership up to four levels in Wikidata and Wikipedia, is left out with the chain as the reason, and the next candidate takes its place. " +
   "A candidate that is the same company or brand as one already listed is skipped. At most 10 are listed. Score, to three decimals = " +
   "10 if Wikipedia says they compete + shared activities in their Wikipedia introductions (at most 3) " +
   "+ for a similar Wikipedia article, (3 with a shared Wikidata category, otherwise 2) x (1 - (similar_article_rank - 1) / 60) " +
@@ -669,6 +673,7 @@ export async function findCompetitors({ company_name, industry, country }: Input
   const explained = [...new Map([...listed, ...competing, ...checked].map((candidate): [string, Candidate] => [candidate.id, candidate])).values()].slice(0, 25);
   const snapshot: ListSnapshot = {
     answered_at: new Date().toISOString(),
+    method: LIST_METHOD,
     sources: sourceRecords,
     result: listed.map(({ id, name }) => ({ id, name })),
     signals: Object.fromEntries(explained.map((candidate) => [candidate.id, signalsOf(candidate)])),

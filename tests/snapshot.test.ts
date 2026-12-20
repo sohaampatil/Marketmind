@@ -134,3 +134,17 @@ describe("history of changes (mocked)", () => {
     expect(history!.events.at(-1)!.detected_at).toBe("t6");
   });
 });
+
+describe("a change in MarketMind's own method (mocked)", () => {
+  it("is reported as method_changed, not blamed on the sources, and names the sources that changed as well", () => {
+    const before = { ...snapshot(["Q1", "Q2"], "s1"), method: undefined };
+    const after = { ...snapshot(["Q1", "Q3"], "s2"), method: "2026-12-20 ownership chains" };
+    const report = compareSnapshots(before, after, true);
+    expect(report.verdict).toBe("method_changed");
+    expect(report.explanation).toContain("from an earlier version to 2026-12-20 ownership chains");
+    expect(report.explanation).toContain("Wikipedia: similar articles");
+    // The same method on both sides still tells a source change from an unexplained one.
+    expect(compareSnapshots({ ...before, method: "m" }, { ...after, method: "m" }, true).verdict).toBe("source_changed");
+    expect(compareSnapshots({ ...before, method: "m" }, { ...snapshot(["Q1", "Q3"], "s1"), method: "m" }, true).verdict).toBe("unexplained_change");
+  });
+});
