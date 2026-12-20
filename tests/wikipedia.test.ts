@@ -106,7 +106,7 @@ function mockServices(options: {
     if (url.hostname === "query.wikidata.org") {
       const query = new URLSearchParams(String(init?.body)).get("query") ?? "";
       // The category search's second route goes through the query service. For a failed category search, it fails too.
-      if (categorySearchDown && query.includes("VALUES (?p ?kind)")) return new Response("", { status: 429 });
+      if (categorySearchDown && query.includes("?item wdt:P576 ?closed")) return new Response("", { status: 429 });
       if (query.includes("GROUP_CONCAT")) {
         if (traitsDown) return new Response("", { status: 400 });
         const rows = [...similar, ...callers.map(({ id }) => ({ id, typeId: "Q51", type: "snack company" }))].map(({ id, typeId, type }) => ({

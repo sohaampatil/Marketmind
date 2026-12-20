@@ -7,7 +7,8 @@ import { descriptionRows, parseKeywords, pickDescribed, traitsRows } from "../sr
 import { clearWikipediaCache } from "../src/providers/wikipedia";
 import { evidenceCompleteness } from "../src/utils/completeness";
 import { fetchJson, FALLBACK_TIMEOUT_MS, RETRY_BUDGET_MS } from "../src/utils/http";
-import { recoveries, sourceFailures, withRequestScope } from "../src/utils/request-scope";
+import { recoveries, sourceFailures, staleUses, withRequestScope } from "../src/utils/request-scope";
+import { withStore } from "../src/utils/store";
 
 // Mocked: no outside service is used. Ids follow Wikidata where noted; replies are made up in Wikidata's formats.
 
@@ -115,7 +116,7 @@ describe("first-time questions with the query service down and nothing stored", 
     fetchMock.mockImplementation(async (input, init) => {
       const p = params(input);
       if (host(input) === "query.wikidata.org") {
-        if (sparql(init).includes("VALUES (?p ?kind)")) return json({ results: { bindings: [{ item: entity("Q6"), links: { value: "4" } }, { item: entity("Q5"), links: { value: "9" } }] } });
+        if (sparql(init).includes("?item wdt:P576 ?closed")) return json({ results: { bindings: [{ item: entity("Q6"), links: { value: "4" } }, { item: entity("Q5"), links: { value: "9" } }] } });
         return new Response("", { status: 503 });
       }
       if (p.get("prop") === "cirrusdoc") {
@@ -207,7 +208,8 @@ describe("first-time questions with the query service down and nothing stored", 
 
   it("writes the category query from ids only, with the country, closure and owner filters", () => {
     const query = categoryQuery({ industryIds: ["Q7"], typeIds: ["Q46970"], countryIds: ["Q878"], excludeIds: ["Q1"] });
-    expect(query).toContain("(wdt:P452 wd:Q7) (wdt:P31 wd:Q46970)");
+    expect(query).toContain("{ VALUES ?industry { wd:Q7 } ?item wdt:P452 ?industry } UNION { VALUES ?type { wd:Q46970 } ?item wdt:P31 ?type }");
+    expect(categoryQuery({ industryIds: [], typeIds: ["Q46970"], countryIds: [], excludeIds: [] })).not.toContain("UNION");
     expect(query).toContain("VALUES ?country { wd:Q878 }");
     expect(query).toContain("FILTER NOT EXISTS { ?item wdt:P576 ?closed }");
     expect(query).toContain("VALUES ?owner { wd:Q1 } ?item wdt:P749|wdt:P127 ?owner");
@@ -277,5 +279,42 @@ describe("not waiting for a service that has stopped answering", () => {
       expect(callsTo("en.wikipedia.org")).toBe(4);
       expect(sourceFailures()).toHaveLength(1);
     });
+  });
+});
+
+describe("a fallback that fails, when a stored copy then supplies the data", () => {
+  const query = new URL("https://query.wikidata.org/sparql");
+  const body = "query=facts";
+  const failingFallback = { name: "second route", run: () => fetchJson(new URL("https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q1"), { provider: "Wikidata", operation: "company facts (entity API)" }) };
+
+  it("labels the answer STALE, not INCOMPLETE: nothing is missing, so the fallback's failure is not reported", async () => {
+    vi.useFakeTimers({ toFake: ["Date"], now: Date.parse("2026-12-20T12:00:00Z") });
+    const values = new Map<string, string>();
+    const kv = { get: async (key: string) => values.get(key) ?? null, put: async (key: string, value: string) => void values.set(key, value) };
+    const pending: Promise<unknown>[] = [];
+    const store = { kv, waitUntil: (task: Promise<unknown>) => void pending.push(task) };
+    fetchMock.mockImplementation(async () => json({ results: { bindings: [] } }));
+    await withStore(store, () => withRequestScope(() => fetchJson(query, { provider: "Wikidata", operation: "company facts (SPARQL)", init: { method: "POST", body } })));
+    await Promise.all(pending);
+    // Two days later, both Wikidata hosts fail.
+    vi.setSystemTime(Date.parse("2026-12-22T12:00:00Z"));
+    clearHealth();
+    fetchMock.mockImplementation(async () => new Response("", { status: 503 }));
+    const result = await withStore(store, () => withRequestScope(async () => {
+      await fetchJson(query, { provider: "Wikidata", operation: "company facts (SPARQL)", init: { method: "POST", body }, fallback: failingFallback });
+      return { failed: sourceFailures(), stale: staleUses(), state: evidenceCompleteness("search_company", { found: 1 }).state };
+    }));
+    expect(result.failed).toEqual([]);
+    expect(result.stale).toMatchObject([{ operation: "company facts (SPARQL)", fetched_at: "2026-12-20T12:00:00.000Z" }]);
+    expect(result.state).toBe("STALE");
+  });
+
+  it("reports both failures when nothing supplies the data", async () => {
+    fetchMock.mockImplementation(async () => new Response("", { status: 503 }));
+    const failed = await withRequestScope(async () => {
+      await expect(fetchJson(query, { provider: "Wikidata", operation: "company facts (SPARQL)", init: { method: "POST", body }, fallback: failingFallback })).rejects.toThrow();
+      return sourceFailures().map(({ operation }) => operation).sort();
+    });
+    expect(failed).toEqual(["company facts (SPARQL)", "company facts (entity API)"]);
   });
 });

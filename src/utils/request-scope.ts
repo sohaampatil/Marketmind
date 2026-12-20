@@ -129,8 +129,29 @@ export function noteDownload(host: string, bytes: number): void {
   stats.hosts[host] = (stats.hosts[host] ?? 0) + 1;
 }
 
+/**
+ * Failures inside a fallback route are held here, not reported straight away: if a stored copy then supplies the data,
+ * nothing is missing, and the answer must not say that something is.
+ */
+const held = new AsyncLocalStorage<SourceFailure[]>();
+
+/** Runs a fallback route, holding back the failures it records. Returns them with its result or error. */
+export async function holdingFailures<T>(work: () => Promise<T>): Promise<{ value?: T; error?: unknown; failures: SourceFailure[] }> {
+  const failures: SourceFailure[] = [];
+  try {
+    return { value: await held.run(failures, work), failures };
+  } catch (error) {
+    return { error, failures };
+  }
+}
+
 /** Remembers a failure for the answer. The same failure of the same operation is listed once. */
 export function noteFailure(failure: SourceFailure): void {
+  const holding = held.getStore();
+  if (holding) {
+    holding.push(failure);
+    return;
+  }
   const failures = storage.getStore()?.failures;
   if (!failures) return;
   const isKnown = failures.some((other) => other.provider === failure.provider && other.operation === failure.operation && other.failure === failure.failure);

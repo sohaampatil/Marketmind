@@ -140,16 +140,18 @@ const MAX_CATEGORY_ROWS = 10_000;
  */
 export function categoryQuery(filter: { industryIds: string[]; typeIds: string[]; countryIds: string[]; excludeIds: string[] }): string {
   const list = (ids: string[]) => ids.map((id) => `wd:${id}`).join(" ");
-  const pairs = [...filter.industryIds.map((id) => `(wdt:P452 wd:${id})`), ...filter.typeIds.map((id) => `(wdt:P31 wd:${id})`)].join(" ");
-  return `SELECT ?item ?links WHERE {
-  { SELECT DISTINCT ?item WHERE {
-    VALUES (?p ?kind) { ${pairs} }
-    ?item ?p ?kind .
-    ${filter.countryIds.length > 0 ? `VALUES ?country { ${list(filter.countryIds)} } ?item wdt:P17 ?country .` : ""}
-    FILTER NOT EXISTS { ?item wdt:P576 ?closed }
-    ${filter.excludeIds.length > 0 ? `FILTER NOT EXISTS { VALUES ?owner { ${list(filter.excludeIds)} } ?item wdt:P749|wdt:P127 ?owner }` : ""}
-  } }
+  // A flat pattern, one union branch per property: a nested query with a variable property took over 40 seconds on
+  // 20 December 2026, where this form took 3 to 16 (benchmark/investigation/fallback-agreement-live.json).
+  const kinds = [
+    ...(filter.industryIds.length > 0 ? [`{ VALUES ?industry { ${list(filter.industryIds)} } ?item wdt:P452 ?industry }`] : []),
+    ...(filter.typeIds.length > 0 ? [`{ VALUES ?type { ${list(filter.typeIds)} } ?item wdt:P31 ?type }`] : []),
+  ].join(" UNION ");
+  return `SELECT DISTINCT ?item ?links WHERE {
+  ${kinds}
+  ${filter.countryIds.length > 0 ? `VALUES ?country { ${list(filter.countryIds)} } ?item wdt:P17 ?country .` : ""}
   ?item wikibase:sitelinks ?links .
+  FILTER NOT EXISTS { ?item wdt:P576 ?closed }
+  ${filter.excludeIds.length > 0 ? `FILTER NOT EXISTS { VALUES ?owner { ${list(filter.excludeIds)} } ?item wdt:P749|wdt:P127 ?owner }` : ""}
 } ORDER BY DESC(?links) ?item LIMIT ${MAX_CATEGORY_ROWS}`;
 }
 

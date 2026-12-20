@@ -1,7 +1,7 @@
 import { bookTurn, openBreaker, recordOutcome, resetBreaker, tripBreaker } from "../data-sources/health";
 import { readSetting, sourceForHost } from "../data-sources/registry";
 import { ProviderError, type ProviderErrorKind, toSafeMessage } from "./errors";
-import { noteDownload, noteFailure, noteLive, noteRecovery, noteRetrieval, noteReuse, noteStale, questionAge, shareRunning, useRequest } from "./request-scope";
+import { noteDownload, noteFailure, type SourceFailure, noteLive, noteRecovery, noteRetrieval, noteReuse, noteStale, holdingFailures, questionAge, shareRunning, useRequest } from "./request-scope";
 import { keepReply, readStored, type StoredReply } from "./store";
 import { externalEnded, externalStarted } from "./timing";
 
@@ -202,14 +202,15 @@ async function replaceFailed(
   failure: ProviderErrorKind,
   stored: StoredReply | null,
 ): Promise<{ found: true; data: unknown } | { found: false }> {
+  // The fallback's own failures are held back until it is known whether the data was found some other way.
+  let fallbackFailures: SourceFailure[] = [];
   if (options.fallback) {
-    try {
-      const data = await options.fallback.run();
+    const attempt = await holdingFailures(options.fallback.run);
+    if (!("error" in attempt)) {
       noteRecovery({ provider: options.provider, operation, failure, recovered_by: options.fallback.name });
-      return { found: true, data };
-    } catch {
-      // The fallback's own failures are recorded by its own requests.
+      return { found: true, data: attempt.value };
     }
+    fallbackFailures = attempt.failures;
   }
   if (stored) {
     noteStale({ provider: options.provider, operation, failure, fetched_at: stored.fetchedAt });
@@ -217,6 +218,8 @@ async function replaceFailed(
     noteRetrieval(options.provider, stored.fetchedAt);
     return { found: true, data: stored.data };
   }
+  // Nothing supplied the data, so the fallback's failures are part of the answer too.
+  for (const item of fallbackFailures) noteFailure(item);
   return { found: false };
 }
 
