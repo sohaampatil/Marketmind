@@ -1,6 +1,6 @@
 # MarketMind: stored Wikidata replies
 
-Date: 19–20 December 2026. Branch `marketmind-v2`. **Running on staging only. Production is unchanged.**
+Date: 19–20 December 2026. Running on staging since 19 December, and **on production since 20 December 2026** (version `ea61957f`, `main` at `2e10061`), with your approval. Staging and production each have their own store.
 
 ## Why
 
@@ -47,8 +47,20 @@ The failed run is kept as [benchmark/investigation/store-staging-before-fix.json
 - Stored replies are public Wikidata data, but they reflect what was searched for. They stay in your Cloudflare account and are deleted after 24 hours. Keys are hashes of the request.
 - Wikipedia is not stored, so a Wikipedia failure can still change an answer; it is marked INCOMPLETE.
 
-## To use it on production (needs your approval)
+## Production release (20 December 2026)
 
-1. Create a separate KV namespace for production: `npx wrangler kv namespace create marketmind-production-wikidata`.
-2. Add it under `env.production` in `wrangler.jsonc` as `WIKIDATA_STORE`.
-3. Merge `marketmind-v2` into `main` and run `npx wrangler deploy --env production`.
+1. Created the KV namespace `marketmind-production-wikidata` (free plan) and added it under `env.production` in `wrangler.jsonc`.
+2. Type check clean; 230 of 230 mocked tests passed. `main` fast-forwarded to `2e10061` and pushed.
+3. `npx wrangler deploy --env production` created version `ea61957f-cdcd-439f-b00c-f341f5b65bf8`.
+
+Checks on production, with real calls:
+- `tools/list`: 12 tools, open without a token, as before.
+- Emirates: the first answer (Wikidata asked live) was INCOMPLETE after a Wikidata rate limit; the next was COMPLETE in 3.3 s. Eleven hours later, two answers in a row were COMPLETE and identical, the second with Wikidata `reused_from_storage` and its fetch time.
+- Vodafone: COMPLETE. FedEx, asked for the first time on production: INCOMPLETE after a Wikidata timeout, and marked so.
+- The store held 28 replies, all with hashed keys and at most 24 hours to expiry.
+
+What this does and does not fix: with Wikidata stored, answers asked close together are the same. Over hours, the last places of a long list can still change, because Wikipedia is asked live and its articles and search change; Emirates' tenth place moved from Kuwait Airways to Philippine Airlines overnight, both COMPLETE. The first ask of a question, and the first after 24 hours, still depends on Wikidata answering.
+
+### To go back
+
+`npx wrangler rollback f8c6aca2-ac65-4e41-9adb-1b24bde85b66 --env production` restores the version without the store. The stored data then sits unused and is deleted by KV within 24 hours.

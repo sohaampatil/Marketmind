@@ -42,9 +42,9 @@ The 65-question benchmark was not run again on production. It ran on staging wit
 
 `npx wrangler rollback 1aa69134-5eee-489d-8f83-882a0a74e492 --env production` restores version 0.1.0 within seconds. `main` would then be ahead of production until it is reverted.
 
-## Since the release: stored Wikidata replies (staging only)
+## Since the release: stored Wikidata replies
 
-To keep answers the same when Wikidata is busy, staging now keeps Wikidata replies in Cloudflare KV for 24 hours. See [MARKETMIND_WIKIDATA_STORE.md](MARKETMIND_WIKIDATA_STORE.md). Production does not have it; using it there needs your approval.
+To keep answers the same when Wikidata is busy, staging and production keep Wikidata replies in Cloudflare KV for 24 hours, each in its own store. Production got it on 20 December 2026 (version `ea61957f`; the previous version `f8c6aca2` is the rollback point). See [MARKETMIND_WIKIDATA_STORE.md](MARKETMIND_WIKIDATA_STORE.md).
 
 ## Acceptance criteria
 
