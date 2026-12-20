@@ -1,0 +1,133 @@
+{
+  "checked_on": "2026-12-20",
+  "copy_entries": 261,
+  "route_a": {
+    "entries": 261,
+    "differences": []
+  },
+  "route_b": {
+    "entries": 285,
+    "disagreeing_with_copy": [
+      {
+        "id": "Q55",
+        "copy": null,
+        "search_index": "NL"
+      },
+      {
+        "id": "Q33946",
+        "copy": null,
+        "search_index": "CS"
+      },
+      {
+        "id": "Q83286",
+        "copy": null,
+        "search_index": "YU"
+      },
+      {
+        "id": "Q1065",
+        "copy": null,
+        "search_index": "UN"
+      },
+      {
+        "id": "Q2895",
+        "copy": null,
+        "search_index": "BY"
+      },
+      {
+        "id": "Q756617",
+        "copy": null,
+        "search_index": "DK"
+      },
+      {
+        "id": "Q37024",
+        "copy": null,
+        "search_index": "CS"
+      },
+      {
+        "id": "Q838261",
+        "copy": null,
+        "search_index": "YU"
+      },
+      {
+        "id": "Q8268",
+        "copy": null,
+        "search_index": "EZ"
+      },
+      {
+        "id": "Q40362",
+        "copy": null,
+        "search_index": "EH"
+      },
+      {
+        "id": "Q47863",
+        "copy": null,
+        "search_index": "MI"
+      },
+      {
+        "id": "Q131008",
+        "copy": null,
+        "search_index": "JT"
+      },
+      {
+        "id": "Q165783",
+        "copy": null,
+        "search_index": "BQ"
+      },
+      {
+        "id": "Q189999",
+        "copy": null,
+        "search_index": "NQ"
+      },
+      {
+        "id": "Q199841",
+        "copy": null,
+        "search_index": "YD"
+      },
+      {
+        "id": "Q212429",
+        "copy": null,
+        "search_index": "FX"
+      },
+      {
+        "id": "Q752431",
+        "copy": null,
+        "search_index": "NH"
+      },
+      {
+        "id": "Q797422",
+        "copy": null,
+        "search_index": "HV"
+      },
+      {
+        "id": "Q798431",
+        "copy": null,
+        "search_index": "DY"
+      },
+      {
+        "id": "Q1050859",
+        "copy": null,
+        "search_index": "GE"
+      },
+      {
+        "id": "Q1450765",
+        "copy": null,
+        "search_index": "AI"
+      },
+      {
+        "id": "Q2618621",
+        "copy": null,
+        "search_index": "CT"
+      },
+      {
+        "id": "Q28868874",
+        "copy": null,
+        "search_index": "EA"
+      },
+      {
+        "id": "Q117089833",
+        "copy": null,
+        "search_index": "SC"
+      }
+    ]
+  }
+}

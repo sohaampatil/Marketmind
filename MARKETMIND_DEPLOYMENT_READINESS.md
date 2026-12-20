@@ -73,3 +73,19 @@ To keep answers the same when Wikidata is busy, staging and production keep Wiki
 - Company relationships come from Wikidata, which volunteers edit, and only direct parent links are read.
 - Memory copies and source health reset when Cloudflare restarts the server (no database).
 - UAE official statistics refuse automated access; UAE figures come from the World Bank and IMF.
+
+## Status after the final engineering pass (20 December 2026)
+
+| | Production | Staging |
+|---|---|---|
+| Version | `ea61957f-cdcd-439f-b00c-f341f5b65bf8` (unchanged, 100%) | `d72f41a0-d303-483c-a3e7-630187db4131` |
+| Code | `main` at `5fc5c3d` | `marketmind-v2` at `834b5b1` plus reports |
+
+Staging adds second routes for every Wikidata query, a circuit breaker and time limits for the query service, ownership chains, and change history. Details and measurements are in [MARKETMIND_WIKIDATA_STORE.md](MARKETMIND_WIKIDATA_STORE.md#final-engineering-pass-20-december-2026-staging-only). Two 65-question runs on staging gave 65 of 65 correct.
+
+**Not yet recommended for production.** The release needs:
+1. A few days of use on staging, to check that the 60-second breaker and the 8-second limit do not hide a source that is only slow.
+2. A second check that the traits fallback, which keeps statements of every rank, does not change lists for which the main route was down.
+3. Your decision on the Node 27 alpha installed on this computer. It is not used by Cloudflare, but the tests and deploys run on it.
+
+Production was not changed in this pass.

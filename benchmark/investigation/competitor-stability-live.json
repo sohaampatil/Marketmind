@@ -1,8 +1,8 @@
 {
-  "run_at": "2026-12-20T09:26:16.378Z",
+  "run_at": "2026-12-20T12:10:59.244Z",
   "evidence": {
     "Emirates": {
-      "requests_recorded": 17,
+      "requests_recorded": 19,
       "live": {
         "list": [
           {
@@ -75,7 +75,8 @@
           "Wikipedia: rival mentions": "1469737d96f17401",
           "Wikipedia: links between articles": "ad9aea7a3f7972a6",
           "Wikipedia: introductions": "f0448e1c91456f79",
-          "Wikidata: competitor facts": "685f7ad0b7ff2870"
+          "Wikidata and Wikipedia: ownership links": "713a3a1e3ee8dec8",
+          "Wikidata: competitor facts": "d0e70456c61b0cd2"
         },
         "sources_failed": [],
         "changes": {
@@ -87,7 +88,11 @@
           "entries_moved": [],
           "changed_sources": [],
           "signal_changes": [],
-          "duplicates": []
+          "duplicates": [],
+          "history": {
+            "changes_kept": 0,
+            "latest": []
+          }
         }
       },
       "replays": [
@@ -163,7 +168,8 @@
             "Wikipedia: rival mentions": "1469737d96f17401",
             "Wikipedia: links between articles": "ad9aea7a3f7972a6",
             "Wikipedia: introductions": "f0448e1c91456f79",
-            "Wikidata: competitor facts": "685f7ad0b7ff2870"
+            "Wikidata and Wikipedia: ownership links": "713a3a1e3ee8dec8",
+            "Wikidata: competitor facts": "d0e70456c61b0cd2"
           },
           "verdict": "first_answer"
         },
@@ -239,7 +245,8 @@
             "Wikipedia: rival mentions": "1469737d96f17401",
             "Wikipedia: links between articles": "ad9aea7a3f7972a6",
             "Wikipedia: introductions": "f0448e1c91456f79",
-            "Wikidata: competitor facts": "685f7ad0b7ff2870"
+            "Wikidata and Wikipedia: ownership links": "713a3a1e3ee8dec8",
+            "Wikidata: competitor facts": "d0e70456c61b0cd2"
           },
           "verdict": "no_change"
         },
@@ -315,7 +322,8 @@
             "Wikipedia: rival mentions": "1469737d96f17401",
             "Wikipedia: links between articles": "ad9aea7a3f7972a6",
             "Wikipedia: introductions": "f0448e1c91456f79",
-            "Wikidata: competitor facts": "685f7ad0b7ff2870"
+            "Wikidata and Wikipedia: ownership links": "713a3a1e3ee8dec8",
+            "Wikidata: competitor facts": "d0e70456c61b0cd2"
           },
           "verdict": "no_change"
         },
@@ -391,7 +399,8 @@
             "Wikipedia: rival mentions": "1469737d96f17401",
             "Wikipedia: links between articles": "ad9aea7a3f7972a6",
             "Wikipedia: introductions": "f0448e1c91456f79",
-            "Wikidata: competitor facts": "685f7ad0b7ff2870"
+            "Wikidata and Wikipedia: ownership links": "713a3a1e3ee8dec8",
+            "Wikidata: competitor facts": "d0e70456c61b0cd2"
           },
           "verdict": "no_change"
         },
@@ -467,7 +476,8 @@
             "Wikipedia: rival mentions": "1469737d96f17401",
             "Wikipedia: links between articles": "ad9aea7a3f7972a6",
             "Wikipedia: introductions": "f0448e1c91456f79",
-            "Wikidata: competitor facts": "685f7ad0b7ff2870"
+            "Wikidata and Wikipedia: ownership links": "713a3a1e3ee8dec8",
+            "Wikidata: competitor facts": "d0e70456c61b0cd2"
           },
           "verdict": "no_change"
         }
@@ -539,29 +549,34 @@
           "Wikidata: company facts": "e3be116070c44383",
           "Wikidata: category search": "48f9153926403b94",
           "Wikipedia: similar articles": "c00578099f3c385c",
-          "Wikidata: traits of similar and named companies": "3d8a8873022d36b8",
+          "Wikidata: traits of similar and named companies": "285f73912b9eaab0",
           "Wikipedia: company article": "399223d2876ee41d",
           "Wikipedia: rival mentions": "1469737d96f17401",
           "Wikipedia: links between articles": "ad9aea7a3f7972a6",
           "Wikipedia: introductions": "f0448e1c91456f79",
-          "Wikidata: competitor facts": "685f7ad0b7ff2870"
+          "Wikidata and Wikipedia: ownership links": "713a3a1e3ee8dec8",
+          "Wikidata: competitor facts": "d0e70456c61b0cd2"
         },
         "sources_failed": [],
         "changes": {
           "verdict": "no_change",
           "explanation": "The list and every source are the same as last time.",
-          "previous_answer_at": "2026-12-20T09:25:26.464Z",
+          "previous_answer_at": "2026-12-20T12:09:51.380Z",
           "entries_added": [],
           "entries_removed": [],
           "entries_moved": [],
           "changed_sources": [],
           "signal_changes": [],
-          "duplicates": []
+          "duplicates": [],
+          "history": {
+            "changes_kept": 0,
+            "latest": []
+          }
         }
       }
     },
     "FedEx": {
-      "requests_recorded": 15,
+      "requests_recorded": 26,
       "live": {
         "list": [
           {
@@ -617,11 +632,12 @@
           "Wikidata: company facts": "aeb8434b8b4bb3d9",
           "Wikidata: category search": "42af9d212d6d8052",
           "Wikipedia: similar articles": "44cf6af979224391",
-          "Wikidata: traits of similar and named companies": "c2dcd87287a17e93",
+          "Wikidata: traits of similar and named companies": "ebea0c6bfb60eb51",
           "Wikipedia: company article": "051778e5c64f2e64",
           "Wikipedia: rival mentions": "aafc6c9b77af2992",
           "Wikipedia: links between articles": "be3bd135362c9db6",
           "Wikipedia: introductions": "9acec80028a000fd",
+          "Wikidata and Wikipedia: ownership links": "19cc9b51f071d0c5",
           "Wikidata: competitor facts": "82c09859f5d4c299"
         },
         "sources_failed": [],
@@ -634,7 +650,11 @@
           "entries_moved": [],
           "changed_sources": [],
           "signal_changes": [],
-          "duplicates": []
+          "duplicates": [],
+          "history": {
+            "changes_kept": 0,
+            "latest": []
+          }
         }
       },
       "replays": [
@@ -693,11 +713,12 @@
             "Wikidata: company facts": "aeb8434b8b4bb3d9",
             "Wikidata: category search": "42af9d212d6d8052",
             "Wikipedia: similar articles": "44cf6af979224391",
-            "Wikidata: traits of similar and named companies": "c2dcd87287a17e93",
+            "Wikidata: traits of similar and named companies": "ebea0c6bfb60eb51",
             "Wikipedia: company article": "051778e5c64f2e64",
             "Wikipedia: rival mentions": "aafc6c9b77af2992",
             "Wikipedia: links between articles": "be3bd135362c9db6",
             "Wikipedia: introductions": "9acec80028a000fd",
+            "Wikidata and Wikipedia: ownership links": "19cc9b51f071d0c5",
             "Wikidata: competitor facts": "82c09859f5d4c299"
           },
           "verdict": "first_answer"
@@ -757,11 +778,12 @@
             "Wikidata: company facts": "aeb8434b8b4bb3d9",
             "Wikidata: category search": "42af9d212d6d8052",
             "Wikipedia: similar articles": "44cf6af979224391",
-            "Wikidata: traits of similar and named companies": "c2dcd87287a17e93",
+            "Wikidata: traits of similar and named companies": "ebea0c6bfb60eb51",
             "Wikipedia: company article": "051778e5c64f2e64",
             "Wikipedia: rival mentions": "aafc6c9b77af2992",
             "Wikipedia: links between articles": "be3bd135362c9db6",
             "Wikipedia: introductions": "9acec80028a000fd",
+            "Wikidata and Wikipedia: ownership links": "19cc9b51f071d0c5",
             "Wikidata: competitor facts": "82c09859f5d4c299"
           },
           "verdict": "no_change"
@@ -821,11 +843,12 @@
             "Wikidata: company facts": "aeb8434b8b4bb3d9",
             "Wikidata: category search": "42af9d212d6d8052",
             "Wikipedia: similar articles": "44cf6af979224391",
-            "Wikidata: traits of similar and named companies": "c2dcd87287a17e93",
+            "Wikidata: traits of similar and named companies": "ebea0c6bfb60eb51",
             "Wikipedia: company article": "051778e5c64f2e64",
             "Wikipedia: rival mentions": "aafc6c9b77af2992",
             "Wikipedia: links between articles": "be3bd135362c9db6",
             "Wikipedia: introductions": "9acec80028a000fd",
+            "Wikidata and Wikipedia: ownership links": "19cc9b51f071d0c5",
             "Wikidata: competitor facts": "82c09859f5d4c299"
           },
           "verdict": "no_change"
@@ -885,11 +908,12 @@
             "Wikidata: company facts": "aeb8434b8b4bb3d9",
             "Wikidata: category search": "42af9d212d6d8052",
             "Wikipedia: similar articles": "44cf6af979224391",
-            "Wikidata: traits of similar and named companies": "c2dcd87287a17e93",
+            "Wikidata: traits of similar and named companies": "ebea0c6bfb60eb51",
             "Wikipedia: company article": "051778e5c64f2e64",
             "Wikipedia: rival mentions": "aafc6c9b77af2992",
             "Wikipedia: links between articles": "be3bd135362c9db6",
             "Wikipedia: introductions": "9acec80028a000fd",
+            "Wikidata and Wikipedia: ownership links": "19cc9b51f071d0c5",
             "Wikidata: competitor facts": "82c09859f5d4c299"
           },
           "verdict": "no_change"
@@ -949,11 +973,12 @@
             "Wikidata: company facts": "aeb8434b8b4bb3d9",
             "Wikidata: category search": "42af9d212d6d8052",
             "Wikipedia: similar articles": "44cf6af979224391",
-            "Wikidata: traits of similar and named companies": "c2dcd87287a17e93",
+            "Wikidata: traits of similar and named companies": "ebea0c6bfb60eb51",
             "Wikipedia: company article": "051778e5c64f2e64",
             "Wikipedia: rival mentions": "aafc6c9b77af2992",
             "Wikipedia: links between articles": "be3bd135362c9db6",
             "Wikipedia: introductions": "9acec80028a000fd",
+            "Wikidata and Wikipedia: ownership links": "19cc9b51f071d0c5",
             "Wikidata: competitor facts": "82c09859f5d4c299"
           },
           "verdict": "no_change"
@@ -1014,102 +1039,108 @@
           "Wikidata: company facts": "aeb8434b8b4bb3d9",
           "Wikidata: category search": "42af9d212d6d8052",
           "Wikipedia: similar articles": "44cf6af979224391",
-          "Wikidata: traits of similar and named companies": "c2dcd87287a17e93",
+          "Wikidata: traits of similar and named companies": "ebea0c6bfb60eb51",
           "Wikipedia: company article": "051778e5c64f2e64",
           "Wikipedia: rival mentions": "aafc6c9b77af2992",
           "Wikipedia: links between articles": "be3bd135362c9db6",
           "Wikipedia: introductions": "9acec80028a000fd",
+          "Wikidata and Wikipedia: ownership links": "19cc9b51f071d0c5",
           "Wikidata: competitor facts": "82c09859f5d4c299"
         },
         "sources_failed": [],
         "changes": {
           "verdict": "no_change",
           "explanation": "The list and every source are the same as last time.",
-          "previous_answer_at": "2026-12-20T09:25:54.446Z",
+          "previous_answer_at": "2026-12-20T12:10:16.516Z",
           "entries_added": [],
           "entries_removed": [],
           "entries_moved": [],
           "changed_sources": [],
           "signal_changes": [],
-          "duplicates": []
+          "duplicates": [],
+          "history": {
+            "changes_kept": 0,
+            "latest": []
+          }
         }
       }
     },
     "Vodafone": {
-      "requests_recorded": 17,
+      "requests_recorded": 39,
       "live": {
         "list": [
           {
             "rank": 1,
-            "name": "Orange Group",
-            "wikidata_id": "Q1431486",
-            "score": 17
-          },
-          {
-            "rank": 2,
             "name": "Eir",
             "wikidata_id": "Q3049473",
             "score": 14.95
           },
           {
-            "rank": 3,
+            "rank": 2,
             "name": "Liberty Global",
             "wikidata_id": "Q571779",
             "score": 12.5
           },
           {
-            "rank": 4,
+            "rank": 3,
             "name": "O2",
             "wikidata_id": "Q1759255",
             "score": 6.989
           },
           {
-            "rank": 5,
+            "rank": 4,
             "name": "BT Group",
             "wikidata_id": "Q593786",
             "score": 5.846
           },
           {
-            "rank": 6,
+            "rank": 5,
             "name": "EE",
             "wikidata_id": "Q5322942",
             "score": 5.621
           },
           {
-            "rank": 7,
+            "rank": 6,
             "name": "Monaco Telecom",
             "wikidata_id": "Q935874",
             "score": 5.55
           },
           {
-            "rank": 8,
+            "rank": 7,
             "name": "TIM Group",
             "wikidata_id": "Q144617",
             "score": 5.35
           },
           {
-            "rank": 9,
+            "rank": 8,
             "name": "Bharti Airtel",
             "wikidata_id": "Q854867",
             "score": 4.85
           },
           {
-            "rank": 10,
+            "rank": 9,
             "name": "Lyca Mobile",
             "wikidata_id": "Q2357706",
             "score": 4.688
+          },
+          {
+            "rank": 10,
+            "name": "Telecel Group",
+            "wikidata_id": "Q69960217",
+            "score": 4.489
           }
         ],
         "fingerprints": {
           "Wikidata: company facts": "848c09529d8a073a",
-          "Wikidata: category search": "510c2a14dbc8cf0d",
+          "Wikidata: category search": "5e47a3f0401f8fdc",
           "Wikipedia: similar articles": "d8b9db1f47d677d8",
-          "Wikidata: traits of similar and named companies": "13cfbc8206f8fbae",
+          "Wikidata: traits of similar and named companies": "dc58d162d4eb3e1a",
           "Wikipedia: company article": "d42c14685938493f",
           "Wikipedia: rival mentions": "b3151bd29a5dfb23",
-          "Wikipedia: links between articles": "a7753cf35f2a357f",
-          "Wikipedia: introductions": "a69aecd5e586d25a",
-          "Wikidata: competitor facts": "d111000792c5e67e"
+          "Wikipedia: links between articles": "315cd4cbe28f38b9",
+          "Wikipedia: introductions": "46ee30175742e0c8",
+          "Wikidata and Wikipedia: ownership links": "89e87d2c766fc778",
+          "Wikidata: competitor facts": "72e3d023cdeb04ba"
         },
         "sources_failed": [],
         "changes": {
@@ -1121,7 +1152,11 @@
           "entries_moved": [],
           "changed_sources": [],
           "signal_changes": [],
-          "duplicates": []
+          "duplicates": [],
+          "history": {
+            "changes_kept": 0,
+            "latest": []
+          }
         }
       },
       "replays": [
@@ -1129,75 +1164,76 @@
           "list": [
             {
               "rank": 1,
-              "name": "Orange Group",
-              "wikidata_id": "Q1431486",
-              "score": 17
-            },
-            {
-              "rank": 2,
               "name": "Eir",
               "wikidata_id": "Q3049473",
               "score": 14.95
             },
             {
-              "rank": 3,
+              "rank": 2,
               "name": "Liberty Global",
               "wikidata_id": "Q571779",
               "score": 12.5
             },
             {
-              "rank": 4,
+              "rank": 3,
               "name": "O2",
               "wikidata_id": "Q1759255",
               "score": 6.989
             },
             {
-              "rank": 5,
+              "rank": 4,
               "name": "BT Group",
               "wikidata_id": "Q593786",
               "score": 5.846
             },
             {
-              "rank": 6,
+              "rank": 5,
               "name": "EE",
               "wikidata_id": "Q5322942",
               "score": 5.621
             },
             {
-              "rank": 7,
+              "rank": 6,
               "name": "Monaco Telecom",
               "wikidata_id": "Q935874",
               "score": 5.55
             },
             {
-              "rank": 8,
+              "rank": 7,
               "name": "TIM Group",
               "wikidata_id": "Q144617",
               "score": 5.35
             },
             {
-              "rank": 9,
+              "rank": 8,
               "name": "Bharti Airtel",
               "wikidata_id": "Q854867",
               "score": 4.85
             },
             {
-              "rank": 10,
+              "rank": 9,
               "name": "Lyca Mobile",
               "wikidata_id": "Q2357706",
               "score": 4.688
+            },
+            {
+              "rank": 10,
+              "name": "Telecel Group",
+              "wikidata_id": "Q69960217",
+              "score": 4.489
             }
           ],
           "fingerprints": {
             "Wikidata: company facts": "848c09529d8a073a",
-            "Wikidata: category search": "510c2a14dbc8cf0d",
+            "Wikidata: category search": "5e47a3f0401f8fdc",
             "Wikipedia: similar articles": "d8b9db1f47d677d8",
-            "Wikidata: traits of similar and named companies": "13cfbc8206f8fbae",
+            "Wikidata: traits of similar and named companies": "dc58d162d4eb3e1a",
             "Wikipedia: company article": "d42c14685938493f",
             "Wikipedia: rival mentions": "b3151bd29a5dfb23",
-            "Wikipedia: links between articles": "a7753cf35f2a357f",
-            "Wikipedia: introductions": "a69aecd5e586d25a",
-            "Wikidata: competitor facts": "d111000792c5e67e"
+            "Wikipedia: links between articles": "315cd4cbe28f38b9",
+            "Wikipedia: introductions": "46ee30175742e0c8",
+            "Wikidata and Wikipedia: ownership links": "89e87d2c766fc778",
+            "Wikidata: competitor facts": "72e3d023cdeb04ba"
           },
           "verdict": "first_answer"
         },
@@ -1205,75 +1241,76 @@
           "list": [
             {
               "rank": 1,
-              "name": "Orange Group",
-              "wikidata_id": "Q1431486",
-              "score": 17
-            },
-            {
-              "rank": 2,
               "name": "Eir",
               "wikidata_id": "Q3049473",
               "score": 14.95
             },
             {
-              "rank": 3,
+              "rank": 2,
               "name": "Liberty Global",
               "wikidata_id": "Q571779",
               "score": 12.5
             },
             {
-              "rank": 4,
+              "rank": 3,
               "name": "O2",
               "wikidata_id": "Q1759255",
               "score": 6.989
             },
             {
-              "rank": 5,
+              "rank": 4,
               "name": "BT Group",
               "wikidata_id": "Q593786",
               "score": 5.846
             },
             {
-              "rank": 6,
+              "rank": 5,
               "name": "EE",
               "wikidata_id": "Q5322942",
               "score": 5.621
             },
             {
-              "rank": 7,
+              "rank": 6,
               "name": "Monaco Telecom",
               "wikidata_id": "Q935874",
               "score": 5.55
             },
             {
-              "rank": 8,
+              "rank": 7,
               "name": "TIM Group",
               "wikidata_id": "Q144617",
               "score": 5.35
             },
             {
-              "rank": 9,
+              "rank": 8,
               "name": "Bharti Airtel",
               "wikidata_id": "Q854867",
               "score": 4.85
             },
             {
-              "rank": 10,
+              "rank": 9,
               "name": "Lyca Mobile",
               "wikidata_id": "Q2357706",
               "score": 4.688
+            },
+            {
+              "rank": 10,
+              "name": "Telecel Group",
+              "wikidata_id": "Q69960217",
+              "score": 4.489
             }
           ],
           "fingerprints": {
             "Wikidata: company facts": "848c09529d8a073a",
-            "Wikidata: category search": "510c2a14dbc8cf0d",
+            "Wikidata: category search": "5e47a3f0401f8fdc",
             "Wikipedia: similar articles": "d8b9db1f47d677d8",
-            "Wikidata: traits of similar and named companies": "13cfbc8206f8fbae",
+            "Wikidata: traits of similar and named companies": "dc58d162d4eb3e1a",
             "Wikipedia: company article": "d42c14685938493f",
             "Wikipedia: rival mentions": "b3151bd29a5dfb23",
-            "Wikipedia: links between articles": "a7753cf35f2a357f",
-            "Wikipedia: introductions": "a69aecd5e586d25a",
-            "Wikidata: competitor facts": "d111000792c5e67e"
+            "Wikipedia: links between articles": "315cd4cbe28f38b9",
+            "Wikipedia: introductions": "46ee30175742e0c8",
+            "Wikidata and Wikipedia: ownership links": "89e87d2c766fc778",
+            "Wikidata: competitor facts": "72e3d023cdeb04ba"
           },
           "verdict": "no_change"
         },
@@ -1281,75 +1318,76 @@
           "list": [
             {
               "rank": 1,
-              "name": "Orange Group",
-              "wikidata_id": "Q1431486",
-              "score": 17
-            },
-            {
-              "rank": 2,
               "name": "Eir",
               "wikidata_id": "Q3049473",
               "score": 14.95
             },
             {
-              "rank": 3,
+              "rank": 2,
               "name": "Liberty Global",
               "wikidata_id": "Q571779",
               "score": 12.5
             },
             {
-              "rank": 4,
+              "rank": 3,
               "name": "O2",
               "wikidata_id": "Q1759255",
               "score": 6.989
             },
             {
-              "rank": 5,
+              "rank": 4,
               "name": "BT Group",
               "wikidata_id": "Q593786",
               "score": 5.846
             },
             {
-              "rank": 6,
+              "rank": 5,
               "name": "EE",
               "wikidata_id": "Q5322942",
               "score": 5.621
             },
             {
-              "rank": 7,
+              "rank": 6,
               "name": "Monaco Telecom",
               "wikidata_id": "Q935874",
               "score": 5.55
             },
             {
-              "rank": 8,
+              "rank": 7,
               "name": "TIM Group",
               "wikidata_id": "Q144617",
               "score": 5.35
             },
             {
-              "rank": 9,
+              "rank": 8,
               "name": "Bharti Airtel",
               "wikidata_id": "Q854867",
               "score": 4.85
             },
             {
-              "rank": 10,
+              "rank": 9,
               "name": "Lyca Mobile",
               "wikidata_id": "Q2357706",
               "score": 4.688
+            },
+            {
+              "rank": 10,
+              "name": "Telecel Group",
+              "wikidata_id": "Q69960217",
+              "score": 4.489
             }
           ],
           "fingerprints": {
             "Wikidata: company facts": "848c09529d8a073a",
-            "Wikidata: category search": "510c2a14dbc8cf0d",
+            "Wikidata: category search": "5e47a3f0401f8fdc",
             "Wikipedia: similar articles": "d8b9db1f47d677d8",
-            "Wikidata: traits of similar and named companies": "13cfbc8206f8fbae",
+            "Wikidata: traits of similar and named companies": "dc58d162d4eb3e1a",
             "Wikipedia: company article": "d42c14685938493f",
             "Wikipedia: rival mentions": "b3151bd29a5dfb23",
-            "Wikipedia: links between articles": "a7753cf35f2a357f",
-            "Wikipedia: introductions": "a69aecd5e586d25a",
-            "Wikidata: competitor facts": "d111000792c5e67e"
+            "Wikipedia: links between articles": "315cd4cbe28f38b9",
+            "Wikipedia: introductions": "46ee30175742e0c8",
+            "Wikidata and Wikipedia: ownership links": "89e87d2c766fc778",
+            "Wikidata: competitor facts": "72e3d023cdeb04ba"
           },
           "verdict": "no_change"
         },
@@ -1357,75 +1395,76 @@
           "list": [
             {
               "rank": 1,
-              "name": "Orange Group",
-              "wikidata_id": "Q1431486",
-              "score": 17
-            },
-            {
-              "rank": 2,
               "name": "Eir",
               "wikidata_id": "Q3049473",
               "score": 14.95
             },
             {
-              "rank": 3,
+              "rank": 2,
               "name": "Liberty Global",
               "wikidata_id": "Q571779",
               "score": 12.5
             },
             {
-              "rank": 4,
+              "rank": 3,
               "name": "O2",
               "wikidata_id": "Q1759255",
               "score": 6.989
             },
             {
-              "rank": 5,
+              "rank": 4,
               "name": "BT Group",
               "wikidata_id": "Q593786",
               "score": 5.846
             },
             {
-              "rank": 6,
+              "rank": 5,
               "name": "EE",
               "wikidata_id": "Q5322942",
               "score": 5.621
             },
             {
-              "rank": 7,
+              "rank": 6,
               "name": "Monaco Telecom",
               "wikidata_id": "Q935874",
               "score": 5.55
             },
             {
-              "rank": 8,
+              "rank": 7,
               "name": "TIM Group",
               "wikidata_id": "Q144617",
               "score": 5.35
             },
             {
-              "rank": 9,
+              "rank": 8,
               "name": "Bharti Airtel",
               "wikidata_id": "Q854867",
               "score": 4.85
             },
             {
-              "rank": 10,
+              "rank": 9,
               "name": "Lyca Mobile",
               "wikidata_id": "Q2357706",
               "score": 4.688
+            },
+            {
+              "rank": 10,
+              "name": "Telecel Group",
+              "wikidata_id": "Q69960217",
+              "score": 4.489
             }
           ],
           "fingerprints": {
             "Wikidata: company facts": "848c09529d8a073a",
-            "Wikidata: category search": "510c2a14dbc8cf0d",
+            "Wikidata: category search": "5e47a3f0401f8fdc",
             "Wikipedia: similar articles": "d8b9db1f47d677d8",
-            "Wikidata: traits of similar and named companies": "13cfbc8206f8fbae",
+            "Wikidata: traits of similar and named companies": "dc58d162d4eb3e1a",
             "Wikipedia: company article": "d42c14685938493f",
             "Wikipedia: rival mentions": "b3151bd29a5dfb23",
-            "Wikipedia: links between articles": "a7753cf35f2a357f",
-            "Wikipedia: introductions": "a69aecd5e586d25a",
-            "Wikidata: competitor facts": "d111000792c5e67e"
+            "Wikipedia: links between articles": "315cd4cbe28f38b9",
+            "Wikipedia: introductions": "46ee30175742e0c8",
+            "Wikidata and Wikipedia: ownership links": "89e87d2c766fc778",
+            "Wikidata: competitor facts": "72e3d023cdeb04ba"
           },
           "verdict": "no_change"
         },
@@ -1433,75 +1472,76 @@
           "list": [
             {
               "rank": 1,
-              "name": "Orange Group",
-              "wikidata_id": "Q1431486",
-              "score": 17
-            },
-            {
-              "rank": 2,
               "name": "Eir",
               "wikidata_id": "Q3049473",
               "score": 14.95
             },
             {
-              "rank": 3,
+              "rank": 2,
               "name": "Liberty Global",
               "wikidata_id": "Q571779",
               "score": 12.5
             },
             {
-              "rank": 4,
+              "rank": 3,
               "name": "O2",
               "wikidata_id": "Q1759255",
               "score": 6.989
             },
             {
-              "rank": 5,
+              "rank": 4,
               "name": "BT Group",
               "wikidata_id": "Q593786",
               "score": 5.846
             },
             {
-              "rank": 6,
+              "rank": 5,
               "name": "EE",
               "wikidata_id": "Q5322942",
               "score": 5.621
             },
             {
-              "rank": 7,
+              "rank": 6,
               "name": "Monaco Telecom",
               "wikidata_id": "Q935874",
               "score": 5.55
             },
             {
-              "rank": 8,
+              "rank": 7,
               "name": "TIM Group",
               "wikidata_id": "Q144617",
               "score": 5.35
             },
             {
-              "rank": 9,
+              "rank": 8,
               "name": "Bharti Airtel",
               "wikidata_id": "Q854867",
               "score": 4.85
             },
             {
-              "rank": 10,
+              "rank": 9,
               "name": "Lyca Mobile",
               "wikidata_id": "Q2357706",
               "score": 4.688
+            },
+            {
+              "rank": 10,
+              "name": "Telecel Group",
+              "wikidata_id": "Q69960217",
+              "score": 4.489
             }
           ],
           "fingerprints": {
             "Wikidata: company facts": "848c09529d8a073a",
-            "Wikidata: category search": "510c2a14dbc8cf0d",
+            "Wikidata: category search": "5e47a3f0401f8fdc",
             "Wikipedia: similar articles": "d8b9db1f47d677d8",
-            "Wikidata: traits of similar and named companies": "13cfbc8206f8fbae",
+            "Wikidata: traits of similar and named companies": "dc58d162d4eb3e1a",
             "Wikipedia: company article": "d42c14685938493f",
             "Wikipedia: rival mentions": "b3151bd29a5dfb23",
-            "Wikipedia: links between articles": "a7753cf35f2a357f",
-            "Wikipedia: introductions": "a69aecd5e586d25a",
-            "Wikidata: competitor facts": "d111000792c5e67e"
+            "Wikipedia: links between articles": "315cd4cbe28f38b9",
+            "Wikipedia: introductions": "46ee30175742e0c8",
+            "Wikidata and Wikipedia: ownership links": "89e87d2c766fc778",
+            "Wikidata: competitor facts": "72e3d023cdeb04ba"
           },
           "verdict": "no_change"
         }
@@ -1510,87 +1550,92 @@
         "list": [
           {
             "rank": 1,
-            "name": "Orange Group",
-            "wikidata_id": "Q1431486",
-            "score": 17
-          },
-          {
-            "rank": 2,
             "name": "Eir",
             "wikidata_id": "Q3049473",
             "score": 14.95
           },
           {
-            "rank": 3,
+            "rank": 2,
             "name": "Liberty Global",
             "wikidata_id": "Q571779",
             "score": 12.5
           },
           {
-            "rank": 4,
+            "rank": 3,
             "name": "O2",
             "wikidata_id": "Q1759255",
             "score": 6.989
           },
           {
-            "rank": 5,
+            "rank": 4,
             "name": "BT Group",
             "wikidata_id": "Q593786",
             "score": 5.846
           },
           {
-            "rank": 6,
+            "rank": 5,
             "name": "EE",
             "wikidata_id": "Q5322942",
             "score": 5.621
           },
           {
-            "rank": 7,
+            "rank": 6,
             "name": "Monaco Telecom",
             "wikidata_id": "Q935874",
             "score": 5.55
           },
           {
-            "rank": 8,
+            "rank": 7,
             "name": "TIM Group",
             "wikidata_id": "Q144617",
             "score": 5.35
           },
           {
-            "rank": 9,
+            "rank": 8,
             "name": "Bharti Airtel",
             "wikidata_id": "Q854867",
             "score": 4.85
           },
           {
-            "rank": 10,
+            "rank": 9,
             "name": "Lyca Mobile",
             "wikidata_id": "Q2357706",
             "score": 4.688
+          },
+          {
+            "rank": 10,
+            "name": "Telecel Group",
+            "wikidata_id": "Q69960217",
+            "score": 4.489
           }
         ],
         "fingerprints": {
           "Wikidata: company facts": "848c09529d8a073a",
-          "Wikidata: category search": "510c2a14dbc8cf0d",
+          "Wikidata: category search": "b7bfe08d78e799cb",
           "Wikipedia: similar articles": "d8b9db1f47d677d8",
-          "Wikidata: traits of similar and named companies": "13cfbc8206f8fbae",
+          "Wikidata: traits of similar and named companies": "dc58d162d4eb3e1a",
           "Wikipedia: company article": "d42c14685938493f",
           "Wikipedia: rival mentions": "b3151bd29a5dfb23",
-          "Wikipedia: links between articles": "a7753cf35f2a357f",
-          "Wikipedia: introductions": "a69aecd5e586d25a",
-          "Wikidata: competitor facts": "d111000792c5e67e"
+          "Wikipedia: links between articles": "315cd4cbe28f38b9",
+          "Wikipedia: introductions": "46ee30175742e0c8",
+          "Wikidata and Wikipedia: ownership links": "89e87d2c766fc778",
+          "Wikidata: competitor facts": "72e3d023cdeb04ba"
         },
         "sources_failed": [],
         "changes": {
           "verdict": "no_change",
           "explanation": "The list and every source are the same as last time.",
-          "previous_answer_at": "2026-12-20T09:26:14.930Z",
+          "previous_answer_at": "2026-12-20T12:10:57.296Z",
           "entries_added": [],
           "entries_removed": [],
           "entries_moved": [],
           "changed_sources": [],
           "signal_changes": [],
-          "duplicates": []
+          "duplicates": [],
+          "history": {
+            "changes_kept": 0,
+            "latest": []
+          }
         }
       }
     }

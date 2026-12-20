@@ -116,6 +116,8 @@ Returns up to ten companies, and only those with evidence. Being alike is not en
 - `medium`: they do the same kind of business, and Wikipedia links or groups them together
 - `low`: weaker signs. Mostly shown when there is hardly anything better
 
+Companies in the same ownership group are not listed as competitors (on staging only for now). MarketMind follows parent, subsidiary and owner links in Wikidata, and ownership sentences in Wikipedia, up to four levels. For Matutano, PepsiCo and Lay's are left out, with the chain Matutano → Frito-Lay → PepsiCo as the reason. Each link says whether it is verified (a Wikidata statement) or inferred (a Wikipedia sentence). Separate brands of other groups are kept as separate competitors.
+
 The rest of the answer explains what was not counted:
 
 - `similar_companies_elsewhere`: companies that do the same thing but were not found to work in the same country. They are not competitors
@@ -154,7 +156,7 @@ Licences, limits and test results are in [the source registry](MARKETMIND_DATA_S
 
 ## Run it on your computer
 
-You need [Node.js](https://nodejs.org/) 22.23 or later (24 or 26 LTS recommended) and Git.
+You need [Node.js](https://nodejs.org/) and Git. The project is pinned to Node 26.15.0 LTS (`.nvmrc`, `.node-version`; `engines` in `package.json` allows 26.15 up to, but not including, 27). Prerelease versions such as 27 alpha are not supported.
 
 ```sh
 git clone https://github.com/sohaampatil/Marketmind.git

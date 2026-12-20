@@ -99,6 +99,30 @@ What the brief for this work asked, and where it is checked:
 
 Changed tests: two expectations changed because the behaviour changed on purpose. The stored copy's KV lifetime is now 7 days (was 24 hours); the 24-hour limit on using a copy freely is still tested. An error reply's label is now UNAVAILABLE (was NO_RELIABLE_DATA); the test still checks every failed provider and operation, and now also that NO_RELIABLE_DATA is not used. The completeness test now covers seven states (STALE added). No test was deleted, skipped or loosened.
 
+## Update, 20 December 2026: final engineering pass (staging only)
+
+Branch `marketmind-v2`, commits `4257d60`, `e6f4269` and `834b5b1`; staging version `d72f41a0`. Details in [MARKETMIND_WIKIDATA_STORE.md](MARKETMIND_WIKIDATA_STORE.md#final-engineering-pass-20-december-2026-staging-only).
+
+| Check | Command | Result |
+|---|---|---|
+| Type check | `npx tsc --noEmit -p .` | No errors |
+| Mocked tests | `npx vitest run --no-file-parallelism` | **291 passed, 0 failed, 0 skipped**, 18 files (249 before this pass) |
+| Live: query service made to fail | `npx vitest run --config vitest.live.config.ts tests/wikidata-unavailable.live.ts` | 4 of 4 |
+| Live: entity-API route against the query service | `... tests/wikidata-fallback.live.ts` | 8 of 8 |
+| Live: record once, replay 5 times | `... tests/competitor-stability.live.ts` | 3 of 3 |
+| Live: ownership chains | `... tests/ownership.live.ts` | 2 of 2 (Matutano, PepsiCo) |
+| Live: each second route against its first route | `... tests/fallback-agreement.live.ts` | **5 of 7**. The airline UAE and software Germany category checks failed: with the first route made to fail on purpose, the query service (the second route) answered "rate limited" (HTTP 429), so the two routes could not be compared |
+| Live: time to answer, before and after | `... tests/latency.live.ts` | Measured, not pass or fail; see the store report |
+
+New mocked tests: `tests/fallbacks.test.ts` (18), `tests/ownership.test.ts` (14), `tests/iso-codes.test.ts` (4), and two in `tests/snapshot.test.ts` (history, and method_changed). They cover every second route with the first route down and no stored copy; the 8-second limit for requests that have a second route; the circuit breaker, and that Wikipedia has none; the 20-second retry budget; STALE when the second route fails but a copy exists; both failures reported when nothing helps; direct and indirect ownership (PepsiCo, Frito-Lay, Matutano, Walkers, Lay's); country-code drift; and change history.
+
+Changed tests, all because a second route now exists:
+- `search-company.test.ts`: the "name search fails" case now also checks that the Wikipedia route was tried. Its time limit rose from 5 s to 20 s, because that route adds simulated waits.
+- `generate-report.test.ts` and `wikipedia.test.ts`: the "category search down" mocks now make the second route fail as well, so they still test a real outage. `wikipedia.test.ts` also models the search-index route.
+- `wikidata-unavailable.live.ts`: the Emirates case used to expect an error reply. It now expects an answer from the second routes, with nothing stale. The all-of-Wikidata-down case still expects STALE.
+
+No test was deleted, skipped or loosened. `analyse-company.test.ts` was not changed; it caught a bug in the new details route, where a reply missing the entry was read as "no data". That bug is fixed.
+
 ## How to run the tests
 
 ```

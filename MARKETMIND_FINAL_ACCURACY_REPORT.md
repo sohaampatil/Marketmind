@@ -62,6 +62,23 @@ Competitor lists compared with production's second run of 18 December: FedEx, Ma
 
 Raw files: [benchmark/investigation/reliability-results-staging.json](benchmark/investigation/reliability-results-staging.json), [benchmark/performance-reliability-staging.json](benchmark/performance-reliability-staging.json).
 
+## Staging runs after the final engineering pass, 20 December 2026
+
+Code: `marketmind-v2` at `834b5b1` (second routes for every Wikidata query, circuit breaker, ownership chains, change history; see [MARKETMIND_WIKIDATA_STORE.md](MARKETMIND_WIKIDATA_STORE.md#final-engineering-pass-20-december-2026-staging-only)). Staging version `d72f41a0`. The same 65 questions and grader, run twice, about 12:35 and 12:47 UTC.
+
+| | Staging, 20 Dec 09:38 (`733b7266`) | **Run 1** | **Run 2** |
+|---|---|---|---|
+| Correct / wrong / not answered | 65 / 0 / 0 | **65 / 0 / 0** | **65 / 0 / 0** |
+| Factual claims with a source and quoted evidence | 356 of 356 | **356 of 356** | **356 of 356** |
+| Figures whose number appears in the quoted evidence | 220 of 220 | **220 of 220** | **220 of 220** |
+| Figures with a reporting period | 220 of 220 | **220 of 220** | **220 of 220** |
+| Expected competitors among the first three (24 slots) | 17 | **18** | **18** |
+| Completeness labels | COMPLETE 40, CONFLICTING 9, NO_RELIABLE_DATA 7, UNVERIFIED 5, INCOMPLETE 3, none 1 | the same | the same |
+
+The query service failed 8 times in run 1 and 5 times in run 2 (timeouts and rate limits). Each time, the second route supplied the data. Question by question, every answer has the same completeness label and grade as in the 09:38 run, and none is STALE. Seven competitor lists are identical to the 09:38 run. PepsiCo's third name is Keurig Dr Pepper again instead of Matutano, because Matutano is no longer among Wikipedia's similar articles for PepsiCo; staging also leaves out Sabritas, a PepsiCo brand, as the same group. The 3 INCOMPLETE answers are the same unanswerable questions as before, with the news search rate-limited.
+
+Raw files: [benchmark/investigation/final-pass-results-staging-1.json](benchmark/investigation/final-pass-results-staging-1.json), [benchmark/investigation/final-pass-results-staging-2.json](benchmark/investigation/final-pass-results-staging-2.json).
+
 ## Citation accuracy
 
 For every factual claim the benchmark checks that a source and quoted evidence are present, and for every figure that the number appears in the quoted evidence (allowing for "thousand", "million" and similar). After: 356 of 356 claims and 220 of 220 figures passed. Claims marked INFERRED (66 after) are conclusions drawn by fixed rules; they have no source by design and are labelled as inferences.
