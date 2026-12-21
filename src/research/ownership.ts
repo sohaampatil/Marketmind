@@ -9,7 +9,64 @@ import { byEntityId } from "../utils/entity-id";
  * The second is weaker, so it is labelled as inferred. Wikidata's owner statements (P127) also list shareholders such as
  * index funds, so an owner counts only when it is the company asked about or a member of its group; it never joins two
  * other companies.
+ *
+ * How much is held matters. Wikidata can record the share (P1107) on an owner (P127) or subsidiary (P355) statement:
+ * Toyota holds 20% of Subaru Corporation, which makes Toyota a shareholder, not Subaru's owner. A share above 50% is
+ * control; 50% exactly is control only if a parent-organisation (P749) or subsidiary (P355) statement says so, because
+ * a 50:50 joint venture belongs to neither partner; less than 50% is a minority stake. Such stakes are reported, with
+ * the share and the statement, but never used to leave a company out. Statements that give no share keep counting as
+ * ownership, as Wikidata's "owned by" means, and say that the share is not stated. Shares that disagree (30% and 60%
+ * for the same owner) are reported as conflicting, and are not used to leave a company out either.
  */
+
+/** What a recorded share means for control. */
+export type ShareKind = "full" | "majority" | "half" | "minority" | "not_stated" | "conflicting";
+
+export interface Share {
+  kind: ShareKind;
+  /** The shares Wikidata records, from 0 to 1, lowest first. Empty if none is stated. */
+  values: number[];
+}
+
+/** A share at or above this is the whole company; values a rounding away from 50% count as 50%. */
+const FULL = 0.995;
+const HALF_BAND = 0.005;
+
+/** What the shares recorded for one holder add up to. Values from statements without a share are not in the list. */
+export function shareOf(values: readonly number[] | undefined): Share {
+  const sorted = [...new Set(values ?? [])].sort((a, b) => a - b);
+  if (sorted.length === 0) return { kind: "not_stated", values: [] };
+  const controlling = sorted.filter((value) => value > 0.5 + HALF_BAND);
+  if (controlling.length === sorted.length) return { kind: sorted.every((value) => value >= FULL) ? "full" : "majority", values: sorted };
+  if (controlling.length > 0) return { kind: "conflicting", values: sorted };
+  return { kind: sorted.every((value) => Math.abs(value - 0.5) <= HALF_BAND) ? "half" : "minority", values: sorted };
+}
+
+/**
+ * Whether a statement with this share makes one company part of the other's group. An owner statement (P127) at 50% is
+ * not enough on its own; a subsidiary statement (P355) at 50% says in itself that the parent controls it.
+ */
+export function isControl(share: Share, statement: "P127" | "P355"): boolean {
+  if (share.kind === "half") return statement === "P355";
+  return share.kind === "full" || share.kind === "majority" || share.kind === "not_stated";
+}
+
+const percent = (value: number) => `${Number((value * 100).toFixed(2))}%`;
+
+/** "20%", "20% to 25%", or "share not stated". */
+export function shareText(share: Share): string {
+  if (share.values.length === 0) return "share not stated";
+  const [low, high] = [share.values[0]!, share.values.at(-1)!];
+  return low === high ? percent(low) : `${share.values.map(percent).join(" and ")}${share.kind === "conflicting" ? ", which conflict" : ""}`;
+}
+
+/** A holding by a member of the company's group that does not make the holder its owner. */
+export interface Stake {
+  holder: EntityLink;
+  held: EntityLink;
+  share: Share;
+  evidence: { source: "Wikidata"; url: string; statement: string };
+}
 
 export interface EntityLink {
   id: string;
@@ -33,6 +90,8 @@ export interface OwnershipNode {
   parents: EntityLink[];
   owners: EntityLink[];
   subsidiaries: EntityLink[];
+  /** Shares (P1107) recorded on its owner and subsidiary statements, by the linked entry's id. Missing means not stated. */
+  shares?: { owners?: Readonly<Record<string, number[]>>; subsidiaries?: Readonly<Record<string, number[]>> };
   text?: TextOwner | null;
 }
 
@@ -45,7 +104,14 @@ export type Role =
   | "operating_division"
   | "acquired_entity"
   | "same_group_affiliate"
+  /** A member of the company's group holds a stake that is not control: below 50%, or 50% with no statement of control. */
+  | "minority_stake"
+  /** Wikidata gives shares for a holding by the company's group that disagree about whether it is control. */
+  | "ownership_unclear"
   | "independent_company";
+
+/** Roles that make an entry part of the company's own group, so that it is not its competitor. */
+export const SAME_GROUP_ROLES: ReadonlySet<Role> = new Set(["the_company", "parent_company", "subsidiary", "brand", "operating_division", "acquired_entity", "same_group_affiliate"]);
 
 export interface ChainLink {
   from: EntityLink;
@@ -54,6 +120,8 @@ export interface ChainLink {
   /** "verified" for a Wikidata statement; "inferred" for an owner named in Wikipedia's text and matched by name. */
   basis: "verified" | "inferred";
   evidence: { source: "Wikidata" | "Wikipedia"; url: string; statement?: string; quote?: string };
+  /** For an owner (P127) or subsidiary (P355) statement: the share it records, if any. */
+  share?: Share;
 }
 
 export interface Ownership {
@@ -62,6 +130,8 @@ export interface Ownership {
   chain: ChainLink[];
   ultimate_parent: EntityLink | null;
   explanation: string;
+  /** Holdings by the company's group, found on the entry or up its chain, that are not control. */
+  stakes: Stake[];
 }
 
 const entryUrl = (id: string) => `https://www.wikidata.org/wiki/${id}`;
@@ -122,7 +192,7 @@ export interface Group {
 
 /**
  * The group of the company asked about: itself, its parents (P749), the owners found up its own chain (each with the
- * chain that leads to it), and its subsidiaries (P355).
+ * chain that leads to it), and its subsidiaries (P355), except those it holds less than control of.
  */
 export function groupOf(company: OwnershipNode, ownChain: readonly ChainLink[] = []): Group {
   const members: Group["members"] = new Map([[company.id, { link: { id: company.id, label: company.name }, place: "company" }]]);
@@ -130,8 +200,18 @@ export function groupOf(company: OwnershipNode, ownChain: readonly ChainLink[] =
     if (!members.has(step.to.id)) members.set(step.to.id, { link: step.to, place: "parent", via: ownChain.slice(0, index + 1) });
   });
   for (const link of company.parents) if (!members.has(link.id)) members.set(link.id, { link, place: "parent" });
-  for (const link of company.subsidiaries) if (!members.has(link.id)) members.set(link.id, { link, place: "subsidiary" });
+  for (const link of controlledSubsidiaries(company)) if (!members.has(link.id)) members.set(link.id, { link, place: "subsidiary" });
   return { company, members };
+}
+
+/** The subsidiaries (P355) an entry controls: all of them, except those recorded with a share below 50% or a conflicting one. */
+export function controlledSubsidiaries(node: Pick<OwnershipNode, "subsidiaries" | "shares">): EntityLink[] {
+  return node.subsidiaries.filter(({ id }) => isControl(shareOf(node.shares?.subsidiaries?.[id]), "P355"));
+}
+
+/** The owners (P127) that control an entry: all of them, except those recorded with 50% or less, or a conflicting share. */
+export function controllingOwners(node: Pick<OwnershipNode, "owners" | "shares">): EntityLink[] {
+  return node.owners.filter(({ id }) => isControl(shareOf(node.shares?.owners?.[id]), "P127"));
 }
 
 const BRAND = /\bbrand\b/i;
@@ -143,11 +223,13 @@ const typeRelation = (node: OwnershipNode | undefined): LinkRelation =>
 
 /**
  * The links one step up from an entry: Wikidata parents (P749), parents that list it as a subsidiary (P355), owners
- * (P127, only into the group), and the owner named in its Wikipedia introduction, once matched to a known id.
+ * (P127, only into the group), and the owner named in its Wikipedia introduction, once matched to a known id. A
+ * subsidiary or owner statement whose share is not control is not a link: it is returned as a stake.
  */
-function linksUp(node: OwnershipNode, nodes: ReadonlyMap<string, OwnershipNode>, group: Group, textIds: ReadonlyMap<string, EntityLink>): ChainLink[] {
+function linksUp(node: OwnershipNode, nodes: ReadonlyMap<string, OwnershipNode>, group: Group, textIds: ReadonlyMap<string, EntityLink>): { links: ChainLink[]; stakes: Stake[] } {
   const self = { id: node.id, label: node.name };
   const links: ChainLink[] = [];
+  const stakes: Stake[] = [];
   const seen = new Set<string>();
   const add = (link: ChainLink) => {
     if (link.to.id === node.id || seen.has(link.to.id)) return;
@@ -159,17 +241,24 @@ function linksUp(node: OwnershipNode, nodes: ReadonlyMap<string, OwnershipNode>,
   }
   const listing = [...nodes.values(), group.company].filter((other) => other.subsidiaries.some(({ id }) => id === node.id)).sort((a, b) => byEntityId(a.id, b.id));
   for (const parent of listing) {
-    add({ from: self, to: { id: parent.id, label: parent.name }, relation: typeRelation(node), basis: "verified", evidence: { source: "Wikidata", url: entryUrl(parent.id), statement: `${parent.name}: subsidiary (P355) ${node.name}` } });
+    const share = shareOf(parent.shares?.subsidiaries?.[node.id]);
+    const to = { id: parent.id, label: parent.name };
+    const evidence = { source: "Wikidata" as const, url: entryUrl(parent.id), statement: `${parent.name}: subsidiary (P355) ${node.name}${share.values.length > 0 ? `, share (P1107) ${shareText(share)}` : ""}` };
+    if (isControl(share, "P355")) add({ from: self, to, relation: typeRelation(node), basis: "verified", evidence, share });
+    else if (group.members.has(parent.id)) stakes.push({ holder: to, held: self, share, evidence });
   }
   for (const owner of node.owners) {
     if (!group.members.has(owner.id)) continue;
-    add({ from: self, to: owner, relation: typeRelation(node) === "subsidiary" ? "owned" : typeRelation(node), basis: "verified", evidence: { source: "Wikidata", url: entryUrl(node.id), statement: `${node.name}: owned by (P127) ${owner.label}` } });
+    const share = shareOf(node.shares?.owners?.[owner.id]);
+    const evidence = { source: "Wikidata" as const, url: entryUrl(node.id), statement: `${node.name}: owned by (P127) ${owner.label}, ${share.values.length > 0 ? `share (P1107) ${shareText(share)}` : "share not stated"}` };
+    if (isControl(share, "P127")) add({ from: self, to: owner, relation: typeRelation(node) === "subsidiary" ? "owned" : typeRelation(node), basis: "verified", evidence, share });
+    else stakes.push({ holder: owner, held: self, share, evidence });
   }
   const said = node.text ? textIds.get(node.text.name) : undefined;
   if (node.text && said) {
     add({ from: self, to: said, relation: node.text.relation, basis: "inferred", evidence: { source: "Wikipedia", url: node.text.url, quote: node.text.sentence } });
   }
-  return links;
+  return { links, stakes };
 }
 
 const MAX_DEPTH = 4;
@@ -178,18 +267,21 @@ const MAX_DEPTH = 4;
  * Follows ownership up from an entry, breadth first, until it reaches the group of the company asked about, or runs out
  * of known links. Only entries whose facts were loaded can be followed further up.
  */
-export function chainToGroup(start: OwnershipNode, nodes: ReadonlyMap<string, OwnershipNode>, group: Group, textIds: ReadonlyMap<string, EntityLink>): { chain: ChainLink[]; reached: boolean; top: EntityLink | null } {
+export function chainToGroup(start: OwnershipNode, nodes: ReadonlyMap<string, OwnershipNode>, group: Group, textIds: ReadonlyMap<string, EntityLink>): { chain: ChainLink[]; reached: boolean; top: EntityLink | null; stakes: Stake[] } {
   let frontier: { node: OwnershipNode; chain: ChainLink[] }[] = [{ node: start, chain: [] }];
   const visited = new Set([start.id]);
   let longest: ChainLink[] = [];
+  const stakes = new Map<string, Stake>();
   for (let depth = 0; depth < MAX_DEPTH && frontier.length > 0; depth += 1) {
     const next: typeof frontier = [];
     for (const { node, chain } of frontier) {
-      for (const link of linksUp(node, nodes, group, textIds)) {
+      const up = linksUp(node, nodes, group, textIds);
+      for (const stake of up.stakes) if (!stakes.has(`${stake.holder.id}>${stake.held.id}`)) stakes.set(`${stake.holder.id}>${stake.held.id}`, stake);
+      for (const link of up.links) {
         if (visited.has(link.to.id)) continue;
         visited.add(link.to.id);
         const path = [...chain, link];
-        if (group.members.has(link.to.id)) return { chain: path, reached: true, top: link.to };
+        if (group.members.has(link.to.id)) return { chain: path, reached: true, top: link.to, stakes: [...stakes.values()] };
         if (path.length > longest.length) longest = path;
         const loaded = nodes.get(link.to.id);
         if (loaded) next.push({ node: loaded, chain: path });
@@ -197,7 +289,7 @@ export function chainToGroup(start: OwnershipNode, nodes: ReadonlyMap<string, Ow
     }
     frontier = next;
   }
-  return { chain: longest, reached: false, top: longest.at(-1)?.to ?? null };
+  return { chain: longest, reached: false, top: longest.at(-1)?.to ?? null, stakes: [...stakes.values()] };
 }
 
 const describeLink = (link: ChainLink) =>
@@ -209,28 +301,52 @@ const describeLink = (link: ChainLink) =>
 export function ownershipOf(start: OwnershipNode, nodes: ReadonlyMap<string, OwnershipNode>, group: Group, textIds: ReadonlyMap<string, EntityLink>): Ownership {
   const company = group.company;
   const member = group.members.get(start.id);
-  if (member?.place === "company") return { role: "the_company", chain: [], ultimate_parent: null, explanation: "This is the company asked about." };
+  if (member?.place === "company") return { role: "the_company", chain: [], ultimate_parent: null, explanation: "This is the company asked about.", stakes: [] };
   if (member?.place === "parent") {
     return {
       role: "parent_company",
       chain: member.via ?? [],
       ultimate_parent: null,
       explanation: member.via ? `It owns ${company.name}: ${member.via.map(describeLink).join("; then ")}.` : `Wikidata lists it as a parent organisation of ${company.name}.`,
+      stakes: [],
     };
   }
   if (member?.place === "subsidiary") {
-    const link: ChainLink = { from: { id: start.id, label: start.name }, to: { id: company.id, label: company.name }, relation: typeRelation(start), basis: "verified", evidence: { source: "Wikidata", url: entryUrl(company.id), statement: `${company.name}: subsidiary (P355) ${start.name}` } };
-    return { role: link.relation === "owned" ? "subsidiary" : link.relation, chain: [link], ultimate_parent: { id: company.id, label: company.name }, explanation: `Belongs to ${company.name}: ${describeLink(link)}.` };
+    const share = shareOf(company.shares?.subsidiaries?.[start.id]);
+    const statement = `${company.name}: subsidiary (P355) ${start.name}${share.values.length > 0 ? `, share (P1107) ${shareText(share)}` : ""}`;
+    const link: ChainLink = { from: { id: start.id, label: start.name }, to: { id: company.id, label: company.name }, relation: typeRelation(start), basis: "verified", evidence: { source: "Wikidata", url: entryUrl(company.id), statement }, share };
+    return { role: link.relation === "owned" ? "subsidiary" : link.relation, chain: [link], ultimate_parent: { id: company.id, label: company.name }, explanation: `Belongs to ${company.name}: ${describeLink(link)}.`, stakes: [] };
   }
-  const { chain, reached, top } = chainToGroup(start, nodes, group, textIds);
+  const { chain, reached, top, stakes } = chainToGroup(start, nodes, group, textIds);
   if (!reached) {
+    const owners = chain.length > 0 ? ` Its owners as found: ${chain.map(describeLink).join("; ")}.` : "";
+    const holdings = stakes.map((stake) => `${stake.holder.label} holds ${shareText(stake.share)} of ${stake.held.label} (Wikidata: ${stake.evidence.statement})`).join("; ");
+    if (stakes.some(({ share }) => share.kind === "conflicting")) {
+      return {
+        role: "ownership_unclear",
+        chain,
+        ultimate_parent: top,
+        explanation: `Wikidata gives shares that disagree about whether ${company.name}'s group controls it: ${holdings}. It is listed, because control is not shown, but check its ownership.${owners}`,
+        stakes,
+      };
+    }
+    if (stakes.length > 0) {
+      return {
+        role: "minority_stake",
+        chain,
+        ultimate_parent: top,
+        explanation: `${holdings}. That is a shareholding, not control, so it is not part of ${company.name}'s group and is listed as a competitor.${owners}`,
+        stakes,
+      };
+    }
     return {
       role: "independent_company",
       chain,
       ultimate_parent: top,
       explanation: chain.length > 0
-        ? `No link to ${company.name} was found. Its owners as found: ${chain.map(describeLink).join("; ")}.`
+        ? `No link to ${company.name} was found.${owners}`
         : `No owner linking it to ${company.name} was found in Wikidata or in its Wikipedia introduction.`,
+      stakes: [],
     };
   }
   const end = group.members.get(top!.id)!;
@@ -244,6 +360,7 @@ export function ownershipOf(start: OwnershipNode, nodes: ReadonlyMap<string, Own
     explanation: end.place === "parent"
       ? `It belongs to ${top!.label}, which also owns ${company.name}: ${path}${end.via ? `; and ${end.via.map(describeLink).join("; then ")}` : ""}.`
       : `It belongs to ${company.name}: ${path}${end.place === "subsidiary" ? `; and Wikidata lists ${top!.label} as a subsidiary of ${company.name}` : ""}.`,
+    stakes: [],
   };
 }
 
@@ -269,7 +386,7 @@ export async function resolveOwnership(
   candidates: readonly OwnershipNode[],
   loaders: OwnershipLoaders,
   ownChain: readonly ChainLink[] = [],
-): Promise<{ results: Map<string, Ownership>; complete: boolean; lookups: number }> {
+): Promise<{ results: Map<string, Ownership>; complete: boolean; lookups: number; unresolved: string[] }> {
   const group = groupOf(company, ownChain);
   const nodes = new Map(candidates.map((node): [string, OwnershipNode] => [node.id, node]));
   const known = () => [...group.members.values()].map(({ link }) => link).concat([...nodes.values()].map(({ id, name }) => ({ id, label: name })));
@@ -314,5 +431,15 @@ export async function resolveOwnership(
     matchTexts();
   }
   const results = new Map(candidates.map((node): [string, Ownership] => [node.id, ownershipOf(node, nodes, group, textIds)]));
-  return { results, complete, lookups };
+  // Chains that stop at an owner whose facts were never loaded, or at an owner's name that was never looked up,
+  // because of the limits above: for these, "independent" means only that the chain was not followed further.
+  const unresolved = candidates.flatMap(({ id, text }) => {
+    if (results.get(id)?.role !== "independent_company") return [];
+    const { chain } = chainToGroup(nodes.get(id)!, nodes, group, textIds);
+    const top = chain.at(-1)?.to;
+    const stopped = top !== undefined && !nodes.has(top.id) && !group.members.has(top.id);
+    const unnamed = Boolean(text && !textIds.has(text.name) && !unknownNames.includes(text.name));
+    return stopped || unnamed ? [id] : [];
+  });
+  return { results, complete, lookups, unresolved };
 }

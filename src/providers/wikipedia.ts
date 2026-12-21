@@ -455,6 +455,9 @@ export interface LeftOut {
   name: string;
   reason: string;
   source: Citation;
+  wikidata_id?: string;
+  /** For a company left out for belonging to the same group: each ownership link, with its statement or quote. */
+  ownership_chain?: unknown[];
 }
 
 /**

@@ -42,7 +42,7 @@ import { findCountries, resolveCountryCode } from "../utils/country";
 import { InputError, ProviderError } from "../utils/errors";
 import { corporateGroups, type EntityFacts, entityType, groupMembers } from "../research/entity";
 import { compareWithPrevious, fingerprint, type ListSnapshot, type Signals, type SourceRecord } from "../research/snapshot";
-import { type EntityLink, type Ownership, type OwnershipLoaders, type OwnershipNode, resolveOwnership, textOwner } from "../research/ownership";
+import { controlledSubsidiaries, controllingOwners, type EntityLink, type Ownership, type OwnershipLoaders, type OwnershipNode, resolveOwnership, SAME_GROUP_ROLES, shareOf, shareText, textOwner } from "../research/ownership";
 import { sourceFailures, staleUses } from "../utils/request-scope";
 import { runTool } from "../utils/tool-result";
 import { cleanText, companyNameSchema, countrySchema, industrySchema } from "../utils/validation";
@@ -50,7 +50,7 @@ import { COMPANY_TYPE, looksLikeCompany, matchCountry, pickWebsite } from "./sea
 
 const MAX_COMPETITORS = 10;
 /** Changed whenever the way the list is built changes, so that a change caused by MarketMind is not blamed on a source. */
-export const LIST_METHOD = "2026-12-20 ownership chains";
+export const LIST_METHOD = "2026-12-21 ownership shares and recorded exclusions";
 /** A few more are checked for ownership, so that a list that loses its owner's own brands can still have 10. */
 const OWNERSHIP_SPARE = 5;
 const MAX_ELSEWHERE = 5;
@@ -207,6 +207,8 @@ export const RANKING_METHOD =
   "If at least 3 of them are rated medium or high (and no industry was given), only those are listed. If fewer than 3 are listed, up to 5 with weaker evidence, rated low, follow in the same order. " +
   "A candidate that belongs to the company's own group (its owner, a subsidiary, brand, division or acquisition of it or of its owner), " +
   "found by following ownership up to four levels in Wikidata and Wikipedia, is left out with the chain as the reason, and the next candidate takes its place. " +
+  "Only current, best-ranked Wikidata statements count, and a holding of 50% or less (unless Wikidata also states control) is a shareholding: it is shown, but never makes a candidate part of the group. " +
+  "Every candidate left out for belonging to the company's group is listed in left_out with the reason. " +
   "A candidate that is the same company or brand as one already listed is skipped. At most 10 are listed. Score, to three decimals = " +
   "10 if Wikipedia says they compete + shared activities in their Wikipedia introductions (at most 3) " +
   "+ for a similar Wikipedia article, (3 with a shared Wikidata category, otherwise 2) x (1 - (similar_article_rank - 1) / 60) " +
@@ -317,12 +319,14 @@ export async function findCompetitors({ company_name, industry, country }: Input
     : (company.links.countries ?? []).map(({ id }) => id);
   if (countryCode && countryIds.length === 0) throw new InputError("Wikidata has no entry for this country.");
 
-  // Leaving out companies owned by the same parent also removes sister companies.
+  // The company and its parents are never its competitors. Companies they own are not left out of the searches
+  // themselves: a search would drop them unseen, and Wikidata's search index also matches past and minority owners
+  // (Condor, once Lufthansa's). They are left out later, by the ownership step, and listed in left_out with the reason.
   const parentIds = (company.links.parent_organisations ?? []).map(({ id }) => id);
   const excludeIds = [company.id, ...parentIds];
   let worldwideServices = false;
   const searchServices = async (): Promise<IndustryCompanies> => {
-    const filter = { industryIds: [], typeIds: serviceTypeIds, excludeIds };
+    const filter = { industryIds: [], typeIds: serviceTypeIds };
     const local = await searchCompanies({ ...filter, countryIds });
     if (countryCode || local.companies.length >= FEW_SERVICES) return local;
     worldwideServices = true;
@@ -337,7 +341,7 @@ export async function findCompetitors({ company_name, industry, country }: Input
   };
   const shortName = company.name.replace(/,? (Inc|Ltd|Limited|Corporation|Company|plc|LLC|AG|SE)\.?$/i, "").replace(/ (Communications|Technologies)$/, "");
   const [foundResult, servicesResult, similarResult, fullText, mentioning] = await Promise.all([
-    settle(searchCompanies({ ...kinds, countryIds, excludeIds })),
+    settle(searchCompanies({ ...kinds, countryIds })),
     settle(serviceTypeIds.length > 0 ? searchServices() : Promise.resolve(null)),
     industry ? Promise.resolve({ value: null, error: null }) : loadSimilar([company.id, ...ownServices.ids]),
     getFullText(company.id).catch(missed),
@@ -352,9 +356,32 @@ export async function findCompetitors({ company_name, industry, country }: Input
   const services = servicesResult.value;
 
   const isInvestor = (company.facts.types ?? []).some((label) => INVESTOR_TYPE.test(label));
-  const subsidiaries = new Set((company.links.subsidiaries ?? []).map(({ id }) => id));
-  const isRelated = (id: string, name: string) =>
-    excludeIds.includes(id) || subsidiaries.has(id) || sharesName(name, company.name);
+  // Only subsidiaries it controls: a subsidiary statement recorded with a share below 50% is a shareholding.
+  const ownNode = { subsidiaries: company.links.subsidiaries ?? [], shares: company.shares ?? {} };
+  const subsidiaries = new Set(controlledSubsidiaries(ownNode).map(({ id }) => id));
+  // Every company left out for belonging to the company's group is listed, with the reason and the statement behind it.
+  const leftOut: LeftOut[] = [];
+  const leftOutIds = new Set<string>();
+  const leaveOut = (id: string, entry: LeftOut) => {
+    if (leftOutIds.has(id)) return;
+    leftOutIds.add(id);
+    leftOut.push({ ...entry, wikidata_id: id });
+  };
+  /** Leaves out the company itself, its parents, its subsidiaries and companies named after it. True if it was left out. */
+  const isRelated = (id: string, name: string): boolean => {
+    if (id === company.id) return true;
+    const reason = parentIds.includes(id)
+      ? `Wikidata lists it as a parent organisation (P749) of ${company.name}.`
+      : subsidiaries.has(id)
+        ? `Wikidata lists it as a subsidiary (P355) of ${company.name}${company.shares?.subsidiaries?.[id] ? `, share (P1107) ${shareText(shareOf(company.shares.subsidiaries[id]))}` : ""}.`
+        : sharesName(name, company.name)
+          ? `Its name begins with ${company.name}'s name, so it is taken to be part of the same company.`
+          : null;
+    if (!reason) return false;
+    const evidenceUrl = parentIds.includes(id) || subsidiaries.has(id) ? entryUrl(company.id) : entryUrl(id);
+    leaveOut(id, { name, reason, source: cite(evidenceUrl, search.retrievedAt, "Community-edited structured company data") });
+    return true;
+  };
   const candidates = new Map<string, Candidate>();
   for (const [list, sameService] of [[services, true], [found, false]] as const) {
     for (const { id, name, description, matchedIndustries, sharesType, linkedPages } of list?.companies ?? []) {
@@ -374,13 +401,14 @@ export async function findCompetitors({ company_name, industry, country }: Input
       return;
     }
     const traits = similar.traits.get(id);
-    if (!traits || traits.isClosed || isRelated(id, name)) return;
+    if (!traits || traits.isClosed) return;
     if (!isInvestor && traits.typeLabels.some((label) => INVESTOR_TYPE.test(label))) return;
-    if (traits.ownerIds.some((owner) => excludeIds.includes(owner))) return;
+    // Owners in the traits are not used to leave a candidate out: they include past owners and shareholders, and on
+    // the search-index route even deprecated statements. The ownership step decides, from current statements.
     const types = ownTypes.filter((type) => traits.typeIds.includes(type.id));
     const shared = [...types, ...ownIndustries.filter((own) => traits.industryIds.includes(own.id))].map(({ label }) => label);
     const sameCountry = traits.countryIds.some((place) => countryIds.includes(place));
-    if (!isCompany(traits, shared)) return;
+    if (!isCompany(traits, shared) || isRelated(id, name)) return;
     candidates.set(id, {
       id, name, description, shared: [...new Set(shared)], sharesType: types.length > 0, sameService: false, sameCountry, countryUnknown: traits.countryIds.length === 0, linkedPages: 0, similarity, mentions: 0, stated: null, sameActivities: [], ownedBy: null, reach: null, isUnconfirmed: false, ownerIds: traits.ownerIds,
     });
@@ -402,9 +430,9 @@ export async function findCompetitors({ company_name, industry, country }: Input
   const addRival = (article: { id: string; name: string; description: string | null }): boolean => {
     if (candidates.has(article.id)) return true;
     const traits = rivalArticles?.traits.get(article.id);
-    if (!traits || traits.isClosed || isRelated(article.id, article.name)) return false;
+    if (!traits || traits.isClosed) return false;
     if (!isCompany(traits, []) && !traits.typeLabels.some((label) => DIGITAL_TYPE.test(label))) return false;
-    if (traits.ownerIds.some((owner) => excludeIds.includes(owner))) return false;
+    if (isRelated(article.id, article.name)) return false;
     const types = ownTypes.filter((type) => traits.typeIds.includes(type.id));
     const shared = [...types, ...ownIndustries.filter((own) => traits.industryIds.includes(own.id))].map(({ label }) => label);
     const sameCountry = traits.countryIds.some((place) => countryIds.includes(place));
@@ -445,13 +473,12 @@ export async function findCompetitors({ company_name, industry, country }: Input
   const ownActivities = activities(`${ownIntro.intro} . ${company.description ?? ""}`);
   const ownPlaces = countryCode ? [] : (company.facts.countries ?? []);
 
-  const leftOut: LeftOut[] = [];
   const checked: Candidate[] = [];
   for (const candidate of ordered) {
     const article = articles?.get(candidate.id);
     const intro = article?.intro ?? "";
     if (article?.describedAsPast) {
-      leftOut.push({
+      leaveOut(candidate.id, {
         name: candidate.name,
         reason: "Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed.",
         source: article.source,
@@ -460,7 +487,7 @@ export async function findCompetitors({ company_name, industry, country }: Input
     }
     if (CATEGORY_NAME.test(candidate.name) || NOT_A_COMPANY.test(`${candidate.description ?? ""} ${article?.summary ?? ""}`.slice(0, 200))) continue;
     if (sameGroup(ownIntro, { name: candidate.name, intro })) {
-      leftOut.push({ name: candidate.name, reason: `Wikipedia says it belongs to the same group as ${company.name}.`, source: article?.source ?? cite(entryUrl(candidate.id), search.retrievedAt, "Community-edited structured company data") });
+      leaveOut(candidate.id, { name: candidate.name, reason: `Wikipedia says it belongs to the same group as ${company.name}.`, source: article?.source ?? cite(entryUrl(candidate.id), search.retrievedAt, "Community-edited structured company data") });
       continue;
     }
     const theirs = [...namedRivals(intro)].find(([name]) => mentionsName(name, company.name));
@@ -488,7 +515,7 @@ export async function findCompetitors({ company_name, industry, country }: Input
   const competing = proven.filter(({ id, name }) => {
     const brand = proven.find((other) => other.id !== id && other.ownedBy && mentionsName(other.ownedBy, name));
     if (!brand || !isHoldingCompany(introOf(id))) return true;
-    leftOut.push({ name, reason: `It is the parent company of ${brand.name}, which is listed instead.`, source: articles!.get(id)!.source });
+    leaveOut(id, { name, reason: `It is the parent company of ${brand.name}, which is listed instead.`, source: articles!.get(id)!.source });
     return false;
   });
 
@@ -536,7 +563,7 @@ export async function findCompetitors({ company_name, industry, country }: Input
   // so Matutano is not a competitor of PepsiCo. A brand of the company asked about, or of its group, is left out with
   // the chain that shows it. Other competitors keep their own chain, so two brands of one group can be told apart.
   const nodeOf = (entity: WikidataEntity, text: OwnershipNode["text"] = null): OwnershipNode => ({
-    id: entity.id, name: entity.name, types: entity.facts.types ?? [], parents: entity.links.parent_organisations ?? [], owners: entity.links.owners ?? [], subsidiaries: entity.links.subsidiaries ?? [], text,
+    id: entity.id, name: entity.name, types: entity.facts.types ?? [], parents: entity.links.parent_organisations ?? [], owners: entity.links.owners ?? [], subsidiaries: entity.links.subsidiaries ?? [], shares: entity.shares ?? {}, text,
   });
   const loaders: OwnershipLoaders = {
     facts: async (links) => (await loadFacts(links.map(({ id, label }) => ({ id, name: label, description: null })))).map((entity) => nodeOf(entity)),
@@ -559,22 +586,37 @@ export async function findCompetitors({ company_name, industry, country }: Input
   // Its owners count as its group, so they and their other brands are not listed as its competitors.
   const ownership = await settle(resolveOwnership(nodeOf(company), candidateNodes, loaders, ownOwnership?.chain ?? []));
   const ownershipOf = (id: string): Ownership | null => ownership.value?.results.get(id) ?? null;
-  const ownershipComplete = ownership.value?.complete === true && extra.value !== null && ownChain.error === null && ownChain.value?.complete !== false;
+  const ownChainFailed = ownChain.error !== null || ownChain.value?.complete === false;
+  const ownershipComplete = ownership.value?.complete === true && extra.value !== null && !ownChainFailed;
 
   // Wikidata may know an owner that Wikipedia's introduction does not mention.
   const listed: Candidate[] = [];
   const consider = (candidate: Candidate) => {
     candidate.ownerIds = [...candidate.ownerIds, ...(details.get(candidate.id)?.links.parent_organisations ?? []).map(({ id }) => id)];
     const owned = ownershipOf(candidate.id);
-    if (owned && owned.role !== "independent_company") {
+    // Only control leaves a candidate out. A minority stake, or shares that disagree, keep it in the list, with the stake shown.
+    if (owned && SAME_GROUP_ROLES.has(owned.role)) {
       const article = articles?.get(candidate.id);
-      leftOut.push({ name: candidate.name, reason: owned.explanation, source: article?.source ?? cite(entryUrl(candidate.id), search.retrievedAt, "Community-edited structured company data") });
+      const statement = owned.chain.find(({ basis }) => basis === "verified");
+      leaveOut(candidate.id, {
+        name: candidate.name,
+        reason: owned.explanation,
+        source: statement ? cite(statement.evidence.url, search.retrievedAt, "Community-edited structured company data") : (article?.source ?? cite(entryUrl(candidate.id), search.retrievedAt, "Community-edited structured company data")),
+        ownership_chain: owned.chain,
+      });
       return;
     }
     if (listed.length < MAX_COMPETITORS && !listed.some((other) => isSameCompetitor(candidate, other))) listed.push(candidate);
   };
   ranked.forEach(consider);
   if (listed.length < FEW_RESULTS) weakPool.forEach(consider);
+  // Holdings whose shares disagree, and chains cut short by the lookup limits, for the companies that are listed.
+  const unclearOwnership = listed.flatMap((candidate) => {
+    const owned = ownershipOf(candidate.id);
+    return owned?.role === "ownership_unclear" ? [{ topic: `ownership of ${candidate.name}`, wikidata_id: candidate.id, detail: owned.explanation, stakes: owned.stakes }] : [];
+  });
+  const unfollowed = new Set(ownership.value?.unresolved ?? []);
+  const chainsCutShort = listed.filter(({ id }) => unfollowed.has(id)).map(({ name }) => name);
 
   // BT Group and EE can both be listed, as brands that customers choose between, but they are one corporate group.
   const entityFacts = (entity: WikidataEntity): EntityFacts => ({
@@ -582,8 +624,9 @@ export async function findCompetitors({ company_name, industry, country }: Input
     name: entity.name,
     types: entity.facts.types ?? [],
     parents: entity.links.parent_organisations ?? [],
-    owners: entity.links.owners ?? [],
-    subsidiaries: entity.links.subsidiaries ?? [],
+    // A shareholder is not an owner: only holdings that are control join two listed companies into one group.
+    owners: controllingOwners({ owners: entity.links.owners ?? [], shares: entity.shares ?? {} }),
+    subsidiaries: controlledSubsidiaries({ subsidiaries: entity.links.subsidiaries ?? [], shares: entity.shares ?? {} }),
   });
   const listedFacts = extra.value ? listed.flatMap((candidate) => { const detail = details.get(candidate.id); return detail ? [entityFacts(detail)] : []; }) : [];
   const groups = corporateGroups(listedFacts);
@@ -646,7 +689,16 @@ export async function findCompetitors({ company_name, industry, country }: Input
     ...(categoryError ? [`category search (${failedProvider(categoryError)})`] : []),
     ...(extra.error ? [`competitors' websites and industries (${failedProvider(extra.error)})`] : []),
     ...(ownership.error || ownership.value?.complete === false ? [`ownership links (${failedProvider(ownership.error ?? new ProviderError("Wikidata or Wikipedia", "unavailable", ""))})`] : []),
+    // Without its own owners, the company's group is not known, so its sister companies cannot be recognised.
+    ...(ownChainFailed ? [`${company.name}'s own owners (${failedProvider(ownChain.error ?? new ProviderError("Wikidata or Wikipedia", "unavailable", ""))})`] : []),
   ];
+  if (unclearOwnership.length > 0) {
+    limitations.push(`Wikidata gives shares that disagree about who controls ${unclearOwnership.map(({ topic }) => topic.replace(/^ownership of /, "")).join(", ")}. They are listed, because control is not shown; see conflicts.`);
+  }
+  // Every source answered, but the chain was not followed to its end: the lookups per question are limited.
+  const notAvailable = chainsCutShort.length > 0
+    ? [{ item: "full ownership chain", companies: chainsCutShort, reason: "The lookup limit was reached before their owners were followed to the top, so they may still belong to the same group." }]
+    : [];
   if (listed.length === 0 && sourcesFailed.length > 0) {
     limitations.push("No competitors were found, but some sources could not be loaded, so this does not show that there are none.");
   }
@@ -667,8 +719,8 @@ export async function findCompetitors({ company_name, industry, country }: Input
     // Asked for in list order, so they are sorted here: a reordered list is not a change in the facts. Only Wikidata's
     // facts count: the entries also carry MarketMind's own notes, with fetch times.
     // The chains are built from the introductions and facts above, and from the owners' own facts and names looked up for them.
-    record("Wikidata and Wikipedia: ownership links", null, null, ownership.value?.results.size ?? 0, ownership.value ? new Map([...ownership.value.results].map(([id, owned]) => [id, { role: owned.role, chain: owned.chain.map(({ from, to, relation, basis }) => [from.id, to.id, relation, basis]) }])) : null),
-    record("Wikidata: competitor facts", null, null, extra.value?.length ?? 0, extra.value ? [...extra.value].sort((x, y) => byEntityId(x.id, y.id)).map(({ id, facts, links, countryCodes, linkedPages }) => ({ id, facts, links, countryCodes, linkedPages })) : null),
+    record("Wikidata and Wikipedia: ownership links", null, null, ownership.value?.results.size ?? 0, ownership.value ? new Map([...ownership.value.results].map(([id, owned]) => [id, { role: owned.role, chain: owned.chain.map(({ from, to, relation, basis, share }) => [from.id, to.id, relation, basis, share?.values ?? null]), stakes: owned.stakes.map(({ holder, held, share }) => [holder.id, held.id, share.values]) }])) : null),
+    record("Wikidata: competitor facts", null, null, extra.value?.length ?? 0, extra.value ? [...extra.value].sort((x, y) => byEntityId(x.id, y.id)).map(({ id, facts, links, countryCodes, linkedPages, shares }) => ({ id, facts, links, countryCodes, linkedPages, shares: shares ?? null })) : null),
   ]));
   const explained = [...new Map([...listed, ...competing, ...checked].map((candidate): [string, Candidate] => [candidate.id, candidate])).values()].slice(0, 25);
   const snapshot: ListSnapshot = {
@@ -685,6 +737,10 @@ export async function findCompetitors({ company_name, industry, country }: Input
     query,
     status: listed.length > 0 ? "found" : "none_found",
     completeness: sourcesFailed.length > 0 ? "incomplete" : "complete",
+    // Ownership shares that disagree, for listed companies. Any entry here makes the answer CONFLICTING.
+    conflicts: unclearOwnership,
+    // Evidence that every source was asked for, but that could not be completed within the lookup limits.
+    not_available: notAvailable,
     matched_company: {
       ...matched_company,
       wikidata_id: company.id,

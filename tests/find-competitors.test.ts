@@ -108,13 +108,28 @@ describe("find_competitors", () => {
     expect(fetchMock).toHaveBeenCalledTimes(requests);
   });
 
-  it("ignores generic types, and leaves out companies it owns", async () => {
-    mockWikidata(ACME);
+  it("ignores generic types, and leaves out companies it owns, each with the reason", async () => {
+    mockWikidata(ACME, [
+      listed("Q7", "Acme Cargo", "airline", 60),
+      listed("Q8", "Hidden Subsidiary", "airline", 60),
+      listed("Q9", "Acme Group", "aviation", 99),
+      listed("Q1", "Acme", "airline", 99),
+    ]);
     const result = await findCompetitors({ company_name: "Acme" });
     expect(result.status).toBe("none_found");
-    expect(companySearch()).toBe(
-      "haswbstatement:P452=Q52|P31=Q51 haswbstatement:P17=Q183 -haswbstatement:P576 -haswbstatement:P749=Q1|P127=Q1|P749=Q9|P127=Q9",
+    // The search no longer drops owned companies unseen (the search index also matches past and minority owners):
+    // they come back, and are left out with the reason.
+    expect(companySearch()).toBe("haswbstatement:P452=Q52|P31=Q51 haswbstatement:P17=Q183 -haswbstatement:P576");
+    const acmeEntry = "https://www.wikidata.org/wiki/Q1";
+    expect((result.left_out ?? [])).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ wikidata_id: "Q8", name: "Hidden Subsidiary", reason: "Wikidata lists it as a subsidiary (P355) of Acme.", source: expect.objectContaining({ source_url: acmeEntry }) }),
+        expect.objectContaining({ wikidata_id: "Q9", name: "Acme Group", reason: "Wikidata lists it as a parent organisation (P749) of Acme.", source: expect.objectContaining({ source_url: acmeEntry }) }),
+        expect.objectContaining({ wikidata_id: "Q7", name: "Acme Cargo", reason: "Its name begins with Acme's name, so it is taken to be part of the same company." }),
+      ]),
     );
+    // The company itself is not a competitor left out: it is the company asked about.
+    expect((result.left_out ?? []).map(({ name }) => name)).not.toContain("Acme");
   });
 
   it("uses the industry and country given, with low confidence", async () => {
@@ -149,8 +164,9 @@ describe("find_competitors", () => {
       return wikidata(input, init);
     });
     const result = await findCompetitors({ company_name: "Acme" });
-    expect(result.left_out).toContainEqual({
+    expect((result.left_out ?? [])).toContainEqual({
       name: "Famous",
+      wikidata_id: "Q2",
       reason: "Wikipedia says it belongs to the same group as Acme.",
       source: expect.objectContaining({ source_url: "https://www.wikidata.org/wiki/Q2" }),
     });

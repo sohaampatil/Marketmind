@@ -7,10 +7,10 @@ import { withRequestScope } from "../src/utils/request-scope";
 // Live: asks the Wikidata query service and the Wikidata entity API for the same entries, and compares the rows.
 // The entity API is the fallback used when the query service fails, so it must give the same facts.
 
-const NAMES = ["Emirates", "FedEx", "Vodafone", "Ryanair", "BMW", "Zomato", "Netflix", "Carrefour"];
+const NAMES = ["Emirates", "FedEx", "Vodafone", "Ryanair", "BMW", "Zomato", "Netflix", "Carrefour", "Toyota", "Subaru Corporation", "Condor Flugdienst"];
 
 const asText = (row: FactBinding) =>
-  [row.item.value.split("/").pop(), row.prop.value.split("/").pop(), row.value.value, row.valueLabel.value, row.iso?.value ?? "", row.pages?.value ?? ""].join(" | ");
+  [row.item.value.split("/").pop(), row.prop.value.split("/").pop(), row.value.value, row.valueLabel.value, row.iso?.value ?? "", row.pages?.value ?? "", row.share?.value ?? ""].join(" | ");
 
 async function idsFor(name: string): Promise<string[]> {
   const url = new URL("https://www.wikidata.org/w/api.php");

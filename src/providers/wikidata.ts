@@ -54,6 +54,11 @@ export interface WikidataEntity {
   linkedPages: number;
   /** Another name for it that the search matched, such as UPS for United Parcel Service. */
   alias?: string;
+  /**
+   * The share (P1107, 0 to 1) recorded on an owner (P127) or subsidiary (P355) statement, by the linked entry's id.
+   * Only statements that give a share are here: an id that is missing means Wikidata does not say how much is held.
+   */
+  shares?: Partial<Record<"owners" | "subsidiaries", Record<string, number[]>>>;
 }
 
 export const COMPANY_TYPE =
@@ -92,7 +97,7 @@ const cell = z.object({ value: z.string() });
 const factsSchema = z.object({
   results: z.object({
     bindings: z.array(
-      z.object({ item: cell, prop: cell, value: cell, valueLabel: cell, iso: cell.optional(), pages: cell.optional() }),
+      z.object({ item: cell, prop: cell, value: cell, valueLabel: cell, iso: cell.optional(), pages: cell.optional(), share: cell.optional() }),
     ),
   }),
 });
@@ -205,7 +210,7 @@ export async function loadFacts(entries: Pick<WikidataEntity, "id" | "name" | "d
 const NOT_ENDED = "FILTER NOT EXISTS { ?statement pq:P582 ?end . FILTER(?end < NOW()) }";
 
 /** The facts query for some entries. The ids were already checked against /^Q\d+$/, so user text never enters it. */
-export const factsQuery = (ids: string[]) => `SELECT ?item ?prop ?value ?valueLabel ?iso ?pages WHERE {
+export const factsQuery = (ids: string[]) => `SELECT ?item ?prop ?value ?valueLabel ?iso ?pages ?share WHERE {
   VALUES ?item { ${sortedIds(ids).map((id) => `wd:${id}`).join(" ")} }
   VALUES ?property { ${Object.keys(PROPERTIES).map((id) => `wd:${id}`).join(" ")} }
   ?property wikibase:directClaim ?prop ; wikibase:claim ?claim ; wikibase:statementProperty ?main .
@@ -213,6 +218,7 @@ export const factsQuery = (ids: string[]) => `SELECT ?item ?prop ?value ?valueLa
   ?statement ?main ?value ; a wikibase:BestRank .
   ${NOT_ENDED}
   OPTIONAL { ?value wdt:P297 ?iso }
+  OPTIONAL { FILTER(?prop IN (wdt:P127, wdt:P355)) ?statement pq:P1107 ?share }
   SERVICE wikibase:label { bd:serviceParam wikibase:language "en,mul" }
 } LIMIT ${MAX_ROWS}`;
 
@@ -387,6 +393,13 @@ function addFact(entities: Map<string, WikidataEntity>, row: FactRow): void {
   if (linkedId) {
     const links = (entity.links[fact] ??= []);
     if (!links.some(({ id }) => id === linkedId)) links.push({ id: linkedId, label: value });
+  }
+  // How much of it is held: 20% is a shareholding, not ownership, so the share is kept with the link.
+  const share = row.share ? Number(row.share.value) : Number.NaN;
+  if (linkedId && (fact === "owners" || fact === "subsidiaries") && Number.isFinite(share) && share >= 0 && share <= 1) {
+    const byId = ((entity.shares ??= {})[fact] ??= {});
+    const held = (byId[linkedId] ??= []);
+    if (!held.includes(share)) held.push(share);
   }
   if (fact === "countries" && row.iso && !entity.countryCodes.includes(row.iso.value)) {
     entity.countryCodes.push(row.iso.value);

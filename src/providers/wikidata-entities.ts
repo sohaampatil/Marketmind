@@ -58,6 +58,19 @@ export interface FactBinding {
   valueLabel: { value: string };
   iso?: { value: string };
   pages?: { value: string };
+  /** The share held (P1107) on an owner or subsidiary statement, as the query's decimal: "0.20". */
+  share?: { value: string };
+}
+
+/** Properties whose statements may record a share held (P1107). */
+const SHARE_PROPERTIES = new Set(["P127", "P355"]);
+
+/** The shares (P1107) recorded on a statement, as the query service writes them: "+0.20" becomes "0.20". */
+function sharesOf(statement: Statement): string[] {
+  return (statement.qualifiers?.P1107 ?? []).flatMap((snak) => {
+    const amount = snak.snaktype === "value" && snak.datavalue?.type === "quantity" ? (snak.datavalue.value as { amount?: unknown }).amount : undefined;
+    return typeof amount === "string" ? [amount.replace(/^\+/, "")] : [];
+  });
 }
 
 /** The query service writes Wikidata's "+1985-00-00T00:00:00Z" (a year only) as "1985-01-01T00:00:00Z". */
@@ -127,14 +140,19 @@ export function rowsFromEntities(
         const value = valueOf(statement.mainsnak);
         if (!value) continue;
         const iso = value.entity && Object.hasOwn(codes, value.entity) ? codes[value.entity] : undefined;
-        rows.push({
-          item: { value: `${ENTITY}${id}` },
-          prop: { value: `${DIRECT}${property}` },
-          value: { value: value.value },
-          valueLabel: { value: value.entity ? labelFor(value.entity, labels) : value.value },
-          ...(iso ? { iso: { value: iso } } : {}),
-          pages: { value: pages },
-        });
+        // The query gives one row per share recorded on the statement, or one row without a share if there is none.
+        const shares: (string | null)[] = SHARE_PROPERTIES.has(property) ? sharesOf(statement) : [];
+        for (const share of shares.length > 0 ? shares : [null]) {
+          rows.push({
+            item: { value: `${ENTITY}${id}` },
+            prop: { value: `${DIRECT}${property}` },
+            value: { value: value.value },
+            valueLabel: { value: value.entity ? labelFor(value.entity, labels) : value.value },
+            ...(iso ? { iso: { value: iso } } : {}),
+            pages: { value: pages },
+            ...(share !== null ? { share: { value: share } } : {}),
+          });
+        }
       }
     }
   }
