@@ -74,7 +74,9 @@ function sharesOf(statement: Statement): { amount: string; unit: string }[] {
   return (statement.qualifiers?.P1107 ?? []).flatMap((snak) => {
     const value = snak.snaktype === "value" && snak.datavalue?.type === "quantity" ? (snak.datavalue.value as { amount?: unknown; unit?: unknown }) : undefined;
     if (typeof value?.amount !== "string" || typeof value.unit !== "string") return [];
-    return [{ amount: value.amount.replace(/^\+/, ""), unit: value.unit === "1" ? UNIT_ONE : value.unit }];
+    // The query service writes decimals without trailing zeros: "+1.0000" becomes "1", and "+0.20" becomes "0.2".
+    const amount = value.amount.replace(/^\+/, "").replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, "");
+    return [{ amount, unit: value.unit === "1" ? UNIT_ONE : value.unit }];
   });
 }
 

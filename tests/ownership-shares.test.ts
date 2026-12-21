@@ -188,7 +188,7 @@ describe("D1: past and lower-rank owners never reach the facts used for ownershi
   });
 
   it("Vodafone Italy: deprecated owner and parent statements are not there", () => {
-    expect(owners(vodafoneItaly)).toEqual([["P127", "Q499342", "1.0000 Q199"], ["P749", "Q644324", null]]);
+    expect(owners(vodafoneItaly)).toEqual([["P127", "Q499342", "1 Q199"], ["P749", "Q644324", null]]);
   });
 
   it("Suzuki: a share recorded in percent keeps its unit, so 4.94 is read as 4.94%, not as 494%", () => {

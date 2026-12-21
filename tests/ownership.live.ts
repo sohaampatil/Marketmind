@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import { afterAll, describe, expect, it } from "vitest";
+import { SAME_GROUP_ROLES } from "../src/research/ownership";
 import { findCompetitors } from "../src/tools/find-competitors";
 import { runTool } from "../src/utils/tool-result";
 
@@ -16,7 +17,8 @@ describe("ownership chains (live)", () => {
     evidence.PepsiCo = { state: data.evidence_completeness?.state, competitors: data.potential_competitors.map((item: any) => ({ name: item.name, role: item.ownership?.role, top_owner: item.ownership?.ultimate_parent?.label ?? null })), left_out_for_ownership: left };
     console.log(JSON.stringify(evidence.PepsiCo, null, 1));
     expect(names).not.toContain("Matutano");
-    for (const item of data.potential_competitors) expect(item.ownership?.role ?? "independent_company").toBe("independent_company");
+    // No listed company belongs to PepsiCo's group. A minority stake held by the group is shown, but is not the group.
+    for (const item of data.potential_competitors) expect(SAME_GROUP_ROLES.has(item.ownership?.role ?? "independent_company")).toBe(false);
     const matutano = data.left_out.find((item: any) => item.name === "Matutano");
     if (matutano) expect(matutano.reason).toMatch(/Frito/);
   });
