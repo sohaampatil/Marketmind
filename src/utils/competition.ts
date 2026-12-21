@@ -107,14 +107,37 @@ function findRivals(text: string): Map<string, string> {
 }
 
 /**
+ * A headline in a list of references, such as `(September 28, 2017). "Robocar Startup Drive.ai Gets Backing From Uber
+ * Rival Grab". Forbes.` It reports what a publication wrote, often about other companies, so it is not the article
+ * saying who competes. A search snippet can also start inside such a headline, with its opening quote cut off.
+ */
+const REFERENCE_TITLES = [
+  /\d{4}\s*\)\s*\.?\s*"[^"]*"?/gu,
+  /"[^"]{3,300}"\s*\.\s*(?=\p{Lu}[\p{L}\p{N}&'’. -]{1,60}\.)/gu,
+  /^[^"]{0,300}"\s*\.\s*(?=\p{Lu}[\p{L}\p{N}&'’. -]{1,60}\.)/u,
+];
+export const withoutReferences = (text: string): string =>
+  REFERENCE_TITLES.reduce((rest, pattern) => rest.replace(pattern, " . "), text);
+
+/** "Uber rival Grab" and "Uber's rivals Grab and Gojek": the name before the word "rival" is whose rival it is. */
+const RIVAL_OF = /(\p{Lu}[\p{L}\p{N}.&-]*)(?:['’]s)? (?:main |chief |closest |biggest |largest )?[Rr]ivals?,? (?:the )?$/u;
+/** Words that can start a sentence before "rival" without naming whose rival it is. */
+const NOT_A_HOLDER = new Set(["its", "their", "the", "a", "an", "his", "her", "main", "chief", "key", "major", "biggest", "largest", "closest", "local", "fellow", "former", "longtime"]);
+
+/**
  * Checks if these words, from an article about one company, say that it competes with another. "Walmart uses these robots
  * to compete with Amazon" comes from an article about a robot maker, so the same sentence has to
  * name the company itself to be "clear". If both are in the list of rivals, they are rivals of somebody else.
  */
-export function saysItCompetes(words: string, subject: string, other: string): "clear" | "likely" | null {
+export function saysItCompetes(text: string, subject: string, other: string): "clear" | "likely" | null {
+  const words = withoutReferences(text);
   const rivals = namedRivals(words);
-  const sentence = [...rivals].find(([name]) => name === other || mentionsName(name, other))?.[1];
-  if (!sentence || [...rivals.keys()].some((name) => mentionsName(name, subject))) return null;
+  const found = [...rivals].find(([name]) => name === other || mentionsName(name, other));
+  if (!found || [...rivals.keys()].some((name) => mentionsName(name, subject))) return null;
+  const [name, sentence] = found;
+  // "Uber rival Grab" says that Grab is Uber's rival, not that it is the rival of the article's subject.
+  const holder = RIVAL_OF.exec(sentence.slice(0, Math.max(0, sentence.indexOf(name))))?.[1];
+  if (holder && !NOT_A_HOLDER.has(holder.toLowerCase()) && !mentionsName(holder, subject)) return null;
   if (mentionsName(sentence, subject) || /\b(?:its|alongside) (?:\p{Ll}+ )?competitors?\b/u.test(sentence)) return "clear";
   return mentionsName(words, subject) ? "likely" : null;
 }

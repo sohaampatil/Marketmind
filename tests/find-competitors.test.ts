@@ -178,6 +178,13 @@ describe("find_competitors", () => {
     expect("Union Bank of India is a public sector bank").not.toMatch(NOT_A_COMPANY);
   });
 
+  // Regression (21 December 2026): BASe Airlines was dropped from Wizz Air's candidates, unseen, because its summary
+  // names the airport it flies from. Airports are now recognised from the short description only.
+  it("does not take an airline for an airport because its summary names its home airport", () => {
+    const summary = "Hungarian airline BASe Airlines Zrt., formerly also named Budapest Aircraft Service, is a Hungarian regional airline based at Budapest Ferenc Liszt International Airport in Budapest.";
+    expect(summary).not.toMatch(NOT_A_COMPANY);
+  });
+
   it("passes on rate limit errors", async () => {
     fetchMock.mockImplementation(async () => new Response("", { status: 429 }));
     await expect(findCompetitors({ company_name: "Acme" })).rejects.toMatchObject({ kind: "rate_limited" });

@@ -32,6 +32,26 @@ describe("reading competitors from text", () => {
     expect(saysItCompetes("Alibaba wants to compete with Amazon, eBay.", "eBay", "Amazon")).toBeNull();
   });
 
+  // Regression: on staging (21 December 2026) Drive.ai was listed as Grab's competitor with high confidence. The search
+  // snippet, recorded in benchmark/validation/runs/2026-12-21T09-37-32-266Z, is a headline from its list of references,
+  // and in it Grab is Uber's rival.
+  it("does not read a headline in a list of references as the article saying who competes", () => {
+    const snippet = `(September 28, 2017). "Robocar Startup Drive.ai Gets Backing From Uber Rival Grab, Plans Singapore Move". Forbes. "Drive.at to offer Uber-like service with`;
+    expect(saysItCompetes(snippet, "Drive.ai", "Grab")).toBeNull();
+    // The same headline, with its opening cut off by the search snippet.
+    expect(saysItCompetes(`Backing From Uber Rival Grab, Plans Singapore Move". Forbes. Retrieved 2018.`, "Drive.ai", "Grab")).toBeNull();
+  });
+
+  it("credits 'X rival Y' to X, not to the article's subject", () => {
+    expect(saysItCompetes("Drive.ai is backed by Uber rival Grab.", "Drive.ai", "Grab")).toBeNull();
+    expect(saysItCompetes("In 2018, the startup raised money from Uber's rival Grab.", "Lyft Labs", "Grab")).toBeNull();
+    // Still competitors: the rivalry is the subject's own.
+    expect(saysItCompetes("Gojek's rival Grab expanded in Jakarta.", "Gojek", "Grab")).toBe("clear");
+    // Not thrown away; "likely" because this sentence does not name Gojek (unchanged rule).
+    expect(saysItCompetes("Its main rival Grab expanded in Jakarta. Gojek grew.", "Gojek", "Grab")).toBe("likely");
+    expect(saysItCompetes("Gojek competes with Grab in Indonesia.", "Gojek", "Grab")).toBe("clear");
+  });
+
   it("compares what companies do, who owns them and their names", () => {
     expect(activities("an online food ordering and delivery company")).toContain("food delivery");
     expect(ownerText("It is owned by Eternal Limited, an Indian company.")).toBe("Eternal Limited");

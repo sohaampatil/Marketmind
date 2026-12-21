@@ -1,0 +1,67 @@
+{
+ "checked_at": "2026-12-21T11:53:51.284Z",
+ "code": "marketmind-v3 working tree after the accuracy fixes, run locally against live Wikidata and Wikipedia (not deployed)",
+ "grab": {
+  "before": "Staging 3e749b07, 2026-12-21T09-37-32-266Z: Drive.ai listed #2, high confidence, on a Forbes headline from its reference list",
+  "after": {
+   "state": "COMPLETE",
+   "list": [
+    "Uber [high] stated_competitor",
+    "InDrive [medium] potential_competitor",
+    "Foodpanda [medium] potential_competitor",
+    "Bolt [medium] potential_competitor",
+    "Careem [medium] potential_competitor"
+   ],
+   "left_out": [
+    "Hailo: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed."
+   ]
+  }
+ },
+ "telecom_gb": {
+  "before": "Staging 3e749b07: Reuters #1 and Ofcom #6, labelled COMPLETE",
+  "after": {
+   "state": "INCOMPLETE",
+   "companies": [
+    "Vodafone (British multinational telecommunications company)",
+    "Virgin Group (British multinational branded venture capital conglomerate)",
+    "BT Group (British multinational telecommunications services company)",
+    "Virgin Media (British cable and telecommunications company)",
+    "O2 (global brand name owned by the Spanish telecommunications company Telefónica)",
+    "Lebara Group (British telecommunications company)",
+    "Lyca Mobile (mobile network operator)",
+    "Colt Technology Services (multinational telecommunications and data centre services company)",
+    "EE (British telecommunications company)",
+    "O2 (British telecommunications company)"
+   ],
+   "left_out": [
+    "Reuters: Wikidata lists it in this industry, but describes it as \"international news agency\", which is a news organisation, not a company selling in the market.",
+    "Ofcom: Wikidata lists it in this industry, but describes it as \"British government agency\", which is a government body or regulator, not a company selling in the market."
+   ]
+  },
+  "note": "INCOMPLETE in this run because a source failed; the company list itself was complete"
+ },
+ "wizz_air": {
+  "before": "BASe Airlines (Budapest Aircraft Service) dropped unseen: its summary says it is based at an International Airport in Budapest. Warsaw Modlin Airport listed on 2026-12-20",
+  "after": {
+   "state": "COMPLETE",
+   "list": [
+    "EasyJet [high] stated_competitor",
+    "Ryanair [medium] potential_competitor",
+    "Smartwings Hungary [medium] potential_competitor",
+    "Budapest Aircraft Service [medium] potential_competitor"
+   ],
+   "left_out": [
+    "Wizz Air Hungary: Wikidata lists it as a subsidiary (P355) of Wizz Air.",
+    "Wizz Air Malta: Wikidata lists it as a subsidiary (P355) of Wizz Air.",
+    "Wizz Air Abu Dhabi: Wikidata lists it as a subsidiary (P355) of Wizz Air.",
+    "Wizz Air UK: Wikidata lists it as a subsidiary (P355) of Wizz Air.",
+    "ASL Airlines Hungary: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed.",
+    "CityLine Hungary: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed.",
+    "ABC Air Hungary: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed.",
+    "Sólyom Hungarian Airways: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed.",
+    "Hungary Air Cargo: It belongs to Wizz Air: Hungary Air Cargo → Wizz Air (Wikidata: Hungary Air Cargo: parent organisation (P749) Wizz Air)."
+   ]
+  },
+  "note": "Warsaw Modlin Airport was not a candidate in this run, so the airport rule was not exercised live for Wizz Air"
+ }
+}

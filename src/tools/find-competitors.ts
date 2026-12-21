@@ -45,12 +45,13 @@ import { compareWithPrevious, fingerprint, type ListSnapshot, type Signals, type
 import { controlledSubsidiaries, controllingOwners, type EntityLink, type Ownership, type OwnershipLoaders, type OwnershipNode, resolveOwnership, SAME_GROUP_ROLES, shareOf, shareText, textOwner } from "../research/ownership";
 import { sourceFailures, staleUses } from "../utils/request-scope";
 import { runTool } from "../utils/tool-result";
+import { notABusiness } from "../utils/organisation-kind";
 import { cleanText, companyNameSchema, countrySchema, industrySchema } from "../utils/validation";
 import { COMPANY_TYPE, looksLikeCompany, matchCountry, pickWebsite } from "./search-company";
 
 const MAX_COMPETITORS = 10;
 /** Changed whenever the way the list is built changes, so that a change caused by MarketMind is not blamed on a source. */
-export const LIST_METHOD = "2026-12-21 ownership shares, recorded exclusions, own brands checked before the shortlist";
+export const LIST_METHOD = "2026-12-21 references not read as rivalry, non-businesses left out with reasons";
 /** A few more are checked for ownership, so that a list that loses its owner's own brands can still have 10. */
 const OWNERSHIP_SPARE = 5;
 const MAX_ELSEWHERE = 5;
@@ -98,7 +99,12 @@ const CATEGORY_NAME = /^\p{Lu}[\p{Ll}-]+(?: \p{Ll}+)* (?:company|companies|servi
 const NAMES_A_PLACE = /\b\p{Lu}\p{Ll}+(?:ian|ean|can|ese|ish|ch|ati|aeli|uti)\b|\b(?:based|headquartered|located) in\b|-based\b/u;
 
 /** Groups that speak for an industry or for workers do not sell anything. */
-export const NOT_A_COMPANY = /\b(trade (association|group|union)|industry (association|body|group)|lobby(ing)? group|advocacy|(largest|dominant) .{0,40}companies|foundation|(labou?r|\p{L}*workers['’]?) union|airport (in|near|of|serving))\b/iu;
+/**
+ * Words in a Wikipedia summary that show an organisation, or a list of companies, rather than a company. Airports are
+ * recognised from the short description instead (notABusiness): an airline's own summary names the airport it flies
+ * from ("based at Budapest Ferenc Liszt International Airport in Budapest").
+ */
+export const NOT_A_COMPANY = /\b(trade (association|group|union)|industry (association|body|group)|lobby(ing)? group|advocacy|(largest|dominant) .{0,40}companies|foundation|(labou?r|\p{L}*workers['’]?) union)\b/iu;
 
 /** "Lufthansa Cargo" is almost certainly part of Lufthansa, and Samsung Electronics part of Samsung, even where Wikidata does not say so. */
 /**
@@ -530,6 +536,7 @@ export async function findCompetitors({ company_name, industry, country }: Input
   const ownActivities = activities(`${ownIntro.intro} . ${company.description ?? ""}`);
   const ownPlaces = countryCode ? [] : (company.facts.countries ?? []);
 
+  const ownIndustryText = [industry ?? "", ...(company.facts.industries ?? []), ...(company.facts.types ?? [])].join(" ");
   const checked: Candidate[] = [];
   for (const candidate of ordered) {
     const article = articles?.get(candidate.id);
@@ -542,7 +549,20 @@ export async function findCompetitors({ company_name, industry, country }: Input
       });
       continue;
     }
-    if (CATEGORY_NAME.test(candidate.name) || NOT_A_COMPANY.test(`${candidate.description ?? ""} ${article?.summary ?? ""}`.slice(0, 200))) continue;
+    if (CATEGORY_NAME.test(candidate.name)) continue;
+    // An airport, a regulator or a trade body is not a competitor. It is left out with the reason, not silently.
+    const kind = notABusiness(candidate.description, ownIndustryText);
+    const words = NOT_A_COMPANY.exec(`${candidate.description ?? ""} ${article?.summary ?? ""}`.slice(0, 200))?.[0];
+    if (kind || words) {
+      leaveOut(candidate.id, {
+        name: candidate.name,
+        reason: kind
+          ? `Wikidata describes it as "${candidate.description}", which is ${kind}, not a competitor.`
+          : `Its description says "${words}", which suggests an organisation or a list rather than a company.`,
+        source: article?.source ?? cite(entryUrl(candidate.id), search.retrievedAt, "Community-edited structured company data"),
+      });
+      continue;
+    }
     if (sameGroup(ownIntro, { name: candidate.name, intro })) {
       leaveOut(candidate.id, { name: candidate.name, reason: `Wikipedia says it belongs to the same group as ${company.name}.`, source: article?.source ?? cite(entryUrl(candidate.id), search.retrievedAt, "Community-edited structured company data") });
       continue;

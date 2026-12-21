@@ -2,10 +2,11 @@ import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import { getEconomy } from "../data-sources/economy";
 import { findIndustryCompanies } from "../providers/wikidata-industry";
-import { closureNote, MAX_ARTICLES, removePastCompanies } from "../providers/wikipedia";
+import { closureNote, type LeftOut, MAX_ARTICLES, removePastCompanies } from "../providers/wikipedia";
 import type { Citation } from "../utils/citations";
 import { resolveCountryCode } from "../utils/country";
 import { InputError, toSafeMessage } from "../utils/errors";
+import { notABusiness } from "../utils/organisation-kind";
 import { runTool } from "../utils/tool-result";
 import { countrySchema, industrySchema } from "../utils/validation";
 
@@ -78,11 +79,32 @@ export async function analyseMarket({ industry, country, research_question }: In
   };
 }
 
-/** Checks only the best known companies, because the rest are not shown. */
+/**
+ * Checks only the best known companies, because the rest are not shown. Regulators, news agencies and other
+ * organisations that Wikidata places in the industry are left out first, each with the reason, so they do not take
+ * the places of companies.
+ */
 async function findCurrentCompanies(industry: string, countryCode: string) {
   const found = await findIndustryCompanies(industry, countryCode);
-  const { current, leftOut, checked } = await removePastCompanies(found.companies.slice(0, MAX_ARTICLES));
-  return { ...found, companies: current.slice(0, MAX_COMPANIES), leftOut, checked };
+  const notBusinesses = found.companies.flatMap((company) => {
+    const kind = notABusiness(company.description, industry);
+    return kind ? [{ company, kind }] : [];
+  });
+  const businesses = found.companies.filter((company) => !notBusinesses.some((entry) => entry.company === company));
+  const { current, leftOut, checked } = await removePastCompanies(businesses.slice(0, MAX_ARTICLES));
+  const notInMarket: LeftOut[] = notBusinesses.slice(0, MAX_ARTICLES).map(({ company, kind }) => ({
+    name: company.name,
+    wikidata_id: company.id,
+    reason: `Wikidata lists it in this industry, but describes it as "${company.description}", which is ${kind}, not a company selling in the market.`,
+    source: {
+      source_name: "Wikidata",
+      source_url: `https://www.wikidata.org/wiki/${company.id}`,
+      retrieved_at: found.retrievedAt,
+      data_type: "Community-edited structured company data",
+      evidence_status: "source_derived",
+    },
+  }));
+  return { ...found, companies: current.slice(0, MAX_COMPANIES), leftOut: [...notInMarket, ...leftOut], checked };
 }
 
 function toIndustryContext(found: Awaited<ReturnType<typeof findCurrentCompanies>>) {
