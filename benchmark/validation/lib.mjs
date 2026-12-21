@@ -96,9 +96,11 @@ export function summarise(question, pass, reply) {
     const ids = list.map(({ id }) => id).filter(Boolean);
     const names = list.map(({ name }) => plain(name));
     if (new Set(ids).size !== ids.length || new Set(names).size !== names.length) flags.push("duplicate_entity");
-    if (list.some(({ role }) => role && role !== "independent_company")) flags.push("same_group_listed");
+    // A minority stake ("minority_stake") or shares that disagree ("ownership_unclear") are not the company's own group.
+    if (list.some(({ role }) => role && !["independent_company", "minority_stake", "ownership_unclear"].includes(role))) flags.push("same_group_listed");
     const leftOut = new Set((data.left_out ?? []).map(({ name }) => plain(name)));
     if (names.some((name) => leftOut.has(name))) flags.push("listed_and_left_out");
+    if ((data.left_out ?? []).some(({ reason }) => !reason || reason.trim().length < 10)) flags.push("left_out_without_reason");
     if (list.some(({ description }) => /\b(airport|list of|wikimedia|disambiguation|human|person|city|country)\b/i.test(description ?? ""))) flags.push("check_non_company");
   }
   if ((ec?.stale_operations ?? []).length > 0) flags.push("stale_copy_used");

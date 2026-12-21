@@ -1,0 +1,398 @@
+{
+  "run_at": "2026-12-21T08:51:40.948Z",
+  "evidence": {
+    "toyota_ownership_step": {
+      "complete": true,
+      "results": {
+        "Subaru": {
+          "role": "minority_stake",
+          "explanation": "Toyota holds 20% of Subaru Corporation (Wikidata: Subaru Corporation: owned by (P127) Toyota, share (P1107) 20%). That is a shareholding, not control, so it is not part of Toyota's group and is listed as a competitor. Its owners as found: Subaru → Subaru Corporation (Wikidata: Subaru: parent organisation (P749) Subaru Corporation).",
+          "stakes": [
+            {
+              "holder": "Toyota",
+              "held": "Subaru Corporation",
+              "share": {
+                "kind": "minority",
+                "values": [
+                  0.2
+                ]
+              },
+              "statement": "Subaru Corporation: owned by (P127) Toyota, share (P1107) 20%"
+            }
+          ]
+        },
+        "Subaru Corporation": {
+          "role": "minority_stake",
+          "explanation": "Toyota holds 20% of Subaru Corporation (Wikidata: Subaru Corporation: owned by (P127) Toyota, share (P1107) 20%). That is a shareholding, not control, so it is not part of Toyota's group and is listed as a competitor.",
+          "stakes": [
+            {
+              "holder": "Toyota",
+              "held": "Subaru Corporation",
+              "share": {
+                "kind": "minority",
+                "values": [
+                  0.2
+                ]
+              },
+              "statement": "Subaru Corporation: owned by (P127) Toyota, share (P1107) 20%"
+            }
+          ]
+        },
+        "Suzuki Motor Corporation": {
+          "role": "minority_stake",
+          "explanation": "Toyota holds 4.94% of Suzuki Motor Corporation (Wikidata: Suzuki Motor Corporation: owned by (P127) Toyota, share (P1107) 4.94%). That is a shareholding, not control, so it is not part of Toyota's group and is listed as a competitor.",
+          "stakes": [
+            {
+              "holder": "Toyota",
+              "held": "Suzuki Motor Corporation",
+              "share": {
+                "kind": "minority",
+                "values": [
+                  0.0494
+                ]
+              },
+              "statement": "Suzuki Motor Corporation: owned by (P127) Toyota, share (P1107) 4.94%"
+            }
+          ]
+        },
+        "Mazda": {
+          "role": "minority_stake",
+          "explanation": "Toyota holds 5% of Mazda (Wikidata: Mazda: owned by (P127) Toyota, share (P1107) 5%). That is a shareholding, not control, so it is not part of Toyota's group and is listed as a competitor.",
+          "stakes": [
+            {
+              "holder": "Toyota",
+              "held": "Mazda",
+              "share": {
+                "kind": "minority",
+                "values": [
+                  0.05
+                ]
+              },
+              "statement": "Mazda: owned by (P127) Toyota, share (P1107) 5%"
+            }
+          ]
+        },
+        "Daihatsu": {
+          "role": "brand",
+          "explanation": "Belongs to Toyota: Daihatsu → Toyota (Wikidata: Toyota: subsidiary (P355) Daihatsu, share (P1107) 51.33%).",
+          "stakes": []
+        },
+        "Hino Motors": {
+          "role": "subsidiary",
+          "explanation": "Belongs to Toyota: Hino Motors → Toyota (Wikidata: Toyota: subsidiary (P355) Hino Motors, share (P1107) 50.21%).",
+          "stakes": []
+        }
+      }
+    },
+    "lufthansa_ownership_step": {
+      "complete": true,
+      "results": {
+        "Condor Flugdienst": {
+          "role": "independent_company",
+          "explanation": "No link to Lufthansa was found. Its owners as found: Condor Flugdienst → Attestor (Wikidata: Condor Flugdienst: parent organisation (P749) Attestor).",
+          "stakes": []
+        },
+        "Vodafone Italy": {
+          "role": "independent_company",
+          "explanation": "No link to Lufthansa was found. Its owners as found: Vodafone Italy → Swisscom (Wikidata: Vodafone Italy: parent organisation (P749) Swisscom).",
+          "stakes": []
+        }
+      }
+    },
+    "toyota_tool": {
+      "state": "INCOMPLETE",
+      "listed": [
+        {
+          "name": "Mitsubishi Motors",
+          "role": "independent_company",
+          "stakes": []
+        },
+        {
+          "name": "Mazda",
+          "role": "minority_stake",
+          "stakes": [
+            {
+              "holder": {
+                "id": "Q53268",
+                "label": "Toyota"
+              },
+              "held": {
+                "id": "Q35996",
+                "label": "Mazda"
+              },
+              "share": {
+                "kind": "minority",
+                "values": [
+                  0.05
+                ]
+              },
+              "evidence": {
+                "source": "Wikidata",
+                "url": "https://www.wikidata.org/wiki/Q35996",
+                "statement": "Mazda: owned by (P127) Toyota, share (P1107) 5%"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Honda",
+          "role": "independent_company",
+          "stakes": []
+        },
+        {
+          "name": "Nissan",
+          "role": "independent_company",
+          "stakes": []
+        },
+        {
+          "name": "Suzuki Motor Corporation",
+          "role": "minority_stake",
+          "stakes": [
+            {
+              "holder": {
+                "id": "Q53268",
+                "label": "Toyota"
+              },
+              "held": {
+                "id": "Q181642",
+                "label": "Suzuki Motor Corporation"
+              },
+              "share": {
+                "kind": "minority",
+                "values": [
+                  0.0494
+                ]
+              },
+              "evidence": {
+                "source": "Wikidata",
+                "url": "https://www.wikidata.org/wiki/Q181642",
+                "statement": "Suzuki Motor Corporation: owned by (P127) Toyota, share (P1107) 4.94%"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Subaru",
+          "role": "minority_stake",
+          "stakes": [
+            {
+              "holder": {
+                "id": "Q53268",
+                "label": "Toyota"
+              },
+              "held": {
+                "id": "Q1051297",
+                "label": "Subaru Corporation"
+              },
+              "share": {
+                "kind": "minority",
+                "values": [
+                  0.2
+                ]
+              },
+              "evidence": {
+                "source": "Wikidata",
+                "url": "https://www.wikidata.org/wiki/Q1051297",
+                "statement": "Subaru Corporation: owned by (P127) Toyota, share (P1107) 20%"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Isuzu",
+          "role": "independent_company",
+          "stakes": []
+        },
+        {
+          "name": "Acura",
+          "role": "independent_company",
+          "stakes": []
+        },
+        {
+          "name": "Infiniti",
+          "role": "independent_company",
+          "stakes": []
+        },
+        {
+          "name": "Mitsuoka Motor",
+          "role": "independent_company",
+          "stakes": []
+        }
+      ],
+      "left_out": [
+        {
+          "name": "Daihatsu",
+          "wikidata_id": "Q27511",
+          "reason": "Wikidata lists it as a subsidiary (P355) of Toyota, share (P1107) 51.33%."
+        },
+        {
+          "name": "Hino Motors",
+          "wikidata_id": "Q867667",
+          "reason": "Wikidata lists it as a subsidiary (P355) of Toyota, share (P1107) 50.21%."
+        },
+        {
+          "name": "Toyota Gazoo Racing",
+          "wikidata_id": "Q22956043",
+          "reason": "Its name begins with Toyota's name, so it is taken to be part of the same company."
+        },
+        {
+          "name": "Toyota Racing GmbH",
+          "wikidata_id": "Q173625",
+          "reason": "Its name begins with Toyota's name, so it is taken to be part of the same company."
+        },
+        {
+          "name": "Toyota Racing Development",
+          "wikidata_id": "Q7830865",
+          "reason": "Its name begins with Toyota's name, so it is taken to be part of the same company."
+        },
+        {
+          "name": "Toyota Auto Body",
+          "wikidata_id": "Q11321695",
+          "reason": "Wikidata lists it as a subsidiary (P355) of Toyota, share (P1107) 100%."
+        },
+        {
+          "name": "Toyota Motor East Japan",
+          "wikidata_id": "Q11321683",
+          "reason": "Wikidata lists it as a subsidiary (P355) of Toyota, share (P1107) 100%."
+        },
+        {
+          "name": "Toyota Motor Kyushu",
+          "wikidata_id": "Q11321676",
+          "reason": "Wikidata lists it as a subsidiary (P355) of Toyota, share (P1107) 100%."
+        },
+        {
+          "name": "Toyota Moter Hamura",
+          "wikidata_id": "Q139330282",
+          "reason": "Its name begins with Toyota's name, so it is taken to be part of the same company."
+        },
+        {
+          "name": "Lexus",
+          "wikidata_id": "Q35919",
+          "reason": "It belongs to Toyota: Lexus → Toyota (Wikidata: Lexus: parent organisation (P749) Toyota)."
+        },
+        {
+          "name": "Century",
+          "wikidata_id": "Q136527209",
+          "reason": "It belongs to Toyota: Century → Toyota (Wikidata: Century: parent organisation (P749) Toyota)."
+        }
+      ]
+    },
+    "lufthansa_tool": {
+      "state": "COMPLETE",
+      "listed": [
+        {
+          "name": "Ryanair",
+          "role": "independent_company"
+        },
+        {
+          "name": "Etihad Airways",
+          "role": "independent_company"
+        },
+        {
+          "name": "Singapore Airlines",
+          "role": "independent_company"
+        },
+        {
+          "name": "Condor Flugdienst",
+          "role": "independent_company"
+        },
+        {
+          "name": "Luxair",
+          "role": "independent_company"
+        },
+        {
+          "name": "Emirates",
+          "role": "independent_company"
+        },
+        {
+          "name": "Qatar Airways",
+          "role": "independent_company"
+        },
+        {
+          "name": "Thai Airways International",
+          "role": "independent_company"
+        },
+        {
+          "name": "All Nippon Airways",
+          "role": "independent_company"
+        },
+        {
+          "name": "Air Algérie",
+          "role": "independent_company"
+        }
+      ],
+      "left_out": [
+        {
+          "name": "Eurowings",
+          "wikidata_id": "Q168836",
+          "reason": "Wikidata lists it as a subsidiary (P355) of Lufthansa."
+        },
+        {
+          "name": "Lufthansa CityLine",
+          "wikidata_id": "Q162189",
+          "reason": "Wikidata lists it as a subsidiary (P355) of Lufthansa."
+        },
+        {
+          "name": "Lufthansa Cargo",
+          "wikidata_id": "Q265138",
+          "reason": "Wikidata lists it as a subsidiary (P355) of Lufthansa."
+        },
+        {
+          "name": "Lufthansa Regional",
+          "wikidata_id": "Q170159",
+          "reason": "Its name begins with Lufthansa's name, so it is taken to be part of the same company."
+        },
+        {
+          "name": "Lufthansa City Airlines",
+          "wikidata_id": "Q117191656",
+          "reason": "Its name begins with Lufthansa's name, so it is taken to be part of the same company."
+        },
+        {
+          "name": "Lufthansa Group",
+          "wikidata_id": "Q62589018",
+          "reason": "Wikidata lists it as a parent organisation (P749) of Lufthansa."
+        },
+        {
+          "name": "Austrian Airlines",
+          "wikidata_id": "Q781770",
+          "reason": "Wikidata lists it as a subsidiary (P355) of Lufthansa."
+        },
+        {
+          "name": "Swiss International Air Lines",
+          "wikidata_id": "Q156776",
+          "reason": "Wikidata lists it as a subsidiary (P355) of Lufthansa."
+        },
+        {
+          "name": "Lufthansa Technik",
+          "wikidata_id": "Q1234632",
+          "reason": "Its name begins with Lufthansa's name, so it is taken to be part of the same company."
+        },
+        {
+          "name": "Brussels Airlines",
+          "wikidata_id": "Q153571",
+          "reason": "Wikidata lists it as a subsidiary (P355) of Lufthansa."
+        },
+        {
+          "name": "ITA Airways",
+          "wikidata_id": "Q108251249",
+          "reason": "Wikidata lists it as a subsidiary (P355) of Lufthansa."
+        },
+        {
+          "name": "Discover Airlines",
+          "wikidata_id": "Q105076914",
+          "reason": "Wikipedia says it belongs to the same group as Lufthansa."
+        },
+        {
+          "name": "Air Hamburg",
+          "wikidata_id": "Q407294",
+          "reason": "Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed."
+        },
+        {
+          "name": "Jetisfaction",
+          "wikidata_id": "Q6189050",
+          "reason": "Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed."
+        }
+      ]
+    }
+  }
+}

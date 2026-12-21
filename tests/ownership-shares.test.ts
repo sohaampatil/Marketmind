@@ -4,7 +4,7 @@ import { type Entity, rowsFromEntities } from "../src/providers/wikidata-entitie
 import { clearIndustryCache } from "../src/providers/wikidata-industry";
 import { clearWikipediaCache } from "../src/providers/wikipedia";
 import { isControl, type OwnershipNode, resolveOwnership, shareOf } from "../src/research/ownership";
-import { findCompetitors } from "../src/tools/find-competitors";
+import { earlySuspects, findCompetitors } from "../src/tools/find-competitors";
 import { evidenceCompleteness } from "../src/utils/completeness";
 import { withRequestScope } from "../src/utils/request-scope";
 
@@ -405,5 +405,38 @@ describe("find_competitors regressions (mocked from recorded statements)", () =>
     expect(factsAsked).toBeGreaterThan(0);
     expect(result.completeness).toBe("incomplete");
     expect(completeness.state).not.toBe("COMPLETE");
+  });
+
+  it("candidates that name the company as owner are checked before the shortlist, and a failed check is not COMPLETE", async () => {
+    mockWorld({ name: "Lufthansa", id: "Q9325", facts: LUFTHANSA, found: ["Q9325"], similar: [{ id: "Q312517", title: "Condor (airline)" }], traits: CONDOR_TRAITS_FROM_INDEX });
+    const working = fetchMock.getMockImplementation()!;
+    // Condor's facts fail on both routes, so its owner from the index can be neither confirmed nor ruled out.
+    fetchMock.mockImplementation(async (input, init) => {
+      const query = new URLSearchParams(String(init?.body)).get("query") ?? "";
+      if ((query.includes("BestRank") && query.includes("wd:Q312517")) || (String(input).includes("wbgetentities") && String(input).includes("Q312517"))) return new Response("", { status: 500 });
+      return working(input, init);
+    });
+    const { result, completeness } = await ask({ company_name: "Lufthansa" });
+    // Not left out on the index's word alone.
+    expect((result.left_out ?? []).map(({ name }) => name)).not.toContain("Condor");
+    expect(result.search_details?.sources_failed).toContainEqual(expect.stringContaining("ownership of candidates that name Lufthansa or its parent as an owner"));
+    expect(result.completeness).toBe("incomplete");
+    expect(completeness.state).not.toBe("COMPLETE");
+  });
+});
+
+describe("early ownership check: which candidates are checked before the shortlist", () => {
+  const candidate = (id: string, ownerIds: string[] = []) => ({ id, ownerIds });
+  it("takes those naming the company or its parent as owner, counting only the others toward the 45 checked", () => {
+    const others = Array.from({ length: 50 }, (_, index) => candidate(`Q${1000 + index}`));
+    // Brands spread through the ranking: the one after the 45th other candidate is outside the window and not checked.
+    const sorted = [candidate("QA", ["Q1"]), ...others.slice(0, 20), candidate("QB", ["Q2"]), ...others.slice(20, 45), candidate("QC", ["Q1"]), ...others.slice(45)];
+    expect(earlySuspects(sorted, ["Q1", "Q2"]).map(({ id }) => id)).toEqual(["QA", "QB"]);
+    // Other owners, past or present, are not the company's group, so they are not suspects.
+    expect(earlySuspects([candidate("QD", ["Q9"]), ...others], ["Q1"])).toEqual([]);
+  });
+  it("checks at most 15", () => {
+    const brands = Array.from({ length: 20 }, (_, index) => candidate(`Q${2000 + index}`, ["Q1"]));
+    expect(earlySuspects(brands, ["Q1"])).toHaveLength(15);
   });
 });

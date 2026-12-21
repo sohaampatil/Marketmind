@@ -50,7 +50,7 @@ import { COMPANY_TYPE, looksLikeCompany, matchCountry, pickWebsite } from "./sea
 
 const MAX_COMPETITORS = 10;
 /** Changed whenever the way the list is built changes, so that a change caused by MarketMind is not blamed on a source. */
-export const LIST_METHOD = "2026-12-21 ownership shares and recorded exclusions";
+export const LIST_METHOD = "2026-12-21 ownership shares, recorded exclusions, own brands checked before the shortlist";
 /** A few more are checked for ownership, so that a list that loses its owner's own brands can still have 10. */
 const OWNERSHIP_SPARE = 5;
 const MAX_ELSEWHERE = 5;
@@ -61,6 +61,8 @@ const MAX_WEAK = 5;
 const MAX_READ = MAX_ARTICLES * 2;
 /** How many candidates are checked for links between Wikipedia articles. */
 const MAX_CHECKED = 45;
+/** At most this many candidates that name the company as an owner are checked for ownership before the shortlist. */
+const MAX_SUSPECTS = 15;
 /** Online services often compete worldwide, so a short list for one country is replaced by a worldwide one. */
 const FEW_SERVICES = 3;
 
@@ -99,6 +101,21 @@ const NAMES_A_PLACE = /\b\p{Lu}\p{Ll}+(?:ian|ean|can|ese|ish|ch|ati|aeli|uti)\b|
 export const NOT_A_COMPANY = /\b(trade (association|group|union)|industry (association|body|group)|lobby(ing)? group|advocacy|(largest|dominant) .{0,40}companies|foundation|(labou?r|\p{L}*workers['’]?) union|airport (in|near|of|serving))\b/iu;
 
 /** "Lufthansa Cargo" is almost certainly part of Lufthansa, and Samsung Electronics part of Samsung, even where Wikidata does not say so. */
+/**
+ * The candidates, best first, whose traits name one of the given companies as an owner and that would be among the
+ * MAX_CHECKED checked, counting only the others: they are the ones that could take the places of real competitors.
+ */
+export function earlySuspects<T extends { ownerIds: string[] }>(sorted: T[], ownerIds: string[]): T[] {
+  const suspects: T[] = [];
+  let others = 0;
+  for (const candidate of sorted) {
+    if (others >= MAX_CHECKED || suspects.length >= MAX_SUSPECTS) break;
+    if (candidate.ownerIds.some((owner) => ownerIds.includes(owner))) suspects.push(candidate);
+    else others += 1;
+  }
+  return suspects;
+}
+
 function sharesName(candidate: string, company: string): boolean {
   const base = baseName(company);
   const name = candidate.toLowerCase();
@@ -458,6 +475,46 @@ export async function findCompetitors({ company_name, industry, country }: Input
 
   // Equal scores are common, so the Wikidata id decides, and the same data always gives the same order.
   const byScore = (a: Candidate, b: Candidate) => roundedScore(b) - roundedScore(a) || byEntityId(a.id, b.id);
+
+  // Ownership, several levels up: Matutano is part of Frito-Lay (Wikipedia), which is PepsiCo's subsidiary (Wikidata),
+  // so Matutano is not a competitor of PepsiCo. A brand of the company asked about, or of its group, is left out with
+  // the chain that shows it. Other competitors keep their own chain, so two brands of one group can be told apart.
+  const nodeOf = (entity: WikidataEntity, text: OwnershipNode["text"] = null): OwnershipNode => ({
+    id: entity.id, name: entity.name, types: entity.facts.types ?? [], parents: entity.links.parent_organisations ?? [], owners: entity.links.owners ?? [], subsidiaries: entity.links.subsidiaries ?? [], shares: entity.shares ?? {}, text,
+  });
+  const loaders: OwnershipLoaders = {
+    facts: async (links) => (await loadFacts(links.map(({ id, label }) => ({ id, name: label, description: null })))).map((entity) => nodeOf(entity)),
+    byName: async (names) => new Map([...(await findByName(names))].flatMap(([name, found]): [string, EntityLink][] => (found[0] ? [[name, { id: found[0].id, label: found[0].name }]] : []))),
+  };
+  const nobody: OwnershipNode = { id: "Q0", name: "", types: [], parents: [], owners: [], subsidiaries: [] };
+
+  // Candidates whose traits name the company or its parent as an owner. Those traits decide nothing: they can be past
+  // or minority owners (Condor, once Lufthansa's; Subaru, 20% Toyota's). But the company's own brands would take the
+  // places of real competitors in the checks below (foodpanda and Yemeksepeti pushed Bolt Food out for Talabat), so
+  // the ownership step checks them first, against current Wikidata facts and shares. Only those it confirms are in
+  // the company's group are left out, each with its reason. The rest stay candidates like any other.
+  const suspects = earlySuspects([...candidates.values()].sort(byScore), excludeIds);
+  const earlyCheck = suspects.length === 0
+    ? { value: null, error: null }
+    : await settle((async () => {
+        const known = await loadFacts(suspects);
+        const ownEarly = company.links.parent_organisations?.length
+          ? (await resolveOwnership(nobody, [nodeOf(company)], loaders)).results.get(company.id) ?? null
+          : null;
+        return resolveOwnership(nodeOf(company), known.map((entity) => nodeOf(entity)), loaders, ownEarly?.chain ?? []);
+      })());
+  for (const suspect of suspects) {
+    const owned = earlyCheck.value?.results.get(suspect.id);
+    if (!owned || !SAME_GROUP_ROLES.has(owned.role)) continue;
+    const statement = owned.chain.find(({ basis }) => basis === "verified");
+    leaveOut(suspect.id, {
+      name: suspect.name,
+      reason: owned.explanation,
+      source: cite(statement?.evidence.url ?? entryUrl(suspect.id), search.retrievedAt, "Community-edited structured company data"),
+      ownership_chain: owned.chain,
+    });
+    candidates.delete(suspect.id);
+  }
   const shortlist = [...candidates.values()].sort(byScore).slice(0, MAX_CHECKED);
   // This only improves the order, so the results are still useful if it fails.
   const mentionsResult = await settle(countMentions([company.id, ...ownServices.ids], shortlist.map(({ id }) => id)));
@@ -559,16 +616,6 @@ export async function findCompetitors({ company_name, industry, country }: Input
   const extra = await settle(loadFacts(pool));
   const details = new Map((extra.value ?? []).map((entity): [string, WikidataEntity] => [entity.id, entity]));
 
-  // Ownership, several levels up: Matutano is part of Frito-Lay (Wikipedia), which is PepsiCo's subsidiary (Wikidata),
-  // so Matutano is not a competitor of PepsiCo. A brand of the company asked about, or of its group, is left out with
-  // the chain that shows it. Other competitors keep their own chain, so two brands of one group can be told apart.
-  const nodeOf = (entity: WikidataEntity, text: OwnershipNode["text"] = null): OwnershipNode => ({
-    id: entity.id, name: entity.name, types: entity.facts.types ?? [], parents: entity.links.parent_organisations ?? [], owners: entity.links.owners ?? [], subsidiaries: entity.links.subsidiaries ?? [], shares: entity.shares ?? {}, text,
-  });
-  const loaders: OwnershipLoaders = {
-    facts: async (links) => (await loadFacts(links.map(({ id, label }) => ({ id, name: label, description: null })))).map((entity) => nodeOf(entity)),
-    byName: async (names) => new Map([...(await findByName(names))].flatMap(([name, found]): [string, EntityLink][] => (found[0] ? [[name, { id: found[0].id, label: found[0].name }]] : []))),
-  };
   const candidateNodes = pool.map((candidate) => {
     const article = articles?.get(candidate.id);
     const text = article ? textOwner(article.intro, article.source.source_url) : null;
@@ -578,7 +625,6 @@ export async function findCompetitors({ company_name, industry, country }: Input
   // The company's own owners, up the chain, measured against no group: the chain then ends at the top owner found.
   const ownArticle = articles?.get(company.id);
   const ownText = ownArticle ? textOwner(ownArticle.intro, ownArticle.source.source_url) : null;
-  const nobody: OwnershipNode = { id: "Q0", name: "", types: [], parents: [], owners: [], subsidiaries: [] };
   const ownChain = company.links.parent_organisations?.length || ownText
     ? await settle(resolveOwnership(nobody, [nodeOf(company, ownText)], loaders))
     : { value: null, error: null };
@@ -690,6 +736,8 @@ export async function findCompetitors({ company_name, industry, country }: Input
     ...(extra.error ? [`competitors' websites and industries (${failedProvider(extra.error)})`] : []),
     ...(ownership.error || ownership.value?.complete === false ? [`ownership links (${failedProvider(ownership.error ?? new ProviderError("Wikidata or Wikipedia", "unavailable", ""))})`] : []),
     // Without its own owners, the company's group is not known, so its sister companies cannot be recognised.
+    // Unchecked, the company's own brands may have taken the places of real competitors.
+    ...(earlyCheck.error || earlyCheck.value?.complete === false ? [`ownership of candidates that name ${company.name} or its parent as an owner (${failedProvider(earlyCheck.error ?? new ProviderError("Wikidata or Wikipedia", "unavailable", ""))})`] : []),
     ...(ownChainFailed ? [`${company.name}'s own owners (${failedProvider(ownChain.error ?? new ProviderError("Wikidata or Wikipedia", "unavailable", ""))})`] : []),
   ];
   if (unclearOwnership.length > 0) {
