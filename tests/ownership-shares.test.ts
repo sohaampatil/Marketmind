@@ -145,7 +145,8 @@ describe("D2: a minority stake is not ownership", () => {
 
 /** A statement as the entity API returns it. */
 const time = (value: string) => ({ snaktype: "value", datavalue: { type: "time", value: { time: value } } });
-const quantity = (amount: string) => ({ snaktype: "value", datavalue: { type: "quantity", value: { amount, unit: "1" } } });
+const quantity = (amount: string, unit = "1") => ({ snaktype: "value", datavalue: { type: "quantity", value: { amount, unit } } });
+const PERCENT = "http://www.wikidata.org/entity/Q11229";
 const item = (id: string) => ({ snaktype: "value", datavalue: { type: "wikibase-entityid", value: { id } } });
 type Snak = { snaktype: string; datavalue?: { type: string; value: unknown } };
 const statement = (rank: string, value: string, qualifiers: Record<string, Snak[]> = {}) => ({ rank, mainsnak: item(value), qualifiers });
@@ -176,14 +177,24 @@ describe("D1: past and lower-rank owners never reach the facts used for ownershi
     },
   };
   const owners = (entity: Entity) =>
-    rowsFromEntities([entity.id!], { [entity.id!]: entity }, ["P127", "P749"], new Map(), Date.now()).map((row) => [row.prop.value.split("/").pop(), row.value.value.split("/").pop(), row.share?.value ?? null]);
+    rowsFromEntities([entity.id!], { [entity.id!]: entity }, ["P127", "P749"], new Map(), Date.now()).map((row) => [
+      row.prop.value.split("/").pop(),
+      row.value.value.split("/").pop(),
+      row.share ? `${row.share.value} ${row.shareUnit?.value.split("/").pop()}` : null,
+    ]);
 
   it("Condor: only its current owner, with its 51% share; Lufthansa's ended statements are not there", () => {
-    expect(owners(condor)).toEqual([["P127", "Q124661869", "0.51"], ["P749", "Q124661869", null]]);
+    expect(owners(condor)).toEqual([["P127", "Q124661869", "0.51 Q199"], ["P749", "Q124661869", null]]);
   });
 
   it("Vodafone Italy: deprecated owner and parent statements are not there", () => {
-    expect(owners(vodafoneItaly)).toEqual([["P127", "Q499342", "1.0000"], ["P749", "Q644324", null]]);
+    expect(owners(vodafoneItaly)).toEqual([["P127", "Q499342", "1.0000 Q199"], ["P749", "Q644324", null]]);
+  });
+
+  it("Suzuki: a share recorded in percent keeps its unit, so 4.94 is read as 4.94%, not as 494%", () => {
+    // Suzuki Motor Corporation (Q181642): owned by (P127) Toyota, share (P1107) 4.94, unit percent (Q11229).
+    const suzuki: Entity = { id: "Q181642", claims: { P127: [statement("normal", "Q53268", { P1107: [quantity("+4.94", PERCENT)] })] } };
+    expect(owners(suzuki)).toEqual([["P127", "Q53268", "4.94 Q11229"]]);
   });
 });
 
@@ -191,12 +202,13 @@ describe("D1: past and lower-rank owners never reach the facts used for ownershi
 const fetchMock = vi.fn<typeof fetch>();
 const json = (data: unknown) => new Response(JSON.stringify(data));
 const entity = (id: string) => ({ value: `http://www.wikidata.org/entity/${id}` });
-const fact = (id: string, prop: string, valueId: string, label: string, share?: string) => ({
+/** A facts row. A share is a fraction (unit Q199, the number one) unless a unit is given. */
+const fact = (id: string, prop: string, valueId: string, label: string, share?: string, unit = "Q199") => ({
   item: entity(id),
   prop: { value: `http://www.wikidata.org/prop/direct/${prop}` },
   value: entity(valueId),
   valueLabel: { value: label },
-  ...(share ? { share: { value: share } } : {}),
+  ...(share ? { share: { value: share }, shareUnit: entity(unit) } : {}),
 });
 const trait = (id: string, prop: string, ids: string, labels?: string) => ({
   item: entity(id),
@@ -323,15 +335,20 @@ describe("find_competitors regressions (mocked from recorded statements)", () =>
     fact("Q867667", "P31", "Q786820", "automobile manufacturer"),
     fact("Q867667", "P17", "Q17", "Japan"),
     fact("Q867667", "P749", "Q53268", "Toyota"),
+    // Suzuki records its holders in percent (unit Q11229): Toyota 4.94.
+    fact("Q181642", "P31", "Q786820", "automobile manufacturer"),
+    fact("Q181642", "P17", "Q17", "Japan"),
+    fact("Q181642", "P127", "Q53268", "Toyota", "4.94", "Q11229"),
   ];
   const TOYOTA_LIST = [
     described("Q1051297", "Subaru Corporation", "Q786820", "automobile manufacturer", 60),
     described("Q35996", "Mazda", "Q786820", "automobile manufacturer", 90),
     described("Q867667", "Hino Motors", "Q786820", "automobile manufacturer", 40),
     described("Q27511", "Daihatsu", "Q786820", "automobile manufacturer", 50),
+    described("Q181642", "Suzuki Motor Corporation", "Q786820", "automobile manufacturer", 70),
     described("Q53268", "Toyota", "Q786820", "automobile manufacturer", 99),
   ];
-  const toyotaWorld = (facts: object[]): World => ({ name: "Toyota", id: "Q53268", facts, companies: TOYOTA_LIST, found: ["Q1051297", "Q35996", "Q867667", "Q27511", "Q53268"] });
+  const toyotaWorld = (facts: object[]): World => ({ name: "Toyota", id: "Q53268", facts, companies: TOYOTA_LIST, found: ["Q1051297", "Q35996", "Q867667", "Q27511", "Q181642", "Q53268"] });
 
   it("D2: Subaru Corporation is listed as Toyota's competitor, with Toyota's 20% shown as a minority stake", async () => {
     mockWorld(toyotaWorld(TOYOTA_FACTS));
@@ -340,6 +357,8 @@ describe("find_competitors regressions (mocked from recorded statements)", () =>
     expect(subaru?.ownership).toMatchObject({ role: "minority_stake", stakes: [{ holder: TOYOTA, share: { kind: "minority", values: [0.2] } }] });
     expect(subaru?.ownership?.explanation).not.toMatch(/belongs to Toyota/);
     expect(result.potential_competitors.find(({ name }) => name === "Mazda")?.ownership?.role).toBe("minority_stake");
+    // 4.94 in percent is 4.94%: a minority stake, so Suzuki is listed.
+    expect(result.potential_competitors.find(({ name }) => name === "Suzuki Motor Corporation")?.ownership).toMatchObject({ role: "minority_stake", stakes: [{ share: { kind: "minority", values: [0.0494] } }] });
     // Toyota's controlled companies are left out, each with its reason.
     expect((result.left_out ?? [])).toEqual(
       expect.arrayContaining([
@@ -355,7 +374,7 @@ describe("find_competitors regressions (mocked from recorded statements)", () =>
     mockWorld(toyotaWorld(TOYOTA_FACTS));
     const { result } = await ask({ company_name: "Toyota" });
     const accounted = new Set([...result.potential_competitors.map(({ wikidata_id }) => wikidata_id), ...(result.left_out ?? []).map(({ wikidata_id }) => wikidata_id)]);
-    for (const id of ["Q1051297", "Q35996", "Q867667", "Q27511"]) expect(accounted).toContain(id);
+    for (const id of ["Q1051297", "Q35996", "Q867667", "Q27511", "Q181642"]) expect(accounted).toContain(id);
     for (const entry of (result.left_out ?? [])) {
       expect(entry.reason.length).toBeGreaterThan(10);
       expect(entry.source.source_url).toMatch(/^https:\/\//);

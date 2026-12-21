@@ -97,7 +97,7 @@ const cell = z.object({ value: z.string() });
 const factsSchema = z.object({
   results: z.object({
     bindings: z.array(
-      z.object({ item: cell, prop: cell, value: cell, valueLabel: cell, iso: cell.optional(), pages: cell.optional(), share: cell.optional() }),
+      z.object({ item: cell, prop: cell, value: cell, valueLabel: cell, iso: cell.optional(), pages: cell.optional(), share: cell.optional(), shareUnit: cell.optional() }),
     ),
   }),
 });
@@ -210,7 +210,7 @@ export async function loadFacts(entries: Pick<WikidataEntity, "id" | "name" | "d
 const NOT_ENDED = "FILTER NOT EXISTS { ?statement pq:P582 ?end . FILTER(?end < NOW()) }";
 
 /** The facts query for some entries. The ids were already checked against /^Q\d+$/, so user text never enters it. */
-export const factsQuery = (ids: string[]) => `SELECT ?item ?prop ?value ?valueLabel ?iso ?pages ?share WHERE {
+export const factsQuery = (ids: string[]) => `SELECT ?item ?prop ?value ?valueLabel ?iso ?pages ?share ?shareUnit WHERE {
   VALUES ?item { ${sortedIds(ids).map((id) => `wd:${id}`).join(" ")} }
   VALUES ?property { ${Object.keys(PROPERTIES).map((id) => `wd:${id}`).join(" ")} }
   ?property wikibase:directClaim ?prop ; wikibase:claim ?claim ; wikibase:statementProperty ?main .
@@ -218,7 +218,7 @@ export const factsQuery = (ids: string[]) => `SELECT ?item ?prop ?value ?valueLa
   ?statement ?main ?value ; a wikibase:BestRank .
   ${NOT_ENDED}
   OPTIONAL { ?value wdt:P297 ?iso }
-  OPTIONAL { FILTER(?prop IN (wdt:P127, wdt:P355)) ?statement pq:P1107 ?share }
+  OPTIONAL { FILTER(?prop IN (wdt:P127, wdt:P355)) ?statement pqv:P1107 [ wikibase:quantityAmount ?share ; wikibase:quantityUnit ?shareUnit ] }
   SERVICE wikibase:label { bd:serviceParam wikibase:language "en,mul" }
 } LIMIT ${MAX_ROWS}`;
 
@@ -394,8 +394,13 @@ function addFact(entities: Map<string, WikidataEntity>, row: FactRow): void {
     const links = (entity.links[fact] ??= []);
     if (!links.some(({ id }) => id === linkedId)) links.push({ id: linkedId, label: value });
   }
-  // How much of it is held: 20% is a shareholding, not ownership, so the share is kept with the link.
-  const share = row.share ? Number(row.share.value) : Number.NaN;
+  // How much of it is held: 20% is a shareholding, not ownership, so the share is kept with the link. Wikidata records
+  // it as a fraction (0.20, unit "one") or in percent (4.94, unit Q11229). A share in any other unit, or outside 0 to
+  // 100%, is not used: the link then counts as having no share stated.
+  const amount = row.share ? Number(row.share.value) : Number.NaN;
+  const unit = row.shareUnit?.value.split("/").pop();
+  // Rounded, so that 4.94% is 0.0494 and not 0.049400000000000006.
+  const share = Math.round((unit === "Q11229" ? amount / 100 : unit === "Q199" ? amount : Number.NaN) * 1e6) / 1e6;
   if (linkedId && (fact === "owners" || fact === "subsidiaries") && Number.isFinite(share) && share >= 0 && share <= 1) {
     const byId = ((entity.shares ??= {})[fact] ??= {});
     const held = (byId[linkedId] ??= []);

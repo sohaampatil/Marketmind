@@ -58,18 +58,23 @@ export interface FactBinding {
   valueLabel: { value: string };
   iso?: { value: string };
   pages?: { value: string };
-  /** The share held (P1107) on an owner or subsidiary statement, as the query's decimal: "0.20". */
+  /** The share held (P1107) on an owner or subsidiary statement, as the query's decimal: "0.20" or, in percent, "4.94". */
   share?: { value: string };
+  /** The share's unit, as the query gives it: Q199 (the number one) for a fraction, Q11229 for percent. */
+  shareUnit?: { value: string };
 }
 
 /** Properties whose statements may record a share held (P1107). */
 const SHARE_PROPERTIES = new Set(["P127", "P355"]);
+/** The query service names the unit of a plain number after the entry for the number one; the entity API writes "1". */
+const UNIT_ONE = `${ENTITY}Q199`;
 
 /** The shares (P1107) recorded on a statement, as the query service writes them: "+0.20" becomes "0.20". */
-function sharesOf(statement: Statement): string[] {
+function sharesOf(statement: Statement): { amount: string; unit: string }[] {
   return (statement.qualifiers?.P1107 ?? []).flatMap((snak) => {
-    const amount = snak.snaktype === "value" && snak.datavalue?.type === "quantity" ? (snak.datavalue.value as { amount?: unknown }).amount : undefined;
-    return typeof amount === "string" ? [amount.replace(/^\+/, "")] : [];
+    const value = snak.snaktype === "value" && snak.datavalue?.type === "quantity" ? (snak.datavalue.value as { amount?: unknown; unit?: unknown }) : undefined;
+    if (typeof value?.amount !== "string" || typeof value.unit !== "string") return [];
+    return [{ amount: value.amount.replace(/^\+/, ""), unit: value.unit === "1" ? UNIT_ONE : value.unit }];
   });
 }
 
@@ -141,7 +146,7 @@ export function rowsFromEntities(
         if (!value) continue;
         const iso = value.entity && Object.hasOwn(codes, value.entity) ? codes[value.entity] : undefined;
         // The query gives one row per share recorded on the statement, or one row without a share if there is none.
-        const shares: (string | null)[] = SHARE_PROPERTIES.has(property) ? sharesOf(statement) : [];
+        const shares: ({ amount: string; unit: string } | null)[] = SHARE_PROPERTIES.has(property) ? sharesOf(statement) : [];
         for (const share of shares.length > 0 ? shares : [null]) {
           rows.push({
             item: { value: `${ENTITY}${id}` },
@@ -150,7 +155,7 @@ export function rowsFromEntities(
             valueLabel: { value: value.entity ? labelFor(value.entity, labels) : value.value },
             ...(iso ? { iso: { value: iso } } : {}),
             pages: { value: pages },
-            ...(share !== null ? { share: { value: share } } : {}),
+            ...(share !== null ? { share: { value: share.amount }, shareUnit: { value: share.unit } } : {}),
           });
         }
       }

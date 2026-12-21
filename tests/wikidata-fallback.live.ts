@@ -10,7 +10,7 @@ import { withRequestScope } from "../src/utils/request-scope";
 const NAMES = ["Emirates", "FedEx", "Vodafone", "Ryanair", "BMW", "Zomato", "Netflix", "Carrefour", "Toyota", "Subaru Corporation", "Condor Flugdienst"];
 
 const asText = (row: FactBinding) =>
-  [row.item.value.split("/").pop(), row.prop.value.split("/").pop(), row.value.value, row.valueLabel.value, row.iso?.value ?? "", row.pages?.value ?? "", row.share?.value ?? ""].join(" | ");
+  [row.item.value.split("/").pop(), row.prop.value.split("/").pop(), row.value.value, row.valueLabel.value, row.iso?.value ?? "", row.pages?.value ?? "", row.share?.value ?? "", row.shareUnit?.value ?? ""].join(" | ");
 
 async function idsFor(name: string): Promise<string[]> {
   const url = new URL("https://www.wikidata.org/w/api.php");
