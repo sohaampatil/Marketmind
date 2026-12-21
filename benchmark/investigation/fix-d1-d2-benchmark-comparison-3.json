@@ -1,0 +1,336 @@
+{
+  "before": {
+    "file": "benchmark/investigation/final-pass-results-staging-2.json",
+    "run_at": "2026-12-20T12:55:25.443Z",
+    "correct_wrong_not_answered": "65 / 0 / 0",
+    "factual_claims_with_source_and_evidence": "356 of 356",
+    "figures_found_in_evidence_and_with_period": "220 / 220 of 220",
+    "expected_competitors_in_first_three": "18 of 24",
+    "completeness": {
+      "COMPLETE": 40,
+      "CONFLICTING": 9,
+      "UNVERIFIED": 5,
+      "NO_RELIABLE_DATA": 7,
+      "INCOMPLETE": 3,
+      "none": 1
+    },
+    "median_ms": 1172,
+    "slowest_ms": 19166,
+    "p95_ms": 11457
+  },
+  "after": {
+    "file": "benchmark/investigation/fix-d1-d2-results-staging-3.json",
+    "run_at": "2026-12-21T10:00:19.355Z",
+    "correct_wrong_not_answered": "63 / 0 / 2",
+    "factual_claims_with_source_and_evidence": "340 of 340",
+    "figures_found_in_evidence_and_with_period": "209 / 209 of 209",
+    "expected_competitors_in_first_three": "16 of 24",
+    "completeness": {
+      "COMPLETE": 32,
+      "INCOMPLETE": 10,
+      "none": 3,
+      "CONFLICTING": 8,
+      "UNVERIFIED": 5,
+      "NO_RELIABLE_DATA": 7
+    },
+    "median_ms": 1745,
+    "slowest_ms": 24567,
+    "p95_ms": 14456
+  },
+  "questions_changed": 15,
+  "changes": [
+    {
+      "category": "company_figures",
+      "question": "How much net income did Netflix make in 2023?",
+      "changed": [
+        "completeness"
+      ],
+      "before": {
+        "outcome": "correct",
+        "detail": "VERIFIED: Net income, Netflix, Inc.: 5.408 billion USD (2023).",
+        "completeness": "COMPLETE",
+        "ms": 1669
+      },
+      "after": {
+        "outcome": "correct",
+        "detail": "VERIFIED: Net income, Netflix, Inc.: 5.408 billion USD (2023).",
+        "completeness": "INCOMPLETE",
+        "ms": 20030
+      }
+    },
+    {
+      "category": "company_figures",
+      "question": "What was the net income of Nike in 2024?",
+      "changed": [
+        "completeness"
+      ],
+      "before": {
+        "outcome": "correct",
+        "detail": "VERIFIED: Net income, NIKE, Inc.: 5.7 billion USD (2024).",
+        "completeness": "COMPLETE",
+        "ms": 1546
+      },
+      "after": {
+        "outcome": "correct",
+        "detail": "VERIFIED: Net income, NIKE, Inc.: 5.7 billion USD (2024).",
+        "completeness": "INCOMPLETE",
+        "ms": 8967
+      }
+    },
+    {
+      "category": "company_figures",
+      "question": "What was the revenue of The Coca-Cola Company in 2023?",
+      "changed": [
+        "outcome",
+        "detail",
+        "completeness"
+      ],
+      "before": {
+        "outcome": "correct",
+        "detail": "VERIFIED: Revenue, COCA COLA CO: 45.754 billion USD (2023).",
+        "completeness": "COMPLETE",
+        "ms": 5318
+      },
+      "after": {
+        "outcome": "not_answered",
+        "detail": "fetch failed",
+        "completeness": null,
+        "ms": null
+      }
+    },
+    {
+      "category": "country_figures",
+      "question": "What was inflation in Canada in 2022?",
+      "changed": [
+        "completeness"
+      ],
+      "before": {
+        "outcome": "correct",
+        "detail": "VERIFIED: Inflation, consumer prices (annual %), Canada: 6.8% (2022).",
+        "completeness": "COMPLETE",
+        "ms": 1083
+      },
+      "after": {
+        "outcome": "correct",
+        "detail": "VERIFIED: Inflation, consumer prices (annual %), Canada: 6.8% (2022).",
+        "completeness": "INCOMPLETE",
+        "ms": 8632
+      }
+    },
+    {
+      "category": "country_figures",
+      "question": "What was average inflation in Turkey in 2022?",
+      "changed": [
+        "detail",
+        "completeness"
+      ],
+      "before": {
+        "outcome": "correct",
+        "detail": "VERIFIED: Inflation, consumer prices (annual %), Türkiye: 72.31% (2022).",
+        "completeness": "COMPLETE",
+        "ms": 1118
+      },
+      "after": {
+        "outcome": "correct",
+        "detail": "VERIFIED: Inflation, average consumer prices (annual %), Türkiye: 72.3% (2022).",
+        "completeness": "INCOMPLETE",
+        "ms": 8622
+      }
+    },
+    {
+      "category": "country_figures",
+      "question": "What was the population of China in 2023?",
+      "changed": [
+        "completeness"
+      ],
+      "before": {
+        "outcome": "correct",
+        "detail": "ESTIMATED: Population, total, China: 1.411 billion people (2023).",
+        "completeness": "COMPLETE",
+        "ms": 1014
+      },
+      "after": {
+        "outcome": "correct",
+        "detail": "ESTIMATED: Population, total, China: 1.411 billion people (2023).",
+        "completeness": "INCOMPLETE",
+        "ms": 9369
+      }
+    },
+    {
+      "category": "country_figures",
+      "question": "What was the population of Australia in 2023?",
+      "changed": [
+        "detail",
+        "completeness"
+      ],
+      "before": {
+        "outcome": "correct",
+        "detail": "ESTIMATED: Population, total, Australia: 26.66 million people (2023).",
+        "completeness": "COMPLETE",
+        "ms": 1220
+      },
+      "after": {
+        "outcome": "correct",
+        "detail": "PARTIALLY_VERIFIED: Population, Australia: 26.96 million people (2023).",
+        "completeness": "INCOMPLETE",
+        "ms": 9301
+      }
+    },
+    {
+      "category": "country_figures",
+      "question": "How fast did the UAE economy grow in 2024?",
+      "changed": [
+        "detail",
+        "completeness"
+      ],
+      "before": {
+        "outcome": "correct",
+        "detail": "VERIFIED: GDP growth (annual %), United Arab Emirates: 6.56% (2024).",
+        "completeness": "COMPLETE",
+        "ms": 1040
+      },
+      "after": {
+        "outcome": "correct",
+        "detail": "PARTIALLY_VERIFIED: Real GDP growth (annual %), United Arab Emirates: 6.56% (2024).",
+        "completeness": "INCOMPLETE",
+        "ms": 9273
+      }
+    },
+    {
+      "category": "false_claims",
+      "question": "Nike had revenue of $61.4 billion in 2024",
+      "changed": [
+        "outcome",
+        "detail",
+        "completeness"
+      ],
+      "before": {
+        "outcome": "correct",
+        "detail": "CONFLICTING: The claim does not match the source for 2024: SEC EDGAR says 51.362 billion USD.",
+        "completeness": "CONFLICTING",
+        "ms": 571
+      },
+      "after": {
+        "outcome": "not_answered",
+        "detail": "fetch failed",
+        "completeness": null,
+        "ms": null
+      }
+    },
+    {
+      "category": "competitors",
+      "question": "Who are the competitors of PepsiCo?",
+      "changed": [
+        "detail"
+      ],
+      "before": {
+        "outcome": "correct",
+        "detail": "The Coca-Cola Company, Monster Beverage, Keurig Dr Pepper",
+        "completeness": "COMPLETE",
+        "ms": 1987
+      },
+      "after": {
+        "outcome": "correct",
+        "detail": "The Coca-Cola Company, Monster Beverage, Kraft Heinz, Procter & Gamble, General Mills, Philip Morris International, Mondelez International",
+        "completeness": "COMPLETE",
+        "ms": 2942
+      }
+    },
+    {
+      "category": "competitors",
+      "question": "Who are the competitors of Pfizer?",
+      "changed": [
+        "detail"
+      ],
+      "before": {
+        "outcome": "correct",
+        "detail": "Amgen, Moderna, AbbVie, Biogen, Bristol-Myers Squibb, Jazz Pharmaceuticals, AstraZeneca, Merck & Co., Eli Lilly and Company, Gilead Sciences",
+        "completeness": "COMPLETE",
+        "ms": 10671
+      },
+      "after": {
+        "outcome": "correct",
+        "detail": "Amgen, Moderna, AbbVie, Biogen, Bristol-Myers Squibb, AstraZeneca, Jazz Pharmaceuticals, Merck & Co., Gilead Sciences, Eli Lilly and Company",
+        "completeness": "COMPLETE",
+        "ms": 24567
+      }
+    },
+    {
+      "category": "competitors",
+      "question": "Who are the competitors of Emirates?",
+      "changed": [
+        "detail"
+      ],
+      "before": {
+        "outcome": "correct",
+        "detail": "Qatar Airways, Etihad Airways, Air China, Singapore Airlines, China Airlines, Air France, Malaysia Airlines, flydubai, Korean Air, Philippine Airlines",
+        "completeness": "COMPLETE",
+        "ms": 2262
+      },
+      "after": {
+        "outcome": "correct",
+        "detail": "Qatar Airways, Etihad Airways, Air China, Singapore Airlines, Air France, China Airlines, Malaysia Airlines, flydubai, Korean Air, Kuwait Airways",
+        "completeness": "COMPLETE",
+        "ms": 7757
+      }
+    },
+    {
+      "category": "competitors",
+      "question": "Who are the competitors of Talabat?",
+      "changed": [
+        "detail"
+      ],
+      "before": {
+        "outcome": "correct",
+        "detail": "Lezzoo, Uber Eats, Deliveroo, Grab, Swvl",
+        "completeness": "COMPLETE",
+        "ms": 2332
+      },
+      "after": {
+        "outcome": "correct",
+        "detail": "Lezzoo, Uber Eats, Just Eat Takeaway, Deliveroo, Grab, Swvl",
+        "completeness": "COMPLETE",
+        "ms": 14456
+      }
+    },
+    {
+      "category": "unanswerable",
+      "question": "How many monthly active users does Careem have?",
+      "changed": [
+        "completeness"
+      ],
+      "before": {
+        "outcome": "correct",
+        "detail": "insufficient_evidence. Named as not available: Customer and user numbers; Brand perception, awareness and customer opinion; Official financial figures; Substitutes and new entrants; Market share, prices and customer numbers of competitors",
+        "completeness": "INCOMPLETE",
+        "ms": 11457
+      },
+      "after": {
+        "outcome": "correct",
+        "detail": "insufficient_evidence. Named as not available: Customer and user numbers; Brand perception, awareness and customer opinion; Official financial figures; Substitutes and new entrants; Market share, prices and customer numbers of competitors",
+        "completeness": "NO_RELIABLE_DATA",
+        "ms": 14449
+      }
+    },
+    {
+      "category": "unanswerable",
+      "question": "How big is the perfume market in the UAE?",
+      "changed": [
+        "detail",
+        "completeness"
+      ],
+      "before": {
+        "outcome": "correct",
+        "detail": "insufficient_evidence. Named as not available: Market size; Market size; Market segments, drivers, barriers and regulation",
+        "completeness": "NO_RELIABLE_DATA",
+        "ms": 16241
+      },
+      "after": {
+        "outcome": "correct",
+        "detail": "insufficient_evidence. Named as not available: Market size; Market size; Market segments, drivers, barriers and regulation; industry employment, United Arab Emirates",
+        "completeness": "INCOMPLETE",
+        "ms": 14740
+      }
+    }
+  ]
+}

@@ -1,0 +1,103 @@
+{
+ "summary": {
+  "run_at": "2026-12-21T09:47:14.757Z",
+  "url": "https://marketmind-mcp-staging.marketmind-mcp.workers.dev/mcp",
+  "questions": 1,
+  "first": {
+   "median_ms": 1768,
+   "p95_ms": 1768,
+   "max_ms": 1768,
+   "states": {
+    "COMPLETE": 1
+   },
+   "errors": 0
+  },
+  "repeat": {
+   "median_ms": 149,
+   "p95_ms": 149,
+   "max_ms": 149,
+   "states": {
+    "COMPLETE": 1
+   },
+   "errors": 0
+  },
+  "flags": [],
+  "failed_operations": [],
+  "recovered_operations": [],
+  "overlap_with_benchmark": []
+ },
+ "records": [
+  {
+   "id": "facts-unilever",
+   "category": "company_facts",
+   "pass": "first",
+   "tool": "search_company",
+   "query": {
+    "company_name": "Unilever"
+   },
+   "country": "GB",
+   "industry": "consumer goods",
+   "started_at": "2026-12-21T09:47:05.814Z",
+   "ms": 1768,
+   "http": 200,
+   "is_error": false,
+   "error": null,
+   "state": "COMPLETE",
+   "status": "found",
+   "failed": [],
+   "recovered": [],
+   "stale": [],
+   "freshness": [
+    "Wikidata: live_and_reused"
+   ],
+   "sources": [
+    "Wikidata"
+   ],
+   "citation_count": 4,
+   "citation_urls": 4,
+   "claims": 0,
+   "claims_with_source": 0,
+   "list": null,
+   "list_ids": null,
+   "left_out": [],
+   "change": null,
+   "flags": []
+  },
+  {
+   "id": "facts-unilever",
+   "category": "company_facts",
+   "pass": "repeat",
+   "tool": "search_company",
+   "query": {
+    "company_name": "Unilever"
+   },
+   "country": "GB",
+   "industry": "consumer goods",
+   "started_at": "2026-12-21T09:47:09.590Z",
+   "ms": 149,
+   "http": 200,
+   "is_error": false,
+   "error": null,
+   "state": "COMPLETE",
+   "status": "found",
+   "failed": [],
+   "recovered": [],
+   "stale": [],
+   "freshness": [
+    "Wikidata: reused_from_memory"
+   ],
+   "sources": [
+    "Wikidata"
+   ],
+   "citation_count": 4,
+   "citation_urls": 4,
+   "claims": 0,
+   "claims_with_source": 0,
+   "list": null,
+   "list_ids": null,
+   "left_out": [],
+   "change": null,
+   "flags": []
+  }
+ ]
+}

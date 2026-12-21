@@ -1,0 +1,180 @@
+{
+  "before": {
+    "file": "benchmark/investigation/final-pass-results-staging-2.json",
+    "run_at": "2026-12-20T12:55:25.443Z",
+    "correct_wrong_not_answered": "65 / 0 / 0",
+    "factual_claims_with_source_and_evidence": "356 of 356",
+    "figures_found_in_evidence_and_with_period": "220 / 220 of 220",
+    "expected_competitors_in_first_three": "18 of 24",
+    "completeness": {
+      "COMPLETE": 40,
+      "CONFLICTING": 9,
+      "UNVERIFIED": 5,
+      "NO_RELIABLE_DATA": 7,
+      "INCOMPLETE": 3,
+      "none": 1
+    },
+    "median_ms": 1172,
+    "slowest_ms": 19166,
+    "p95_ms": 11457
+  },
+  "after": {
+    "file": "benchmark/investigation/fix-d1-d2-results-staging-4.json",
+    "run_at": "2026-12-21T10:31:17.746Z",
+    "correct_wrong_not_answered": "63 / 0 / 2",
+    "factual_claims_with_source_and_evidence": "352 of 352",
+    "figures_found_in_evidence_and_with_period": "220 / 220 of 220",
+    "expected_competitors_in_first_three": "16 of 24",
+    "completeness": {
+      "COMPLETE": 40,
+      "CONFLICTING": 9,
+      "UNVERIFIED": 4,
+      "none": 3,
+      "NO_RELIABLE_DATA": 7,
+      "INCOMPLETE": 2
+    },
+    "median_ms": 1346,
+    "slowest_ms": 24683,
+    "p95_ms": 17834
+  },
+  "questions_changed": 7,
+  "changes": [
+    {
+      "category": "false_claims",
+      "question": "Noon has a 62% share of e-commerce in the UAE",
+      "changed": [
+        "outcome",
+        "detail",
+        "completeness"
+      ],
+      "before": {
+        "outcome": "correct",
+        "detail": "UNVERIFIED: No connected source can check this kind of claim. Do not present it as a fact.",
+        "completeness": "UNVERIFIED",
+        "ms": 510
+      },
+      "after": {
+        "outcome": "not_answered",
+        "detail": "fetch failed",
+        "completeness": null,
+        "ms": null
+      }
+    },
+    {
+      "category": "competitors",
+      "question": "Who are the competitors of PepsiCo?",
+      "changed": [
+        "detail"
+      ],
+      "before": {
+        "outcome": "correct",
+        "detail": "The Coca-Cola Company, Monster Beverage, Keurig Dr Pepper",
+        "completeness": "COMPLETE",
+        "ms": 1987
+      },
+      "after": {
+        "outcome": "correct",
+        "detail": "The Coca-Cola Company, Monster Beverage, Kraft Heinz, Procter & Gamble, General Mills, Philip Morris International, Mondelez International",
+        "completeness": "COMPLETE",
+        "ms": 2520
+      }
+    },
+    {
+      "category": "competitors",
+      "question": "Who are the competitors of Pfizer?",
+      "changed": [
+        "detail"
+      ],
+      "before": {
+        "outcome": "correct",
+        "detail": "Amgen, Moderna, AbbVie, Biogen, Bristol-Myers Squibb, Jazz Pharmaceuticals, AstraZeneca, Merck & Co., Eli Lilly and Company, Gilead Sciences",
+        "completeness": "COMPLETE",
+        "ms": 10671
+      },
+      "after": {
+        "outcome": "correct",
+        "detail": "Amgen, Moderna, AbbVie, Biogen, Bristol-Myers Squibb, AstraZeneca, Jazz Pharmaceuticals, Merck & Co., Gilead Sciences, Eli Lilly and Company",
+        "completeness": "COMPLETE",
+        "ms": 10208
+      }
+    },
+    {
+      "category": "competitors",
+      "question": "Who are the competitors of Emirates?",
+      "changed": [
+        "detail"
+      ],
+      "before": {
+        "outcome": "correct",
+        "detail": "Qatar Airways, Etihad Airways, Air China, Singapore Airlines, China Airlines, Air France, Malaysia Airlines, flydubai, Korean Air, Philippine Airlines",
+        "completeness": "COMPLETE",
+        "ms": 2262
+      },
+      "after": {
+        "outcome": "correct",
+        "detail": "Qatar Airways, Etihad Airways, Air China, Singapore Airlines, Air France, China Airlines, Malaysia Airlines, flydubai, Korean Air, Kuwait Airways",
+        "completeness": "COMPLETE",
+        "ms": 2187
+      }
+    },
+    {
+      "category": "competitors",
+      "question": "Who are the competitors of Talabat?",
+      "changed": [
+        "detail"
+      ],
+      "before": {
+        "outcome": "correct",
+        "detail": "Lezzoo, Uber Eats, Deliveroo, Grab, Swvl",
+        "completeness": "COMPLETE",
+        "ms": 2332
+      },
+      "after": {
+        "outcome": "correct",
+        "detail": "Lezzoo, Uber Eats, Just Eat Takeaway, Deliveroo, Grab",
+        "completeness": "COMPLETE",
+        "ms": 24683
+      }
+    },
+    {
+      "category": "unanswerable",
+      "question": "How many monthly active users does Careem have?",
+      "changed": [
+        "completeness"
+      ],
+      "before": {
+        "outcome": "correct",
+        "detail": "insufficient_evidence. Named as not available: Customer and user numbers; Brand perception, awareness and customer opinion; Official financial figures; Substitutes and new entrants; Market share, prices and customer numbers of competitors",
+        "completeness": "INCOMPLETE",
+        "ms": 11457
+      },
+      "after": {
+        "outcome": "correct",
+        "detail": "insufficient_evidence. Named as not available: Customer and user numbers; Brand perception, awareness and customer opinion; Official financial figures; Substitutes and new entrants; Market share, prices and customer numbers of competitors",
+        "completeness": "NO_RELIABLE_DATA",
+        "ms": 14956
+      }
+    },
+    {
+      "category": "unanswerable",
+      "question": "What was the profit of IKEA in 2023?",
+      "changed": [
+        "outcome",
+        "detail",
+        "completeness"
+      ],
+      "before": {
+        "outcome": "correct",
+        "detail": "insufficient_evidence. Named as not available: Official financial figures",
+        "completeness": "NO_RELIABLE_DATA",
+        "ms": 464
+      },
+      "after": {
+        "outcome": "not_answered",
+        "detail": "fetch failed",
+        "completeness": null,
+        "ms": null
+      }
+    }
+  ]
+}

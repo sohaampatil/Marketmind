@@ -1,0 +1,111 @@
+{
+ "summary": {
+  "run_at": "2026-12-21T09:47:36.729Z",
+  "url": "https://marketmind-mcp-staging.marketmind-mcp.workers.dev/mcp",
+  "questions": 1,
+  "first": {
+   "median_ms": 14221,
+   "p95_ms": 14221,
+   "max_ms": 14221,
+   "states": {
+    "NO_RELIABLE_DATA": 1
+   },
+   "errors": 0
+  },
+  "repeat": {
+   "median_ms": 202,
+   "p95_ms": 202,
+   "max_ms": 202,
+   "states": {
+    "NO_RELIABLE_DATA": 1
+   },
+   "errors": 0
+  },
+  "flags": [],
+  "failed_operations": [],
+  "recovered_operations": [
+   "rivals-walkers first: Wikidata: company facts (SPARQL) -> Wikidata entity API (www.wikidata.org)"
+  ],
+  "overlap_with_benchmark": []
+ },
+ "records": [
+  {
+   "id": "rivals-walkers",
+   "category": "competitors",
+   "pass": "first",
+   "tool": "find_competitors",
+   "query": {
+    "company_name": "Walkers",
+    "industry": "snack food"
+   },
+   "country": "GB",
+   "industry": "snack food",
+   "started_at": "2026-12-21T09:47:15.266Z",
+   "ms": 14221,
+   "http": 200,
+   "is_error": false,
+   "error": null,
+   "state": "NO_RELIABLE_DATA",
+   "status": "none_found",
+   "failed": [],
+   "recovered": [
+    "Wikidata: company facts (SPARQL) -> Wikidata entity API (www.wikidata.org)"
+   ],
+   "stale": [],
+   "freshness": [
+    "Wikidata: live_and_reused",
+    "Wikipedia: live_and_reused"
+   ],
+   "sources": [
+    "Wikidata"
+   ],
+   "citation_count": 4,
+   "citation_urls": 3,
+   "claims": 0,
+   "claims_with_source": 0,
+   "list": [],
+   "list_ids": [],
+   "left_out": [],
+   "change": "no_change",
+   "flags": []
+  },
+  {
+   "id": "rivals-walkers",
+   "category": "competitors",
+   "pass": "repeat",
+   "tool": "find_competitors",
+   "query": {
+    "company_name": "Walkers",
+    "industry": "snack food"
+   },
+   "country": "GB",
+   "industry": "snack food",
+   "started_at": "2026-12-21T09:47:31.506Z",
+   "ms": 202,
+   "http": 200,
+   "is_error": false,
+   "error": null,
+   "state": "NO_RELIABLE_DATA",
+   "status": "none_found",
+   "failed": [],
+   "recovered": [],
+   "stale": [],
+   "freshness": [
+    "Wikidata: reused_from_storage",
+    "Wikipedia: reused_from_memory"
+   ],
+   "sources": [
+    "Wikidata"
+   ],
+   "citation_count": 4,
+   "citation_urls": 3,
+   "claims": 0,
+   "claims_with_source": 0,
+   "list": [],
+   "list_ids": [],
+   "left_out": [],
+   "change": "no_change",
+   "flags": []
+  }
+ ]
+}
