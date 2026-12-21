@@ -26,7 +26,7 @@ import {
   type SimilarArticles,
 } from "../providers/wikipedia";
 import type { Citation } from "../utils/citations";
-import { baseName, commonName } from "../utils/company-name";
+import { baseName } from "../utils/company-name";
 import { byEntityId } from "../utils/entity-id";
 import {
   activities,
@@ -41,7 +41,8 @@ import {
 import { findCountries, resolveCountryCode } from "../utils/country";
 import { InputError, ProviderError } from "../utils/errors";
 import { corporateGroups, type EntityFacts, entityType, groupMembers } from "../research/entity";
-import { compareWithPrevious, fingerprint, type ListSnapshot, type Signals, type SourceRecord } from "../research/snapshot";
+import { type Candidate, confidence, hasEvidence, hasWeakEvidence, isSameCompetitor, RANKING_METHOD, roundedScore, sharesName, signalsOf } from "../research/competitor-scoring";
+import { compareWithPrevious, fingerprint, type ListSnapshot, type SourceRecord } from "../research/snapshot";
 import { controlledSubsidiaries, controllingOwners, type EntityLink, type Ownership, type OwnershipLoaders, type OwnershipNode, resolveOwnership, SAME_GROUP_ROLES, shareOf, shareText, textOwner } from "../research/ownership";
 import { sourceFailures, staleUses } from "../utils/request-scope";
 import { runTool } from "../utils/tool-result";
@@ -51,6 +52,7 @@ import { COMPANY_TYPE, looksLikeCompany, matchCountry, pickWebsite } from "./sea
 
 const MAX_COMPETITORS = 10;
 /** Changed whenever the way the list is built changes, so that a change caused by MarketMind is not blamed on a source. */
+export { RANKING_METHOD };
 export const LIST_METHOD = "2026-12-21 references not read as rivalry, non-businesses left out with reasons";
 /** A few more are checked for ownership, so that a list that loses its owner's own brands can still have 10. */
 const OWNERSHIP_SPARE = 5;
@@ -98,15 +100,13 @@ const CATEGORY_NAME = /^\p{Lu}[\p{Ll}-]+(?: \p{Ll}+)* (?:company|companies|servi
 /** "an Indonesian company" or "based in Dubai". */
 const NAMES_A_PLACE = /\b\p{Lu}\p{Ll}+(?:ian|ean|can|ese|ish|ch|ati|aeli|uti)\b|\b(?:based|headquartered|located) in\b|-based\b/u;
 
-/** Groups that speak for an industry or for workers do not sell anything. */
 /**
- * Words in a Wikipedia summary that show an organisation, or a list of companies, rather than a company. Airports are
+ * Groups that speak for an industry or for workers do not sell anything. Words in a Wikipedia summary that show an organisation, or a list of companies, rather than a company. Airports are
  * recognised from the short description instead (notABusiness): an airline's own summary names the airport it flies
  * from ("based at Budapest Ferenc Liszt International Airport in Budapest").
  */
 export const NOT_A_COMPANY = /\b(trade (association|group|union)|industry (association|body|group)|lobby(ing)? group|advocacy|(largest|dominant) .{0,40}companies|foundation|(labou?r|\p{L}*workers['’]?) union)\b/iu;
 
-/** "Lufthansa Cargo" is almost certainly part of Lufthansa, and Samsung Electronics part of Samsung, even where Wikidata does not say so. */
 /**
  * The candidates, best first, whose traits name one of the given companies as an owner and that would be among the
  * MAX_CHECKED checked, counting only the others: they are the ones that could take the places of real competitors.
@@ -120,12 +120,6 @@ export function earlySuspects<T extends { ownerIds: string[] }>(sorted: T[], own
     else others += 1;
   }
   return suspects;
-}
-
-function sharesName(candidate: string, company: string): boolean {
-  const base = baseName(company);
-  const name = candidate.toLowerCase();
-  return name === base || name.startsWith(`${base} `) || base.startsWith(`${baseName(candidate)} `);
 }
 
 const cite = (url: string, retrievedAt: string, dataType: string): Citation => ({
@@ -161,121 +155,6 @@ export function industryFromDescription(description: string | null): string | nu
 }
 
 const quote = (names: string[]) => names.map((name) => `"${name}"`).join(", ");
-
-interface Candidate {
-  id: string;
-  name: string;
-  description: string | null;
-  /** Names of the categories it shares with the company. */
-  shared: string[];
-  sharesType: boolean;
-  sameService: boolean;
-  /** True if it is in the company's country, or in the country that was asked for. */
-  sameCountry: boolean;
-  /** True if nothing says where it works, which is common for online services. */
-  countryUnknown: boolean;
-  /** For a company based elsewhere: whether its description names the market, or only says that it works in many countries. */
-  reach: "names_market" | "many_countries" | null;
-  linkedPages: number;
-  /** Its place among the most similar Wikipedia articles, starting at 0. Null if it is not one of them. */
-  similarity: number | null;
-  /** 1 if one Wikipedia article links to the other, 2 if both do. */
-  mentions: number;
-  /** Sentences in which Wikipedia says that the two companies compete. */
-  stated: { text: string; source: Citation } | null;
-  /** What both companies do, in the words of their Wikipedia introductions. */
-  sameActivities: string[];
-  ownedBy: string | null;
-  ownerIds: string[];
-  /** True if a country was asked for, and nothing confirms that the company works there. */
-  isUnconfirmed: boolean;
-}
-
-/** Airtel India and Bharti Airtel, BMW and BMW M, or BT Group and BT Consumer, are one competitor and not two. */
-function isSameCompetitor(a: Candidate, b: Candidate): boolean {
-  if (sharesName(a.name, b.name) || sharesName(b.name, a.name)) return true;
-  const [nameA, nameB] = [commonName(a.name), commonName(b.name)];
-  if (nameA.length > 1 && nameB.length > 1 && (nameA === nameB || nameA.startsWith(`${nameB} `) || nameB.startsWith(`${nameA} `))) return true;
-  const owns = (owner: Candidate, owned: Candidate) =>
-    owned.ownerIds.includes(owner.id) || (owned.ownedBy !== null && mentionsName(owned.ownedBy, owner.name));
-  if (!owns(a, b) && !owns(b, a)) return false;
-  const words = new Set(a.name.toLowerCase().split(/[\s-]+/).filter((word) => word.length > 3));
-  return b.name.toLowerCase().split(/[\s-]+/).some((word) => words.has(word));
-}
-
-/**
- * Similar articles are the best sign, because they cover what companies actually do, but they count for
- * less without a shared category to back them up. How widely known a company is only separates otherwise equal candidates.
- */
-function score({ similarity, shared, sharesType, sameService, sameCountry, linkedPages, mentions, stated, sameActivities }: Candidate): number {
-  return (
-    (stated ? 10 : 0) +
-    Math.min(sameActivities.length, 3) * 1 +
-    (similarity === null ? 0 : (shared.length > 0 ? 3 : 2) * (1 - similarity / 60)) +
-    Math.min(shared.length, 3) * 0.7 +
-    (sharesType ? 1.2 : 0) +
-    (sameService ? 1 : 0) +
-    mentions +
-    (sameCountry ? 0.5 : 0) +
-    Math.log10(linkedPages + 1) * 0.5
-  );
-}
-
-/** Scores are compared to three decimal places, so that rounding in the last digits can never decide an order. */
-const roundedScore = (candidate: Candidate) => Math.round(score(candidate) * 1000) / 1000;
-
-/** How the list is ordered, as stated in every answer. */
-export const RANKING_METHOD =
-  "Candidates in the market that meet the evidence rules are ordered by score, highest first; equal scores are ordered by Wikidata id, lowest number first. " +
-  "If at least 3 of them are rated medium or high (and no industry was given), only those are listed. If fewer than 3 are listed, up to 5 with weaker evidence, rated low, follow in the same order. " +
-  "A candidate that belongs to the company's own group (its owner, a subsidiary, brand, division or acquisition of it or of its owner), " +
-  "found by following ownership up to four levels in Wikidata and Wikipedia, is left out with the chain as the reason, and the next candidate takes its place. " +
-  "Only current, best-ranked Wikidata statements count, and a holding of 50% or less (unless Wikidata also states control) is a shareholding: it is shown, but never makes a candidate part of the group. " +
-  "Every candidate left out for belonging to the company's group is listed in left_out with the reason. " +
-  "A candidate that is the same company or brand as one already listed is skipped. At most 10 are listed. Score, to three decimals = " +
-  "10 if Wikipedia says they compete + shared activities in their Wikipedia introductions (at most 3) " +
-  "+ for a similar Wikipedia article, (3 with a shared Wikidata category, otherwise 2) x (1 - (similar_article_rank - 1) / 60) " +
-  "+ 0.7 x shared Wikidata categories (at most 3) + 1.2 if they share a Wikidata type + 1 if the same kind of service " +
-  "+ 1 for each direction in which their Wikipedia articles link + 0.5 if in the same country + 0.5 x log10(linked Wikimedia pages + 1). " +
-  "similar_article_rank is the entry's place in Wikipedia's own \"more like this\" search order.";
-
-/** The signals behind one entry's score, as shown in the answer and kept for comparison. */
-const signalsOf = (candidate: Candidate): Signals => ({
-  score: roundedScore(candidate),
-  stated_competitor: candidate.stated !== null,
-  similar_article_rank: candidate.similarity === null ? null : candidate.similarity + 1,
-  shared_activities: Math.min(candidate.sameActivities.length, 3),
-  shared_categories: Math.min(candidate.shared.length, 3),
-  same_type: candidate.sharesType,
-  same_service: candidate.sameService,
-  article_links: candidate.mentions,
-  same_country: candidate.sameCountry,
-  linked_pages: candidate.linkedPages,
-});
-
-/**
- * Being alike is not enough. Either Wikipedia says that they compete, or they do the same thing and there is
- * a second sign, such as a link between their articles.
- */
-function hasEvidence({ stated, sameActivities, sharesType, sameService, shared, mentions, similarity }: Candidate): boolean {
-  if (stated) return true;
-  if (sameService && (mentions > 0 || similarity !== null)) return true;
-  if (sameActivities.length > 0 && (mentions > 0 || shared.length > 0)) return true;
-  if (sameActivities.length > 1 && similarity !== null) return true;
-  return (sharesType && (mentions > 0 || similarity !== null)) || (shared.length > 0 && mentions === 2 && similarity !== null);
-}
-
-/** Only used when there is hardly anything better to show, and always marked as low confidence. */
-const hasWeakEvidence = ({ shared, mentions, similarity }: Candidate) => shared.length > 0 && (mentions > 0 || similarity !== null);
-
-/** High needs a source that says they compete. Medium needs the same kind of business and a link between the two. */
-const confidence = ({ stated, sameActivities, shared, sharesType, sameService, mentions, similarity, isUnconfirmed }: Candidate) => {
-  if (isUnconfirmed) return stated ? "medium" : "low";
-  if (stated) return "high";
-  const sameBusiness = sameActivities.length > 0 || sharesType || sameService;
-  const connected = mentions > 0 || (similarity !== null && shared.length > 0);
-  return (sameBusiness && connected) || (shared.length > 0 && mentions === 2 && similarity !== null) ? "medium" : "low";
-};
 
 /** True if the text names the country or its people. "Indi" matches India and Indian. */
 const namesCountry = (text: string, countries: string[]) =>
