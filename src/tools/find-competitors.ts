@@ -60,7 +60,7 @@ export { RANKING_METHOD };
  * list, the entries left out or their reasons, or a classification. tests/list-method.test.ts fails when that code
  * changes, until the change is either recorded here or recorded there as unable to change any answer.
  */
-export const LIST_METHOD = "2026-12-26b a recorded minority share outweighs a shared parent, every candidate accounted for";
+export const LIST_METHOD = "2026-12-26c a recorded minority share outweighs a shared parent, every candidate accounted for, a region read the same on every route";
 /** A few more are checked for ownership, so that a list that loses its owner's own brands can still have 10. */
 const OWNERSHIP_SPARE = 10;
 /** How many candidates after the listed ones are shown, so that none that met the evidence rules is dropped unseen. */
@@ -335,10 +335,14 @@ export async function findCompetitors({ company_name, industry, country }: Input
   };
   const candidates = new Map<string, Candidate>();
   for (const [list, sameService, isRegional] of [[services, true, false], [found, false, false], [regional, false, true]] as const) {
-    for (const { id, name, description, matchedIndustries, sharesType, linkedPages } of list?.companies ?? []) {
+    for (const { id, name, description, matchedIndustries, sharesType, linkedPages, countriesOfAnyRank } of list?.companies ?? []) {
       if (candidates.has(id) || isRelated(id, name)) continue;
       const sameCountry = !isRegional && countryIds.length > 0 && !(sameService && worldwideServices);
-      candidates.set(id, { id, name, description, shared: matchedIndustries, sharesType, sameService, sameCountry, sameRegion: sameCountry || isRegional, countryUnknown: false, linkedPages, similarity: null, mentions: 0, stated: null, sameActivities: [], ownedBy: null, reach: null, isUnconfirmed: false, ownerIds: [] });
+      // When the search index answered, the regional search also matched old countries: Air Algérie's France, which has
+      // an end date, made it European. All of its countries must then be in the region, as for candidates found by
+      // Wikipedia, so its place does not depend on which route answered (row 12). The query service reads only current ones.
+      const isInRegion = isRegional && (countriesOfAnyRank === undefined || inRegion(countriesOfAnyRank));
+      candidates.set(id, { id, name, description, shared: matchedIndustries, sharesType, sameService, sameCountry, sameRegion: sameCountry || isInRegion, countryUnknown: false, linkedPages, similarity: null, mentions: 0, stated: null, sameActivities: [], ownedBy: null, reach: null, isUnconfirmed: false, ownerIds: [] });
     }
   }
 

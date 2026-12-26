@@ -292,6 +292,11 @@ interface World {
   description?: string;
   /** What the search in the rest of the company's region finds (a search that names France, Q142, among its countries). */
   regional?: { found: string[]; companies: object[] };
+  /**
+   * If given, the query service's reply to the regional search's descriptions cannot be read, so Wikidata's search
+   * index answers it instead, with these statement keywords and names. Nothing else fails.
+   */
+  regionalIndex?: { keywords: Record<string, string[]>; names: Record<string, string> };
 }
 
 function mockWorld(world: World) {
@@ -299,13 +304,21 @@ function mockWorld(world: World) {
     const url = new URL(String(input));
     if (url.hostname === "query.wikidata.org") {
       const query = new URLSearchParams(String(init?.body)).get("query") ?? "";
+      if (query.includes("?itemDescription") && world.regionalIndex && query.includes("wd:Q142")) return new Response("not a reply");
       if (query.includes("?itemDescription")) return json({ results: { bindings: world.regional && query.includes("wd:Q142") ? world.regional.companies : (world.companies ?? []) } });
       if (query.includes("GROUP_CONCAT")) return json({ results: { bindings: world.traits ?? [] } });
       return json({ results: { bindings: world.facts } });
     }
     if (url.searchParams.get("action") === "wbgetentities") {
       const ids = (url.searchParams.get("ids") ?? "").split("|");
+      const names = world.regionalIndex?.names ?? {};
+      if (url.searchParams.get("props")?.startsWith("labels")) return json({ entities: Object.fromEntries(ids.map((id) => [id, names[id] ? { labels: { en: { value: names[id] } } } : {}])) });
       return json({ entities: Object.fromEntries(ids.map((id) => [id, id === world.id ? { sitelinks: { enwiki: { title: world.name } } } : {}])) });
+    }
+    if (url.searchParams.get("prop") === "cirrusdoc") {
+      const keywords = world.regionalIndex?.keywords ?? {};
+      const pages = (url.searchParams.get("titles") ?? "").split("|").map((title) => (keywords[title] ? { title, cirrusdoc: [{ source: { statement_keywords: keywords[title], sitelink_count: 50 } }] } : { title, missing: true }));
+      return json({ query: { pages } });
     }
     if (url.searchParams.get("action") === "wbsearchentities") {
       return json({ search: url.searchParams.get("search") === world.name ? [{ id: world.id, label: world.name, ...(world.description ? { description: world.description } : {}) }] : [] });
@@ -533,6 +546,39 @@ describe("find_competitors: region, unclear ownership and further candidates (mo
     expect(airFrance.reason).toContain("Based in Europe, like Lufthansa.");
     expect(result.potential_competitors.find(({ name }) => name === "Emirates")!.reason).not.toContain("Based in Europe");
     expect(result.limitations.join(" ")).toContain("Companies based outside Europe take at most half the places");
+  });
+
+  describe("row 12: a candidate's region does not depend on which route answered the regional search", () => {
+    // Air Algérie (Q406764), as Wikidata recorded it on 2026-12-26: country (P17) Algeria (Q262), preferred rank, and
+    // France (Q142), normal rank, with an end time (P582). The query service reads only Algeria, so it is not in the
+    // regional search's answer. The search index keeps both, with no rank, so through the index it matched France.
+    const AIR_ALGERIE = "Q406764";
+    const indexWorld = () => world({
+      facts: [...FACTS, fact(AIR_ALGERIE, "P31", "Q46970", "airline"), fact(AIR_ALGERIE, "P17", "Q262", "Algeria")],
+      regional: { found: ["Q131005", "Q108251249", AIR_ALGERIE], companies: [] },
+      regionalIndex: {
+        keywords: { Q131005: ["P31=Q46970", "P17=Q142"], Q108251249: ["P31=Q46970", "P17=Q38"], [AIR_ALGERIE]: ["P31=Q46970", "P17=Q262", "P17=Q142"] },
+        names: { Q131005: "Air France", Q108251249: "ITA Airways", [AIR_ALGERIE]: "Air Algérie", Q46970: "airline" },
+      },
+    });
+    const everyone = (result: Awaited<ReturnType<typeof ask>>["result"]) => [
+      ...result.potential_competitors,
+      ...(result.further_candidates ?? []),
+      ...((result as { similar_companies_elsewhere?: { name: string }[] }).similar_companies_elsewhere ?? []),
+    ] as { name: string; reason?: string; ranking_signals?: { same_region?: boolean } }[];
+
+    it("Air Algérie is not counted as based in Europe because of its old France statement", async () => {
+      mockWorld(indexWorld());
+      const { result } = await ask({ company_name: "Lufthansa" });
+      const all = everyone(result);
+      // The index route was used, and the European airlines it found are still counted as European.
+      expect(fetchMock.mock.calls.some(([input]) => new URL(String(input)).searchParams.get("prop") === "cirrusdoc")).toBe(true);
+      expect(all.find(({ name }) => name === "Air France")?.ranking_signals).toMatchObject({ same_region: true });
+      const airAlgerie = all.find(({ name }) => name === "Air Algérie");
+      expect(airAlgerie, "Air Algérie is still accounted for, not dropped").toBeDefined();
+      expect(airAlgerie!.ranking_signals?.same_region ?? false).toBe(false);
+      expect(airAlgerie!.reason ?? "").not.toContain("Based in Europe");
+    });
   });
 
   it("defect 4: candidates from other regions take at most half the places, and the rest go to further_candidates", async () => {

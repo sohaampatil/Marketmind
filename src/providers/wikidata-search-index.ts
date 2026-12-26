@@ -153,6 +153,11 @@ export interface DescriptionBinding {
   industry: { value: string };
   industryLabel: { value: string };
   links: { value: string };
+  /**
+   * Only on this route: every country (P17) the entry lists, of any rank, joined by spaces. The index cannot tell an
+   * old country from the current one, so the caller can check them all, as it does for traits from this route.
+   */
+  countries?: { value: string };
 }
 
 export interface DescriptionFilter {
@@ -181,6 +186,7 @@ export function descriptionRows(docs: ReadonlyMap<string, IndexDoc>, described: 
   for (const id of described) {
     const doc = docs.get(id)!;
     const name = names.get(id);
+    const countries = (doc.statements.get("P17") ?? []).filter((value) => /^Q\d+$/.test(value));
     for (const property of ["P452", "P31"]) {
       for (const kind of doc.statements.get(property) ?? []) {
         if (!kinds.has(kind)) continue;
@@ -192,6 +198,7 @@ export function descriptionRows(docs: ReadonlyMap<string, IndexDoc>, described: 
           industry: { value: `${ENTITY}${kind}` },
           industryLabel: { value: label(names, kind) },
           links: { value: String(doc.sitelinks) },
+          ...(countries.length > 0 ? { countries: { value: sortedIds(countries).join(" ") } } : {}),
         });
       }
     }

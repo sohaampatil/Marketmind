@@ -1,8 +1,13 @@
 {
-  "method": "2026-12-26b a recorded minority share outweighs a shared parent, every candidate accounted for",
-  "fingerprint": "a1260a3b0519ce2e",
+  "method": "2026-12-26c a recorded minority share outweighs a shared parent, every candidate accounted for, a region read the same on every route",
+  "fingerprint": "b01788fdcd34871a",
   "files": [
+    "src/data-sources/health.ts",
+    "src/data-sources/registry.ts",
+    "src/providers/wikidata-entities.ts",
     "src/providers/wikidata-industry.ts",
+    "src/providers/wikidata-iso-codes.ts",
+    "src/providers/wikidata-search-index.ts",
     "src/providers/wikidata.ts",
     "src/providers/wikipedia.ts",
     "src/research/competitor-scoring.ts",
@@ -10,13 +15,19 @@
     "src/research/ownership.ts",
     "src/tools/find-competitors.ts",
     "src/tools/search-company.ts",
+    "src/utils/cache.ts",
     "src/utils/company-name.ts",
     "src/utils/competition.ts",
+    "src/utils/country-names.ts",
     "src/utils/country.ts",
     "src/utils/entity-id.ts",
+    "src/utils/http.ts",
     "src/utils/organisation-kind.ts",
+    "src/utils/parse-reply.ts",
     "src/utils/regions.ts",
+    "src/utils/store.ts",
+    "src/utils/timing.ts",
     "src/utils/validation.ts"
   ],
-  "last_recorded": "first record"
+  "last_recorded": "method changed"
 }

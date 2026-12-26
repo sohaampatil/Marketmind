@@ -69,7 +69,10 @@ describe("statements from Wikidata's search index", () => {
     expect(pickDescribed(docs, [])).toEqual(["Q3", "Q40", "Q10", "Q5"]);
     const names = new Map([["Q40", { label: "Big Co", all: ["Big Co"], description: "a company" }], ["Q7", { label: "software", all: ["software"], description: null }]]);
     const rows = descriptionRows(docs, ["Q40"], { industryIds: ["Q7"], typeIds: [], countryIds: ["Q30"] }, names);
-    expect(rows).toEqual([{ item: entity("Q40"), itemLabel: { value: "Big Co" }, itemDescription: { value: "a company" }, prop: { value: "http://www.wikidata.org/prop/direct/P452" }, industry: entity("Q7"), industryLabel: { value: "software" }, links: { value: "50" } }]);
+    expect(rows).toEqual([{ item: entity("Q40"), itemLabel: { value: "Big Co" }, itemDescription: { value: "a company" }, prop: { value: "http://www.wikidata.org/prop/direct/P452" }, industry: entity("Q7"), industryLabel: { value: "software" }, links: { value: "50" }, countries: { value: "Q30" } }]);
+    // The index cannot tell an old country from a current one, so every country is passed on, for the caller to check (row 12).
+    const twoCountries = new Map([["Q406764", { statements: parseKeywords(["P17=Q262", "P17=Q142", "P452=Q7"]), sitelinks: 5 }]]);
+    expect(descriptionRows(twoCountries, ["Q406764"], { industryIds: ["Q7"], typeIds: [], countryIds: ["Q142"] }, names)[0]!.countries).toEqual({ value: "Q142 Q262" });
   });
 });
 

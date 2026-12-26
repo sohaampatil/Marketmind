@@ -29,6 +29,12 @@ export interface IndustryCompany {
   sharesType: boolean;
   /** Number of linked Wikipedia and sister-site pages: a rough sign of how widely known it is. */
   linkedPages: number;
+  /**
+   * Only when the search index answered in place of the query service: every country the entry lists, of any rank.
+   * The index matches a country filter on an old, lower-ranked country too (Air Algérie's France, which has an end
+   * date), so the filter alone does not show where it is based. Left out when the query service answered.
+   */
+  countriesOfAnyRank?: string[];
 }
 
 export interface IndustryCompanies {
@@ -62,6 +68,7 @@ const rowsSchema = z.object({
         industry: cell,
         industryLabel: cell,
         links: cell,
+        countries: cell.optional(),
       }),
     ),
   }),
@@ -316,6 +323,7 @@ async function describeCompanies(companyIds: string[], { industryIds, typeIds, c
       matchedIndustries: [],
       sharesType: false,
       linkedPages: Number(row.links.value) || 0,
+      ...(row.countries ? { countriesOfAnyRank: row.countries.value.split(" ").filter(Boolean).sort(byEntityId) } : {}),
     };
     const industry = cleanText(row.industryLabel.value);
     if (!company.matchedIndustries.includes(industry)) company.matchedIndustries.push(industry);

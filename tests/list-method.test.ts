@@ -29,20 +29,37 @@ interface Lock {
   last_recorded: "method changed" | "code changed, recorded as unable to change any answer" | "first record";
 }
 
-/** The entry file and the modules of this project that it imports, except those that cannot change a list. */
-function listCode(): string[] {
-  const source = readFileSync(ENTRY, "utf8");
-  const imported = [...source.matchAll(/from "(\.{1,2}\/[^"]+)"/g)].map(([, path]) => new URL(`${path}.ts`, new URL(ENTRY, "file:///x/")).pathname.slice("/x/".length));
-  return [ENTRY, ...new Set(imported)].filter((file) => !NOT_LIST_CODE.has(file)).sort();
+type Read = (file: string) => string;
+const readSource: Read = (file) => readFileSync(file, "utf8");
+
+/** The files that a relative import in this file names: "../utils/http" is src/utils/http.ts. */
+const importsOf = (file: string, source: string) =>
+  [...source.matchAll(/(?:from|import)\s*"(\.{1,2}\/[^"]+)"/g)].map(([, path]) => new URL(`${path!.replace(/\.(?:js|ts)$/, "")}.ts`, new URL(file, "file:///x/")).pathname.slice("/x/".length));
+
+/**
+ * The entry file and every module of this project that it depends on, directly or through other modules, except
+ * those that cannot change a list (and what only they import). A change anywhere in the chain counts: on 2026-12-26
+ * row 12 was a change in wikidata-search-index.ts, which find-competitors.ts does not import itself.
+ */
+function listCode(read: Read = readSource): string[] {
+  const seen = new Set<string>();
+  const queue = [ENTRY];
+  while (queue.length > 0) {
+    const file = queue.shift()!;
+    if (seen.has(file) || NOT_LIST_CODE.has(file)) continue;
+    seen.add(file);
+    queue.push(...importsOf(file, read(file)));
+  }
+  return [...seen].sort();
 }
 
 /** The code as it runs: without comments, types or layout, and with the same line endings on every machine. */
-const runnable = (file: string) => transformSync(readFileSync(file, "utf8").replace(/\r\n/g, "\n"), { loader: "ts", minifyWhitespace: true, legalComments: "none" }).code;
+const runnable = (source: string) => transformSync(source.replace(/\r\n/g, "\n"), { loader: "ts", minifyWhitespace: true, legalComments: "none" }).code;
 
-function current(): { fingerprint: string; files: string[] } {
-  const files = listCode();
+function current(read: Read = readSource): { fingerprint: string; files: string[] } {
+  const files = listCode(read);
   const hash = createHash("sha256");
-  for (const file of files) hash.update(`${file}\n${runnable(file)}\n`);
+  for (const file of files) hash.update(`${file}\n${runnable(read(file))}\n`);
   return { fingerprint: hash.digest("hex").slice(0, 16), files };
 }
 
@@ -91,5 +108,26 @@ describe("LIST_METHOD is changed with the code that builds the list (row 11)", (
   it("covers the ownership rules and the scoring, which decide the list", () => {
     expect(now.files).toEqual(expect.arrayContaining(["src/research/ownership.ts", "src/research/competitor-scoring.ts", "src/utils/competition.ts", "src/utils/regions.ts"]));
     expect(now.files).not.toContain("src/research/snapshot.ts");
+  });
+
+  it("covers modules that find-competitors.ts reaches only through other modules (row 12)", () => {
+    const INDEX = "src/providers/wikidata-search-index.ts";
+    // It is not imported by find-competitors.ts itself, only through wikidata-industry.ts.
+    expect(importsOf(ENTRY, readSource(ENTRY))).not.toContain(INDEX);
+    expect(now.files).toEqual(expect.arrayContaining([INDEX, "src/providers/wikidata-entities.ts", "src/utils/http.ts"]));
+    // A change to its code changes the fingerprint; a comment added to it does not.
+    const edited = (change: (source: string) => string): Read => (file) => (file === INDEX ? change(readSource(file)) : readSource(file));
+    expect(current(edited((source) => source.replace("const DESCRIBED = 100;", "const DESCRIBED = 99;"))).fingerprint).not.toBe(now.fingerprint);
+    expect(current(edited((source) => `// A comment.\n${source}`)).fingerprint).toBe(now.fingerprint);
+  });
+
+  it("follows every relative import, and leaves out what cannot change a list", () => {
+    const sources: Record<string, string> = {
+      [ENTRY]: 'import { a } from "../utils/a";\nimport type { T } from "./t";',
+      "src/utils/a.ts": 'export { b } from "./b.js";\nimport { s } from "../research/snapshot";',
+      "src/utils/b.ts": "export const b = 1;",
+      "src/tools/t.ts": "export type T = number;",
+    };
+    expect(listCode((file) => sources[file] ?? "")).toEqual([ENTRY, "src/tools/t.ts", "src/utils/a.ts", "src/utils/b.ts"]);
   });
 });
