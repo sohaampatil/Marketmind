@@ -1,0 +1,22 @@
+{
+  "method": "2026-12-26b a recorded minority share outweighs a shared parent, every candidate accounted for",
+  "fingerprint": "a1260a3b0519ce2e",
+  "files": [
+    "src/providers/wikidata-industry.ts",
+    "src/providers/wikidata.ts",
+    "src/providers/wikipedia.ts",
+    "src/research/competitor-scoring.ts",
+    "src/research/entity.ts",
+    "src/research/ownership.ts",
+    "src/tools/find-competitors.ts",
+    "src/tools/search-company.ts",
+    "src/utils/company-name.ts",
+    "src/utils/competition.ts",
+    "src/utils/country.ts",
+    "src/utils/entity-id.ts",
+    "src/utils/organisation-kind.ts",
+    "src/utils/regions.ts",
+    "src/utils/validation.ts"
+  ],
+  "last_recorded": "first record"
+}

@@ -53,9 +53,14 @@ import { cleanText, companyNameSchema, countrySchema, industrySchema } from "../
 import { COMPANY_TYPE, looksLikeCompany, matchCountry, pickWebsite } from "./search-company";
 
 const MAX_COMPETITORS = 10;
-/** Changed whenever the way the list is built changes, so that a change caused by MarketMind is not blamed on a source. */
 export { RANKING_METHOD };
-export const LIST_METHOD = "2026-12-26 control needs a confirmed share or parent, regional rivals, brands under their owners, prominence for every candidate";
+/**
+ * The version of the method that builds the list, kept with each answer, so that a change caused by MarketMind is
+ * reported as method_changed and not blamed on a source. Change it whenever a change to the code could change the
+ * list, the entries left out or their reasons, or a classification. tests/list-method.test.ts fails when that code
+ * changes, until the change is either recorded here or recorded there as unable to change any answer.
+ */
+export const LIST_METHOD = "2026-12-26b a recorded minority share outweighs a shared parent, every candidate accounted for";
 /** A few more are checked for ownership, so that a list that loses its owner's own brands can still have 10. */
 const OWNERSHIP_SPARE = 10;
 /** How many candidates after the listed ones are shown, so that none that met the evidence rules is dropped unseen. */
@@ -422,6 +427,9 @@ export async function findCompetitors({ company_name, industry, country }: Input
   // places of real competitors in the checks below (foodpanda and Yemeksepeti pushed Bolt Food out for Talabat), so
   // the ownership step checks them first, against current Wikidata facts and shares. Only those it confirms are in
   // the company's group are left out, each with its reason. The rest stay candidates like any other.
+  // Every company the searches found, other than the company itself and the names and links of its own group, which are
+  // already in left_out. The counts in search_details.candidate_counts start from here.
+  const foundCount = candidates.size;
   // Subsidiaries that the company's entry lists with no share are checked too: their own entries decide (ITA Airways).
   const claimedIds = unstatedSubsidiaries({ subsidiaries: company.links.subsidiaries ?? [], shares: company.shares ?? {} }).map(({ id }) => id);
   const suspects = earlySuspects([...candidates.values()].sort(byScore), excludeIds, claimedIds);
@@ -464,6 +472,8 @@ export async function findCompetitors({ company_name, industry, country }: Input
 
   const ownIndustryText = [industry ?? "", ...(company.facts.industries ?? []), ...(company.facts.types ?? [])].join(" ");
   const checked: Candidate[] = [];
+  // Names of lists or categories, such as "Low-cost airline companies", that Wikidata files like companies.
+  let listPages = 0;
   for (const candidate of ordered) {
     const article = articles?.get(candidate.id);
     const intro = article?.intro ?? "";
@@ -475,7 +485,10 @@ export async function findCompetitors({ company_name, industry, country }: Input
       });
       continue;
     }
-    if (CATEGORY_NAME.test(candidate.name)) continue;
+    if (CATEGORY_NAME.test(candidate.name)) {
+      listPages += 1;
+      continue;
+    }
     // An airport, a regulator or a trade body is not a competitor. It is left out with the reason, not silently.
     const kind = notABusiness(candidate.description, ownIndustryText);
     const words = NOT_A_COMPANY.exec(`${candidate.description ?? ""} ${article?.summary ?? ""}`.slice(0, 200))?.[0];
@@ -535,21 +548,24 @@ export async function findCompetitors({ company_name, industry, country }: Input
   };
   competing.sort(byScore);
   const ranked: Candidate[] = [];
+  // Candidates taken to be the same company as a better-placed one, such as a brand name and its company's name.
+  const merged: Candidate[] = [];
   const add = (candidate: Candidate) => {
     const same = ranked.find((other) => isSameCompetitor(candidate, other));
-    if (!same && ranked.length < MAX_COMPETITORS + OWNERSHIP_SPARE) ranked.push(candidate);
+    if (same) merged.push(candidate);
+    else if (ranked.length < MAX_COMPETITORS + OWNERSHIP_SPARE) ranked.push(candidate);
   };
   const local = competing.filter(inMarket);
   const strong = local.filter((candidate) => confidence(candidate) !== "low");
   (strong.length >= FEW_RESULTS && !industry ? strong : local).forEach(add);
   // Weaker candidates are added only if fewer than 3 are listed. That is decided after ownership has removed the
   // company's own brands, so the weaker ones are checked too whenever the removals could bring the list below 3.
+  // Every checked candidate in the market with weaker evidence, best first; at most MAX_WEAK are checked for ownership.
+  const weakAll = checked
+    .filter((candidate) => !proven.includes(candidate) && hasWeakEvidence(candidate) && inMarket(candidate))
+    .sort(byScore);
   const weakPool = ranked.length < FEW_RESULTS + OWNERSHIP_SPARE
-    ? checked
-        .filter((candidate) => !proven.includes(candidate) && hasWeakEvidence(candidate) && inMarket(candidate))
-        .sort(byScore)
-        .slice(0, MAX_WEAK)
-        .filter((candidate) => !ranked.some((other) => other.id === candidate.id))
+    ? weakAll.slice(0, MAX_WEAK).filter((candidate) => !ranked.some((other) => other.id === candidate.id))
     : [];
   const pool = [...ranked, ...weakPool];
   const elsewhere = competing.filter((candidate) => !inMarket(candidate)).slice(0, MAX_ELSEWHERE);
@@ -650,12 +666,27 @@ export async function findCompetitors({ company_name, industry, country }: Input
   ranked.forEach(consider);
   const byRegion = homeRegions.length > 0;
   let listed = listFor(eligible, byRegion);
+  // Whether the list had to fall back to candidates with weaker evidence (fewer than 3 met the rules).
+  let usedWeak = false;
   if (listed.length < FEW_RESULTS) {
+    usedWeak = true;
     weakPool.forEach(consider);
     listed = listFor(eligible, byRegion);
   }
-  // The candidates that met the evidence rules but did not fit in the list, in order, with their ownership as checked.
-  const further = ranked.filter(({ id }) => !listed.some((other) => other.id === id) && !leftOutIds.has(id)).slice(0, MAX_FURTHER);
+  // Every candidate not listed that met the evidence rules in the market, or, when the list fell back to weaker
+  // evidence, the weaker ones that come next. Those whose ownership was checked come first, then the rest, each best
+  // first. Only MAX_FURTHER are shown; how many more there are is counted in search_details.candidate_counts.
+  const isShownOrOut = (candidate: Candidate) => listed.includes(candidate) || leftOutIds.has(candidate.id);
+  const unchecked = [
+    ...local.filter((candidate) => !ranked.includes(candidate) && !merged.includes(candidate)),
+    ...(usedWeak ? weakAll.filter((candidate) => !weakPool.includes(candidate) && !ranked.includes(candidate)) : []),
+  ].filter((candidate) => !isShownOrOut(candidate));
+  const furtherAll = [
+    ...eligible.filter((candidate) => !listed.includes(candidate)),
+    ...unchecked,
+  ];
+  const further = furtherAll.slice(0, MAX_FURTHER);
+  const ownershipChecked = (candidate: Candidate) => poolIds.has(candidate.id);
   // Owners or subsidiaries recorded with no share and not confirmed, for the companies that are listed.
   const unverifiedOwnership = listed.filter(({ id }) => ownershipOf(id)?.role === "ownership_unverified");
   // Holdings whose shares disagree, and chains cut short by the lookup limits, for the companies that are listed.
@@ -758,6 +789,37 @@ export async function findCompetitors({ company_name, industry, country }: Input
       ? [{ item: "ownership share", companies: unverifiedOwnership.map(({ name }) => name), reason: `Wikidata records ${company.name}'s group as their owner or parent with no share, and their own entries do not confirm it, so whether ${company.name} controls them is not known. They are listed; see each one's ownership.` }]
       : []),
   ];
+  // What became of every company the searches found, so that none disappears unexplained. Each count is exact for
+  // this answer; none of them shows that every competitor was found.
+  const counts = {
+    found: foundCount,
+    left_out_with_reasons: leftOut.length,
+    not_checked: candidates.size - ordered.length,
+    list_pages_skipped: listPages,
+    checked: checked.length,
+    checked_without_evidence: checked.filter((candidate) => !proven.includes(candidate) && !hasWeakEvidence(candidate)).length,
+    checked_with_weaker_evidence: checked.filter((candidate) => !proven.includes(candidate) && hasWeakEvidence(candidate)).length,
+    met_evidence_rules: proven.length,
+    outside_market: competing.filter((candidate) => !inMarket(candidate)).length,
+    outside_market_shown: elsewhere.length,
+    merged_as_same_company: merged.length,
+    listed: listed.length,
+    further_shown: further.length,
+    further_not_shown: furtherAll.length - further.length,
+    further_ownership_not_checked: furtherAll.filter((candidate) => !ownershipChecked(candidate)).length,
+  };
+  if (counts.not_checked > 0) {
+    limitations.push(`${counts.not_checked} of the ${counts.found} companies found were not checked: only the best ${MAX_CHECKED} are checked for links between Wikipedia articles, and the best ${MAX_READ} have their introductions read. Nothing is known about whether they compete.`);
+  }
+  if (counts.further_not_shown > 0) {
+    limitations.push(`${counts.further_not_shown} more candidates ${usedWeak ? "with evidence like those listed" : "that met the evidence rules"} are not shown: further_candidates shows the next ${MAX_FURTHER} only.`);
+  }
+  if (counts.further_ownership_not_checked > 0) {
+    limitations.push(`Ownership was checked for the best ${MAX_COMPETITORS + OWNERSHIP_SPARE} candidates only, so ${counts.further_ownership_not_checked} of those after the list may still belong to ${company.name}'s group (ownership_checked: false).`);
+  }
+  if (counts.outside_market > counts.outside_market_shown) {
+    limitations.push(`${counts.outside_market - counts.outside_market_shown} more similar companies outside the market are not shown: similar_companies_elsewhere shows ${MAX_ELSEWHERE} only.`);
+  }
   if (listed.length === 0 && sourcesFailed.length > 0) {
     limitations.push("No competitors were found, but some sources could not be loaded, so this does not show that there are none.");
   }
@@ -845,7 +907,10 @@ export async function findCompetitors({ company_name, industry, country }: Input
       description: candidate.description,
       confidence: confidence(candidate),
       reason: explain(candidate),
-      ownership: ownershipOf(candidate.id),
+      // Ownership is checked for the best MAX_COMPETITORS + OWNERSHIP_SPARE only. For the others it is not known, and
+      // one of them may still belong to the company's group.
+      ownership_checked: ownershipChecked(candidate),
+      ownership: ownershipChecked(candidate) ? ownershipOf(candidate.id) : null,
       ranking_signals: signalsOf(candidate),
       source: cite(entryUrl(candidate.id), found?.retrievedAt ?? search.retrievedAt, "Community-edited structured company data"),
     })),
@@ -886,6 +951,9 @@ export async function findCompetitors({ company_name, industry, country }: Input
       },
       limits: {
         competitors_listed: MAX_COMPETITORS,
+        further_candidates: MAX_FURTHER,
+        candidates_checked_for_ownership: MAX_COMPETITORS + OWNERSHIP_SPARE,
+        weaker_candidates_checked_for_ownership: MAX_WEAK,
         similar_companies_elsewhere: MAX_ELSEWHERE,
         companies_per_category_search: MAX_COMPANIES_CHECKED,
         companies_ranked_per_category_search: MAX_COMPANIES_DESCRIBED,
@@ -893,6 +961,7 @@ export async function findCompetitors({ company_name, industry, country }: Input
         candidates_checked_for_links: MAX_CHECKED,
         introductions_read: MAX_READ,
       },
+      candidate_counts: counts,
       sources_failed: sourcesFailed,
     },
   };

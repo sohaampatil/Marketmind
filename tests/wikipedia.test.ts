@@ -480,3 +480,29 @@ describe("answers that use Wikipedia", () => {
     });
   });
 });
+
+describe("find_competitors: weaker candidates beyond the five listed (row 9)", () => {
+  // Nine snack makers that share Acme's industry and link to its article both ways, but nothing more: weaker evidence.
+  // Recorded on 2026-12-26 for PepsiCo, Mondelez scored 3.996 against 4.006 for the fifth and appeared nowhere.
+  const inIndustry = (id: string, name: string, links: number) => ({ ...listed(id, name, "Q70", "snack food", links), prop: { value: "http://www.wikidata.org/prop/direct/P452" } });
+  const makers = Array.from({ length: 9 }, (_, index) => ({ id: `Q${200 + index}`, name: `Snack Maker ${index + 1}` }));
+
+  it("shows the next ones in further_candidates, marked as not checked for ownership, and counts every stage", async () => {
+    mockServices({
+      names: [{ id: "Q1", label: "Acme Foods" }],
+      facts: [link("Q1", "P31", "Q50", "public company"), link("Q1", "P452", "Q70", "snack food"), link("Q1", "P17", "Q30", "United States")],
+      companies: makers.map(({ id, name }, index) => inIndustry(id, name, 90 - index)),
+      articles: { Q1: "Acme Foods is an American company that makes snacks.", ...Object.fromEntries(makers.map(({ id }) => [id, "It is a company."])) },
+      linked: makers.map(({ id }) => id),
+    });
+    const result = await findCompetitors({ company_name: "Acme" });
+    expect(result.potential_competitors.map(({ name, confidence }) => [name, confidence])).toEqual(makers.slice(0, 5).map(({ name }) => [name, "low"]));
+    expect(result.further_candidates?.map(({ name, ownership_checked, ownership }) => [name, ownership_checked, ownership])).toEqual(makers.slice(5).map(({ name }) => [name, false, null]));
+    expect(result.further_candidates?.map(({ rank }) => rank)).toEqual([6, 7, 8, 9]);
+    expect(result.search_details?.candidate_counts).toMatchObject({
+      found: 9, not_checked: 0, checked: 9, met_evidence_rules: 0, checked_with_weaker_evidence: 9, checked_without_evidence: 0,
+      listed: 5, further_shown: 4, further_not_shown: 0, further_ownership_not_checked: 4,
+    });
+    expect(result.limitations.join(" ")).toContain("4 of those after the list may still belong to Acme Foods's group");
+  });
+});

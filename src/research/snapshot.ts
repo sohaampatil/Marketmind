@@ -180,16 +180,21 @@ export function compareSnapshots(previous: ListSnapshot | null, current: ListSna
 
   const listChanged = added.length + removed.length + moved.length > 0;
   const unrecorded = previous.excluded === undefined ? " The earlier answer did not record the entries left out, so they could not be compared." : "";
+  const methodChanged = (previous.method ?? null) !== (current.method ?? null);
+  // MarketMind's own change comes first, even when a source changed too: SunExpress moved out of left_out on
+  // 2026-12-26 because of a code change, while Wikipedia's data also changed, and the report blamed Wikipedia.
+  if (!listChanged && detailCount(details) > 0 && methodChanged) {
+    const sources = changedSources.length > 0 ? ` Data from ${changedSources.join(", ")} also changed.` : "";
+    return { ...report, verdict: "method_changed", explanation: `The list is the same as last time, but ${describeDetails(details)}. MarketMind's method for building this list changed since the last answer (from ${previous.method ?? "an earlier version"} to ${current.method ?? "an unnamed version"}), so the change may come from that.${sources}` };
+  }
   if (!listChanged && detailCount(details) > 0) {
-    const cause = (previous.method ?? null) !== (current.method ?? null)
-      ? ` MarketMind's method also changed (from ${previous.method ?? "an earlier version"} to ${current.method ?? "an unnamed version"}), which may explain it.`
-      : changedSources.length > 0 ? ` Data from ${changedSources.join(", ")} changed.` : " Every source gave the same data, so this should not happen; please report it.";
+    const cause = changedSources.length > 0 ? ` Data from ${changedSources.join(", ")} changed.` : " Every source gave the same data, so this should not happen; please report it.";
     return { ...report, verdict: "details_changed", explanation: `The list is the same as last time, but ${describeDetails(details)}.${cause}` };
   }
   if (!listChanged) {
     return { ...report, verdict: "no_change", explanation: (changedSources.length > 0 ? `The list is the same as last time, although data from ${changedSources.join(", ")} changed.` : "The list and every source are the same as last time.") + unrecorded };
   }
-  if ((previous.method ?? null) !== (current.method ?? null)) {
+  if (methodChanged) {
     const sources = changedSources.length > 0 ? ` Data from ${changedSources.join(", ")} also changed.` : "";
     return { ...report, verdict: "method_changed", explanation: `MarketMind's method for building this list changed since the last answer (from ${previous.method ?? "an earlier version"} to ${current.method ?? "an unnamed version"}), so the change may come from that.${sources}` };
   }
@@ -232,7 +237,8 @@ export function changeEvent(previous: ListSnapshot, current: ListSnapshot, repor
   return {
     detected_at: current.answered_at,
     previous_answer_at: previous.answered_at,
-    nature: report.verdict === "no_change" ? "sources_changed" : report.verdict === "details_changed" ? "details_changed" : "list_changed",
+    // From what changed, not from the verdict: a change only in the entries left out can be method_changed.
+    nature: report.entries_added.length + report.entries_removed.length + report.entries_moved.length > 0 ? "list_changed" : detailCount(report) > 0 ? "details_changed" : "sources_changed",
     verdict: report.verdict,
     sources: report.changed_sources.map((name) => ({
       source: name,

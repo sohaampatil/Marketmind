@@ -554,8 +554,12 @@ describe("find_competitors: region, unclear ownership and further candidates (mo
     expect(gulf.length).toBeLessThanOrEqual(5);
     // In order: the Gulf airlines most like Lufthansa are the ones listed.
     expect(gulf).toEqual(far.slice(0, gulf.length).map(({ title }) => title));
-    // None is dropped unseen: the Gulf airlines that did not fit are in further_candidates, next in order.
-    expect((result.further_candidates ?? []).map(({ name }) => name)).toEqual(far.slice(gulf.length).map(({ title }) => title).slice(0, 10));
+    // None is dropped unseen: the Gulf airlines that did not fit are in further_candidates, next in order, with their
+    // ownership checked. Condor, rated low and so not ranked beside medium ones, follows, marked as not checked (row 9).
+    const further = result.further_candidates ?? [];
+    expect(further.map(({ name }) => name)).toEqual([...far.slice(gulf.length).map(({ title }) => title), "Condor"].slice(0, 10));
+    expect(further.filter(({ name }) => name.startsWith("Gulf Airline")).every(({ ownership_checked }) => ownership_checked)).toBe(true);
+    expect(further.find(({ name }) => name === "Condor")).toMatchObject({ confidence: "low", ownership_checked: false, ownership: null });
   });
 
   it("defect 5: ITA Airways is listed, not left out as a subsidiary, and its ownership is reported as a conflict", async () => {
@@ -584,6 +588,54 @@ describe("find_competitors: region, unclear ownership and further candidates (mo
     expect(further.map(({ rank }) => rank)).toEqual(further.map((_, index) => 11 + index));
     const accounted = new Set([...result.potential_competitors, ...further, ...(result.left_out ?? [])].map(({ wikidata_id }) => wikidata_id));
     for (const { id } of many) expect(accounted).toContain(id);
+  });
+
+  describe("find_competitors: every candidate found is accounted for (row 9)", () => {
+    const airlines = (count: number) => Array.from({ length: count }, (_, index) => ({ id: `Q${901000 + index}`, name: `Airline ${index + 1}` }));
+    const worldOf = (many: { id: string; name: string }[]) => world({
+      facts: [...FACTS, ...many.flatMap(({ id }) => [fact(id, "P31", "Q46970", "airline"), fact(id, "P17", "Q183", "Germany")])],
+      found: many.map(({ id }) => id),
+      companies: many.map(({ id, name }, index) => described(id, name, "Q46970", "airline", 1000 - index)),
+      regional: { found: [], companies: [] },
+      similar: [],
+    });
+
+    it("shows 10 further candidates past the ranked ones, marks those whose ownership was not checked, and counts the rest", async () => {
+      // 35 airlines that all meet the evidence rules: more than the 20 checked for ownership and the 10 + 10 shown.
+      const many = airlines(35);
+      mockWorld(worldOf(many));
+      const { result } = await ask({ company_name: "Lufthansa" });
+      const further = result.further_candidates ?? [];
+      expect(result.potential_competitors).toHaveLength(10);
+      expect(further).toHaveLength(10);
+      // Ranks 11 to 20 had their ownership checked, so these come first and are marked so.
+      expect(further.every(({ ownership_checked }) => ownership_checked)).toBe(true);
+      const counts = result.search_details!.candidate_counts!;
+      expect(counts).toMatchObject({ found: 35, not_checked: 0, checked: 35, met_evidence_rules: 35, listed: 10, further_shown: 10, further_not_shown: 15, further_ownership_not_checked: 15 });
+      // Each of the 35 is listed, shown after the list, left out with a reason, or counted as not shown.
+      const shown = new Set([...result.potential_competitors, ...further, ...(result.left_out ?? [])].map(({ wikidata_id }) => wikidata_id));
+      expect(many.filter(({ id }) => shown.has(id)).length + counts.further_not_shown).toBe(35);
+      expect(result.limitations.join(" ")).toContain("15 more candidates that met the evidence rules are not shown: further_candidates shows the next 10 only.");
+      expect(result.limitations.join(" ")).toContain("may still belong to Lufthansa's group (ownership_checked: false)");
+    });
+
+    it("says how many companies were found but not checked, when there are more than the limits allow", async () => {
+      // 60 found: only the best 40 have their introductions read and are checked.
+      mockWorld(worldOf(airlines(60)));
+      const { result } = await ask({ company_name: "Lufthansa" });
+      const counts = result.search_details!.candidate_counts!;
+      expect(counts).toMatchObject({ found: 60, not_checked: 20, checked: 40 });
+      expect(counts.listed + counts.further_shown + counts.further_not_shown).toBe(40);
+      expect(result.search_details!.limits).toMatchObject({ further_candidates: 10, candidates_checked_for_ownership: 20, weaker_candidates_checked_for_ownership: 5 });
+      expect(result.limitations.join(" ")).toContain("20 of the 60 companies found were not checked");
+    });
+
+    it("states no hidden candidates when nothing was cut", async () => {
+      mockWorld(worldOf(airlines(4)));
+      const { result } = await ask({ company_name: "Lufthansa" });
+      expect(result.search_details!.candidate_counts).toMatchObject({ found: 4, not_checked: 0, further_not_shown: 0, further_ownership_not_checked: 0 });
+      expect(result.limitations.join(" ")).not.toMatch(/candidates .*are not shown: further_candidates|companies found were not checked|ownership_checked: false|outside the market are not shown/);
+    });
   });
 });
 

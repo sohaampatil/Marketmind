@@ -98,7 +98,8 @@ export const RANKING_METHOD =
   "An owner or subsidiary statement with no share counts as control only if the owned entry confirms it, by naming the holder as its parent organisation or by being a brand or division; otherwise the candidate is listed with its ownership marked unverified or unclear. " +
   "Every candidate left out for belonging to the company's group is listed in left_out with the reason. " +
   "A candidate that is the same company or brand as one already listed is skipped, and a brand or subsidiary of another candidate is counted once, under its owner, at the owner's own place: what is said about the brand does not raise the owner's rating. " +
-  "At most 10 are listed; the next candidates that met the evidence rules are shown in further_candidates. Score, to three decimals = " +
+  "At most 10 are listed. further_candidates shows the next 10 that met the evidence rules (or, when the list needed weaker evidence, the next weaker ones): first those whose ownership was checked, then the others, marked ownership_checked: false. " +
+  "search_details.candidate_counts says how many companies were found, not checked, checked, left out, listed, shown after the list and not shown. Score, to three decimals = " +
   "10 if Wikipedia says they compete + shared activities in their Wikipedia introductions (at most 3) " +
   "+ for a similar Wikipedia article, (3 with a shared Wikidata category, otherwise 2) x (1 - (similar_article_rank - 1) / 60) " +
   "+ 0.7 x shared Wikidata categories (at most 3) + 1.2 if they share a Wikidata type + 1 if the same kind of service " +

@@ -183,7 +183,31 @@ describe("changes outside the list itself (defect 2)", () => {
     const before = { ...withDetails([]), sources: { ...withDetails([]).sources, "Wikidata: competitor facts": source("Wikidata: competitor facts", "f1") } };
     const after = { ...withDetails([{ id: "Q7", name: "Gone", reason: "Closed." }]), sources: { ...before.sources, "Wikidata: competitor facts": source("Wikidata: competitor facts", "f2") } };
     expect(compareSnapshots(before, after, true).explanation).toContain("Data from Wikidata: competitor facts changed");
-    expect(compareSnapshots(before, { ...after, sources: before.sources, method: "m2" }, true).explanation).toContain("method also changed");
+    const byMethod = compareSnapshots(before, { ...after, sources: before.sources, method: "m2" }, true);
+    expect(byMethod.verdict).toBe("method_changed");
+    expect(byMethod.explanation).toContain("method for building this list changed");
+  });
+
+  it("reports MarketMind's own change as method_changed even when source data changed at the same time (row 11)", () => {
+    // As on staging, 2026-12-26 11:18: the list was the same, SunExpress was no longer left out because of a code
+    // change, and Wikipedia's data had changed as well. The report blamed Wikipedia.
+    const sources = (fingerprint: string) => ({ ...withDetails([]).sources, "Wikipedia: introductions": source("Wikipedia: introductions", fingerprint) });
+    const before = { ...withDetails([{ id: "Q1137136", name: "SunExpress", reason: "Belongs to Lufthansa." }]), sources: sources("w1"), method: "2026-12-26" };
+    const after = { ...withDetails([]), sources: sources("w2"), method: "2026-12-26b" };
+    const report = compareSnapshots(before, after, true);
+    expect(report.verdict).toBe("method_changed");
+    expect(report.exclusions_removed).toEqual([{ name: "SunExpress", wikidata_id: "Q1137136", previous_reason: "Belongs to Lufthansa." }]);
+    expect(report.explanation).toContain("no longer left out: SunExpress");
+    expect(report.explanation).toContain("from 2026-12-26 to 2026-12-26b");
+    // The source change is still named, but as a second cause, not the cause.
+    expect(report.explanation).toContain("Data from Wikipedia: introductions also changed");
+    expect(changeEvent(before, after, report)).toMatchObject({ nature: "details_changed", verdict: "method_changed" });
+    // The same holds when the list itself changed.
+    const listChanged = compareSnapshots({ ...before, result: [{ id: "Q1", name: "Q1" }] }, after, true);
+    expect(listChanged.verdict).toBe("method_changed");
+    expect(listChanged.explanation).toContain("Data from Wikipedia: introductions also changed");
+    // With the same method on both sides, the same data change is still blamed on the source.
+    expect(compareSnapshots({ ...before, method: "m" }, { ...after, method: "m" }, true).verdict).toBe("details_changed");
   });
 
   it("says no_change only when nothing at all differs, and says when the earlier answer did not record exclusions", () => {
