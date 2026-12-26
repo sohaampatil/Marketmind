@@ -73,4 +73,29 @@ Asked through `benchmark/validation/ask.mjs`. Every answer is saved in `my-quest
 What staging does not show yet:
 - Defect 7 did not recur, so its cause is still unconfirmed. A future failure will be logged with its error code and retried up to 3 times.
 - Defects 4 and 6 are only partly fixed. Ranking between runs varies with what Wikipedia and Wikidata return: Subaru was 9th in the incomplete 11:12 run and 13th in the complete 11:18 run.
-- Row 9 (low-rated candidates beyond five) and row 11 (`LIST_METHOD` not updated) are open.
+- Row 9 (low-rated candidates beyond five) and row 11 (`LIST_METHOD` not updated) are open at this version (04a292d). Both were fixed later: see the next section.
+
+## Staging validation (2026-12-26, later versions)
+
+Three more deploys to marketmind-mcp-staging. Production (marketmind-mcp) stayed at ea61957f, deployed 2026-12-19.
+
+| Staging version | Commit | Deployed for |
+|---|---|---|
+| da6422cd | 72edb44 | rows 9 and 11 |
+| 4cd1c45b | 029e522 | the new method kept even when the answer is the same (found at 13:06, below) |
+| d6401ad4 | 4a9e44a | row 12, and the method lock widened to every module in the chain. Cloudflare lists it with tag 4a9e44a, serving 100% |
+
+Asked through `benchmark/validation/ask.mjs`, answers saved in `my-questions/`. All five calls reached staging on the first try (`attempts: 1`), and none recovered an operation through a fallback route.
+
+| Time (UTC) | Question | Version | State | Result |
+|---|---|---|---|---|
+| 13:06 | PepsiCo | da6422cd | COMPLETE | `method_changed` (2026-12-21 method to 2026-12-26b), as expected. Listed 7: Coca-Cola, Monster Beverage, Kraft Heinz, Ajegroup, Procter & Gamble, General Mills, Philip Morris International. `further_candidates`: Mondelez International, Nestlé, Altria, Clorox, McCormick, Unilever, Danone, Beyond Meat, Conagra Brands, each marked `ownership_checked: false`. `candidate_counts`: 209 found, 162 not checked, 35 checked, 16 without evidence, 15 with weaker evidence, 4 met the rules. Row 9 confirmed: Mondelez and Nestlé are no longer dropped unseen. |
+| 13:06 | Lufthansa | da6422cd | CONFLICTING (ITA) | Same list as 11:18: Ryanair, Singapore Airlines, Luxair, Etihad, Emirates, Condor, Qatar, ITA (ownership unclear), Saudia, Air France. `candidate_counts`: 167 found, 123 not checked, 38 met the rules, 10 shown in `further_candidates`, 18 more not shown, with a limitation saying so. Verdict `no_change`, but the snapshot with the new method was not stored: a defect, fixed in 029e522 (note 11). |
+| 13:09:09 | Lufthansa | 4cd1c45b | CONFLICTING | `no_change`, against 11:18:12, saying "MarketMind's method changed (from 2026-12-26 … to 2026-12-26b …), but that did not change this answer". |
+| 13:09:13 | Lufthansa | 4cd1c45b | CONFLICTING | Plain `no_change`, against 13:09:09. This confirms the new method was stored. As designed, this answer itself was not stored: nothing changed, not even the method. |
+| 19:08 | Lufthansa | d6401ad4 | CONFLICTING | `no_change`, against 13:09:09, saying the method changed from 2026-12-26b to 2026-12-26c without changing the answer. The 4a9e44a code was answering. Air France is 10th and counted as European. Air Algérie is 3rd in `further_candidates`, without "Based in Europe". Wikidata data was partly reused from storage (fetched 11:13). |
+
+What these runs do not show:
+- Row 12 is not validated live. No request in these runs fell back to Wikidata's search index, so the failure path that row 12 is about was not exercised. The 19:08 run shows only that the change did not alter an answer when the query service works.
+- The home-country search still matches old countries through the search index (note 12). It is an open limitation, deliberately not changed.
+- Defects 4 and 6 are still partly fixed, and defect 7 did not recur, so its cause is still unconfirmed.
