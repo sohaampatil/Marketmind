@@ -192,7 +192,8 @@ export function compareSnapshots(previous: ListSnapshot | null, current: ListSna
     return { ...report, verdict: "details_changed", explanation: `The list is the same as last time, but ${describeDetails(details)}.${cause}` };
   }
   if (!listChanged) {
-    return { ...report, verdict: "no_change", explanation: (changedSources.length > 0 ? `The list is the same as last time, although data from ${changedSources.join(", ")} changed.` : "The list and every source are the same as last time.") + unrecorded };
+    const method = methodChanged ? ` MarketMind's method changed (from ${previous.method ?? "an earlier version"} to ${current.method ?? "an unnamed version"}), but that did not change this answer.` : "";
+    return { ...report, verdict: "no_change", explanation: (changedSources.length > 0 ? `The list is the same as last time, although data from ${changedSources.join(", ")} changed.` : "The list and every source are the same as last time.") + method + unrecorded };
   }
   if (methodChanged) {
     const sources = changedSources.length > 0 ? ` Data from ${changedSources.join(", ")} also changed.` : "";
@@ -284,7 +285,8 @@ export async function compareWithPrevious(key: string, current: ListSnapshot, is
   const [previous, history] = await Promise.all([readValue<ListSnapshot>(storeKey), readValue<History>(historyKey)]);
   const report = compareSnapshots(previous, current, isComparable);
   const isOld = !previous || Date.parse(current.answered_at) - Date.parse(previous.answered_at) >= REWRITE_AFTER_MS;
-  const differs = report.verdict !== "no_change" || report.changed_sources.length > 0;
+  // A new method is kept even when the answer is the same, or a later change in the data would be blamed on the method.
+  const differs = report.verdict !== "no_change" || report.changed_sources.length > 0 || (previous?.method ?? null) !== (current.method ?? null);
   if (isComparable && (differs || isOld)) keepValue(storeKey, current, SNAPSHOT_TTL_S);
   // History is written only when something changed, so an unchanged question costs no writes.
   const event = previous && isComparable ? changeEvent(previous, current, report) : null;

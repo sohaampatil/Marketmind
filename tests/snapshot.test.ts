@@ -94,6 +94,19 @@ describe("history of changes (mocked)", () => {
     expect(event.evidence).toContainEqual({ name: "Company Q11", wikidata_id: "Q11", signal: "similar_article_rank", before: 46, after: 42 });
   });
 
+  it("keeps the new method when the answer is the same, so a later data change is not blamed on the method", async () => {
+    // As on staging, 2026-12-26 13:06: Lufthansa's answer was the same under the new method, and the old method stayed
+    // in the store, so the next change in Wikidata would have been reported as method_changed.
+    const kv = fakeKv();
+    const old = at("2026-12-26T11:18:00.000Z", { ...snapshot(["Q1", "Q2"], "s1"), method: "2026-12-26" });
+    await ask(kv, old);
+    const same = await ask(kv, at("2026-12-26T13:06:00.000Z", { ...old, method: "2026-12-26b" }));
+    expect(same.verdict).toBe("no_change");
+    expect(same.explanation).toContain("method changed (from 2026-12-26 to 2026-12-26b), but that did not change this answer");
+    const later = await ask(kv, at("2026-12-26T14:00:00.000Z", { ...snapshot(["Q1", "Q3"], "s2"), method: "2026-12-26b" }));
+    expect(later.verdict).toBe("source_changed");
+  });
+
   it("records a source that changed without changing the list, and nothing when nothing changed", () => {
     const same = snapshot(["Q1"], "s1");
     expect(changeEvent(same, at("2026-12-20T10:00:00.000Z", same), compareSnapshots(same, same, true))).toBeNull();
