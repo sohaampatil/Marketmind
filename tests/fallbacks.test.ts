@@ -42,7 +42,7 @@ describe("statements from Wikidata's search index", () => {
     expect([...statements]).toEqual([["P31", ["Q46970"]], ["P127", ["Q849363"]], ["P17", ["Q30"]], ["P576", []], ["P297", ["US"]]]);
   });
 
-  it("turns them into the traits query's rows, with type names and the closing date", () => {
+  it("turns them into the traits query's rows, with type names, the closing date and the site-link count", () => {
     const docs = new Map([
       ["Q8681", { statements: parseKeywords(["P31=Q46970", "P31=Q4830453", "P17=Q30", "P576"]), sitelinks: 70 }],
       ["Q20", { statements: parseKeywords(["P31=Q46970", "P749=Q9", "P1454=Q5"]), sitelinks: 3 }],
@@ -53,9 +53,12 @@ describe("statements from Wikidata's search index", () => {
       ["Q20", "P31", "Q46970", "airline"],
       ["Q20", "P749", "Q9", null],
       ["Q20", "P1454", "Q5", null],
+      // The query gives the number of site links as one more row, so both routes give every candidate its prominence.
+      ["Q20", "ontology#sitelinks", "3", null],
       ["Q8681", "P31", "Q46970 Q4830453", "airline|business|Geschäft"],
       ["Q8681", "P17", "Q30", null],
       ["Q8681", "P576", "", null],
+      ["Q8681", "ontology#sitelinks", "70", null],
     ]);
   });
 

@@ -14,9 +14,19 @@ import { byEntityId } from "../utils/entity-id";
  * Toyota holds 20% of Subaru Corporation, which makes Toyota a shareholder, not Subaru's owner. A share above 50% is
  * control; 50% exactly is control only if a parent-organisation (P749) or subsidiary (P355) statement says so, because
  * a 50:50 joint venture belongs to neither partner; less than 50% is a minority stake. Such stakes are reported, with
- * the share and the statement, but never used to leave a company out. Statements that give no share keep counting as
- * ownership, as Wikidata's "owned by" means, and say that the share is not stated. Shares that disagree (30% and 60%
- * for the same owner) are reported as conflicting, and are not used to leave a company out either.
+ * the share and the statement, but never used to leave a company out. Shares that disagree (30% and 60% for the same
+ * owner) are reported as conflicting, and are not used to leave a company out either.
+ *
+ * A statement that gives no share is read for what it says, and checked against the other entry:
+ * - "Owned by" (P127) also lists shareholders (Suzuki's entry lists Toyota, which holds about 5%), so with no share it
+ *   is control only if the owned entry also names the owner as its parent organisation (P749), or is a brand or
+ *   division, which are not held in part. Otherwise it is a holding of unknown size, and the company is listed, with
+ *   its ownership marked unverified.
+ * - "Subsidiary" (P355) says that the parent controls it. With no share it is control unless the subsidiary's own entry
+ *   names another parent organisation: Lufthansa's entry lists ITA Airways (41% held in 2026), while ITA's own entry
+ *   names the Government of Italy. Such a company is listed, with its ownership marked unclear. In a sample of 168
+ *   such statements (December 2026), 143 were confirmed by the subsidiary's entry, 11 named another parent and 14 said
+ *   nothing; a statement the subsidiary does not confirm says so in its evidence.
  */
 
 /** What a recorded share means for control. */
@@ -48,7 +58,32 @@ export function shareOf(values: readonly number[] | undefined): Share {
  */
 export function isControl(share: Share, statement: "P127" | "P355"): boolean {
   if (share.kind === "half") return statement === "P355";
-  return share.kind === "full" || share.kind === "majority" || share.kind === "not_stated";
+  return share.kind === "full" || share.kind === "majority";
+}
+
+/**
+ * Whether an entry confirms a holder's statement that gives no share: it names the holder as its parent organisation
+ * (P749), or, for a subsidiary statement, as its owner (P127); or it is a brand or a division.
+ */
+export function confirmsHolder(node: Pick<OwnershipNode, "parents" | "types"> & Partial<Pick<OwnershipNode, "owners" | "shares">>, holderId: string, ownersCount = false, holderParents: readonly string[] = []): boolean {
+  // An owner statement confirms only if it does not itself record less than control: SunExpress's entry names
+  // Lufthansa as an owner with 49%, which is a joint venture, not a subsidiary.
+  const ownerConfirms = ownersCount && (node.owners ?? []).some(({ id }) => id === holderId) && ["not_stated", "full", "majority"].includes(shareOf(node.shares?.owners?.[holderId]).kind);
+  // Its parent may be the holder's own parent: Brussels Airlines names Lufthansa Group, which owns Lufthansa.
+  return node.parents.some(({ id }) => id === holderId || holderParents.includes(id)) || ownerConfirms || typeRelation(node as OwnershipNode) !== "subsidiary";
+}
+
+/**
+ * What a subsidiary statement (P355) with no share means for this entry: "confirmed" by its own entry, "contradicted"
+ * because its own entry names another parent organisation or records the holder's share as less than control, or
+ * "unconfirmed" if its entry says nothing either way. A parent that is one of the holder's own parents (holderParents)
+ * confirms it.
+ */
+export function subsidiaryClaim(node: Pick<OwnershipNode, "parents" | "types"> & Partial<Pick<OwnershipNode, "owners" | "shares">>, holderId: string, holderParents: readonly string[] = []): "confirmed" | "contradicted" | "unconfirmed" {
+  if (confirmsHolder(node, holderId, true, holderParents)) return "confirmed";
+  // Its own entry names another parent, or records the holder's share as less than control.
+  const ownShare = shareOf(node.shares?.owners?.[holderId]).kind;
+  return node.parents.length > 0 || ["minority", "half", "conflicting"].includes(ownShare) ? "contradicted" : "unconfirmed";
 }
 
 const percent = (value: number) => `${Number((value * 100).toFixed(2))}%`;
@@ -106,6 +141,8 @@ export type Role =
   | "same_group_affiliate"
   /** A member of the company's group holds a stake that is not control: below 50%, or 50% with no statement of control. */
   | "minority_stake"
+  /** A member of the company's group is recorded as its owner or parent with no share, and nothing confirms control. */
+  | "ownership_unverified"
   /** Wikidata gives shares for a holding by the company's group that disagree about whether it is control. */
   | "ownership_unclear"
   | "independent_company";
@@ -192,7 +229,7 @@ export interface Group {
 
 /**
  * The group of the company asked about: itself, its parents (P749), the owners found up its own chain (each with the
- * chain that leads to it), and its subsidiaries (P355), except those it holds less than control of.
+ * chain that leads to it), and its subsidiaries (P355), except those recorded with less than control.
  */
 export function groupOf(company: OwnershipNode, ownChain: readonly ChainLink[] = []): Group {
   const members: Group["members"] = new Map([[company.id, { link: { id: company.id, label: company.name }, place: "company" }]]);
@@ -200,18 +237,33 @@ export function groupOf(company: OwnershipNode, ownChain: readonly ChainLink[] =
     if (!members.has(step.to.id)) members.set(step.to.id, { link: step.to, place: "parent", via: ownChain.slice(0, index + 1) });
   });
   for (const link of company.parents) if (!members.has(link.id)) members.set(link.id, { link, place: "parent" });
-  for (const link of controlledSubsidiaries(company)) if (!members.has(link.id)) members.set(link.id, { link, place: "subsidiary" });
+  // Subsidiaries recorded with no share are members too, unless their own entry names another parent (see ownershipOf).
+  for (const link of [...controlledSubsidiaries(company), ...unstatedSubsidiaries(company)]) if (!members.has(link.id)) members.set(link.id, { link, place: "subsidiary" });
   return { company, members };
 }
 
-/** The subsidiaries (P355) an entry controls: all of them, except those recorded with a share below 50% or a conflicting one. */
+/**
+ * The subsidiaries (P355) an entry controls, as its own statements show: those recorded with more than 50%, or 50%.
+ * Those recorded with no share are not here: whether they are controlled depends on the subsidiary's own entry.
+ */
 export function controlledSubsidiaries(node: Pick<OwnershipNode, "subsidiaries" | "shares">): EntityLink[] {
   return node.subsidiaries.filter(({ id }) => isControl(shareOf(node.shares?.subsidiaries?.[id]), "P355"));
 }
 
-/** The owners (P127) that control an entry: all of them, except those recorded with 50% or less, or a conflicting share. */
-export function controllingOwners(node: Pick<OwnershipNode, "owners" | "shares">): EntityLink[] {
-  return node.owners.filter(({ id }) => isControl(shareOf(node.shares?.owners?.[id]), "P127"));
+/** The subsidiaries (P355) an entry records with no share, whose control is shown only by their own entries. */
+export function unstatedSubsidiaries(node: Pick<OwnershipNode, "subsidiaries" | "shares">): EntityLink[] {
+  return node.subsidiaries.filter(({ id }) => shareOf(node.shares?.subsidiaries?.[id]).kind === "not_stated");
+}
+
+/**
+ * The owners (P127) that control an entry: those recorded with more than 50%, and those recorded with no share that
+ * the entry also names as its parent organisation (P749) or that own it as a brand or division.
+ */
+export function controllingOwners(node: Pick<OwnershipNode, "owners" | "shares"> & Partial<Pick<OwnershipNode, "parents" | "types">>): EntityLink[] {
+  return node.owners.filter(({ id }) => {
+    const share = shareOf(node.shares?.owners?.[id]);
+    return isControl(share, "P127") || (share.kind === "not_stated" && confirmsHolder({ parents: node.parents ?? [], types: node.types ?? [] }, id));
+  });
 }
 
 const BRAND = /\bbrand\b/i;
@@ -243,15 +295,19 @@ function linksUp(node: OwnershipNode, nodes: ReadonlyMap<string, OwnershipNode>,
   for (const parent of listing) {
     const share = shareOf(parent.shares?.subsidiaries?.[node.id]);
     const to = { id: parent.id, label: parent.name };
-    const evidence = { source: "Wikidata" as const, url: entryUrl(parent.id), statement: `${parent.name}: subsidiary (P355) ${node.name}${share.values.length > 0 ? `, share (P1107) ${shareText(share)}` : ""}` };
-    if (isControl(share, "P355")) add({ from: self, to, relation: typeRelation(node), basis: "verified", evidence, share });
+    const holderParents = parent.id === group.company.id ? groupParents(group) : parent.parents.map(({ id }) => id);
+    const claim = share.kind === "not_stated" ? subsidiaryClaim(node, parent.id, holderParents) : null;
+    const note = claim === "unconfirmed" ? `, share not stated; ${node.name}'s own entry neither confirms nor contradicts it` : "";
+    const evidence = { source: "Wikidata" as const, url: entryUrl(parent.id), statement: `${parent.name}: subsidiary (P355) ${node.name}${share.values.length > 0 ? `, share (P1107) ${shareText(share)}` : ""}${note}` };
+    if (isControl(share, "P355") || claim === "confirmed" || claim === "unconfirmed") add({ from: self, to, relation: typeRelation(node), basis: "verified", evidence, share });
     else if (group.members.has(parent.id)) stakes.push({ holder: to, held: self, share, evidence });
   }
   for (const owner of node.owners) {
     if (!group.members.has(owner.id)) continue;
     const share = shareOf(node.shares?.owners?.[owner.id]);
     const evidence = { source: "Wikidata" as const, url: entryUrl(node.id), statement: `${node.name}: owned by (P127) ${owner.label}, ${share.values.length > 0 ? `share (P1107) ${shareText(share)}` : "share not stated"}` };
-    if (isControl(share, "P127")) add({ from: self, to: owner, relation: typeRelation(node) === "subsidiary" ? "owned" : typeRelation(node), basis: "verified", evidence, share });
+    const confirmed = share.kind === "not_stated" && confirmsHolder(node, owner.id);
+    if (isControl(share, "P127") || confirmed) add({ from: self, to: owner, relation: typeRelation(node) === "subsidiary" ? "owned" : typeRelation(node), basis: "verified", evidence, share });
     else stakes.push({ holder: owner, held: self, share, evidence });
   }
   const said = node.text ? textIds.get(node.text.name) : undefined;
@@ -292,6 +348,18 @@ export function chainToGroup(start: OwnershipNode, nodes: ReadonlyMap<string, Ow
   return { chain: longest, reached: false, top: longest.at(-1)?.to ?? null, stakes: [...stakes.values()] };
 }
 
+/** The company's own parents and the owners up its chain. */
+const groupParents = (group: Group) => [...group.members].filter(([, { place }]) => place === "parent").map(([id]) => id);
+
+/** What in an entry's own statements disagrees with a subsidiary statement about it. */
+function contradiction(node: OwnershipNode, holder: OwnershipNode): string {
+  const share = shareOf(node.shares?.owners?.[holder.id]);
+  return [
+    node.parents.length > 0 ? `its own entry names ${node.parents.map(({ label }) => label).join(" and ")} as its parent organisation (P749)` : "",
+    share.values.length > 0 && !isControl(share, "P127") ? `its own entry records ${holder.name}'s share as ${shareText(share)} (owned by, P127)` : "",
+  ].filter(Boolean).join(", and ");
+}
+
 const describeLink = (link: ChainLink) =>
   link.basis === "verified"
     ? `${link.from.label} → ${link.to.label} (Wikidata: ${link.evidence.statement})`
@@ -313,7 +381,20 @@ export function ownershipOf(start: OwnershipNode, nodes: ReadonlyMap<string, Own
   }
   if (member?.place === "subsidiary") {
     const share = shareOf(company.shares?.subsidiaries?.[start.id]);
-    const statement = `${company.name}: subsidiary (P355) ${start.name}${share.values.length > 0 ? `, share (P1107) ${shareText(share)}` : ""}`;
+    const claim = share.kind === "not_stated" ? subsidiaryClaim(start, company.id, groupParents(group)) : null;
+    if (claim === "contradicted") {
+      const statement = `${company.name}: subsidiary (P355) ${start.name}, share not stated`;
+      const stake: Stake = { holder: { id: company.id, label: company.name }, held: { id: start.id, label: start.name }, share, evidence: { source: "Wikidata", url: entryUrl(company.id), statement } };
+      return {
+        role: "ownership_unclear",
+        chain: [],
+        ultimate_parent: null,
+        explanation: `Wikidata does not agree about who controls it: ${statement}, but ${contradiction(start, company)}. It is listed, because control by ${company.name}'s group is not shown, but check its ownership.`,
+        stakes: [stake],
+      };
+    }
+    const note = claim === "unconfirmed" ? `, share not stated; ${start.name}'s own entry neither confirms nor contradicts it` : "";
+    const statement = `${company.name}: subsidiary (P355) ${start.name}${share.values.length > 0 ? `, share (P1107) ${shareText(share)}` : ""}${note}`;
     const link: ChainLink = { from: { id: start.id, label: start.name }, to: { id: company.id, label: company.name }, relation: typeRelation(start), basis: "verified", evidence: { source: "Wikidata", url: entryUrl(company.id), statement }, share };
     return { role: link.relation === "owned" ? "subsidiary" : link.relation, chain: [link], ultimate_parent: { id: company.id, label: company.name }, explanation: `Belongs to ${company.name}: ${describeLink(link)}.`, stakes: [] };
   }
@@ -321,6 +402,27 @@ export function ownershipOf(start: OwnershipNode, nodes: ReadonlyMap<string, Own
   if (!reached) {
     const owners = chain.length > 0 ? ` Its owners as found: ${chain.map(describeLink).join("; ")}.` : "";
     const holdings = stakes.map((stake) => `${stake.holder.label} holds ${shareText(stake.share)} of ${stake.held.label} (Wikidata: ${stake.evidence.statement})`).join("; ");
+    const unstated = stakes.filter(({ share }) => share.kind === "not_stated");
+    // Its own entry names a parent outside the company's group: the two entries disagree about who controls it.
+    const otherParents = start.parents.filter(({ id }) => !group.members.has(id));
+    if (unstated.length > 0 && otherParents.length > 0) {
+      return {
+        role: "ownership_unclear",
+        chain,
+        ultimate_parent: top,
+        explanation: `Wikidata does not agree about who controls it: ${unstated.map((stake) => `${stake.evidence.statement}`).join("; ")}, but its own entry names ${otherParents.map(({ label }) => label).join(" and ")} as its parent organisation (P749). It is listed, because control by ${company.name}'s group is not shown, but check its ownership.${owners}`,
+        stakes,
+      };
+    }
+    if (unstated.length > 0) {
+      return {
+        role: "ownership_unverified",
+        chain,
+        ultimate_parent: top,
+        explanation: `${unstated.map((stake) => stake.evidence.statement).join("; ")}. No share is recorded, and its own entry does not name ${company.name}'s group as its parent, so control is not shown. It is listed, but it may belong to ${company.name}'s group: check its ownership.${owners}`,
+        stakes,
+      };
+    }
     if (stakes.some(({ share }) => share.kind === "conflicting")) {
       return {
         role: "ownership_unclear",

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { notABusiness } from "../src/utils/organisation-kind";
+import { notABusiness, whatItIs } from "../src/utils/organisation-kind";
 
 // Regression: on staging (21 December 2026) the UK telecoms market listed Reuters first and Ofcom sixth, because
 // Wikidata places both in "telecommunications industry". The descriptions below are the ones in that answer,
@@ -44,5 +44,15 @@ describe("organisations that are not businesses in a market", () => {
   it("keeps a company whose description has no kind of organisation", () => {
     expect(notABusiness(null, "telecommunications")).toBeNull();
     expect(notABusiness("Saudi telecommunications company", "telecommunications")).toBeNull();
+  });
+});
+
+describe("reading what an organisation is, not what it has", () => {
+  // Recorded 2026-12-26: Luxair was left out of Lufthansa's competitors as "an airport".
+  it("does not take an airline whose description names its hub airport for an airport", () => {
+    expect(whatItIs("flag carrier of Luxembourg with its headquarters and hub at Luxembourg Airport")).toBe("flag carrier of Luxembourg");
+    expect(notABusiness("flag carrier of Luxembourg with its headquarters and hub at Luxembourg Airport", "airline")).toBeNull();
+    expect(notABusiness("airline based at Budapest Ferenc Liszt International Airport", "airline")).toBeNull();
+    expect(notABusiness("airport in Fuhlsbüttel, Hamburg, Germany", "airline")).toBe("an airport");
   });
 });

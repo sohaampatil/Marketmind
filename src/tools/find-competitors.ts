@@ -36,6 +36,7 @@ import {
   ownerText,
   saysItCompetes,
   sameGroup,
+  sharedActivities,
   worksWorldwide,
 } from "../utils/competition";
 import { findCountries, resolveCountryCode } from "../utils/country";
@@ -43,7 +44,8 @@ import { InputError, ProviderError } from "../utils/errors";
 import { corporateGroups, type EntityFacts, entityType, groupMembers } from "../research/entity";
 import { type Candidate, confidence, hasEvidence, hasWeakEvidence, isSameCompetitor, RANKING_METHOD, roundedScore, sharesName, signalsOf } from "../research/competitor-scoring";
 import { compareWithPrevious, fingerprint, type ListSnapshot, type SourceRecord } from "../research/snapshot";
-import { controlledSubsidiaries, controllingOwners, type EntityLink, type Ownership, type OwnershipLoaders, type OwnershipNode, resolveOwnership, SAME_GROUP_ROLES, shareOf, shareText, textOwner } from "../research/ownership";
+import { controlledSubsidiaries, controllingOwners, type EntityLink, type Ownership, type OwnershipLoaders, type OwnershipNode, resolveOwnership, SAME_GROUP_ROLES, shareOf, shareText, textOwner, unstatedSubsidiaries } from "../research/ownership";
+import { countryIdsIn, regionsOf } from "../utils/regions";
 import { sourceFailures, staleUses } from "../utils/request-scope";
 import { runTool } from "../utils/tool-result";
 import { notABusiness } from "../utils/organisation-kind";
@@ -53,9 +55,11 @@ import { COMPANY_TYPE, looksLikeCompany, matchCountry, pickWebsite } from "./sea
 const MAX_COMPETITORS = 10;
 /** Changed whenever the way the list is built changes, so that a change caused by MarketMind is not blamed on a source. */
 export { RANKING_METHOD };
-export const LIST_METHOD = "2026-12-21 references not read as rivalry, non-businesses left out with reasons";
+export const LIST_METHOD = "2026-12-26 control needs a confirmed share or parent, regional rivals, brands under their owners, prominence for every candidate";
 /** A few more are checked for ownership, so that a list that loses its owner's own brands can still have 10. */
-const OWNERSHIP_SPARE = 5;
+const OWNERSHIP_SPARE = 10;
+/** How many candidates after the listed ones are shown, so that none that met the evidence rules is dropped unseen. */
+const MAX_FURTHER = 10;
 const MAX_ELSEWHERE = 5;
 /** With fewer results than this, weaker ones are added. */
 const FEW_RESULTS = 3;
@@ -108,18 +112,47 @@ const NAMES_A_PLACE = /\b\p{Lu}\p{Ll}+(?:ian|ean|can|ese|ish|ch|ati|aeli|uti)\b|
 export const NOT_A_COMPANY = /\b(trade (association|group|union)|industry (association|body|group)|lobby(ing)? group|advocacy|(largest|dominant) .{0,40}companies|foundation|(labou?r|\p{L}*workers['’]?) union)\b/iu;
 
 /**
- * The candidates, best first, whose traits name one of the given companies as an owner and that would be among the
- * MAX_CHECKED checked, counting only the others: they are the ones that could take the places of real competitors.
+ * The candidates, best first, whose traits name one of the given companies as an owner, or that the company lists as a
+ * subsidiary with no share, and that would be among the MAX_CHECKED checked, counting only the others: they are the
+ * ones that could take the places of real competitors.
  */
-export function earlySuspects<T extends { ownerIds: string[] }>(sorted: T[], ownerIds: string[]): T[] {
+export function earlySuspects<T extends { id: string; ownerIds: string[] }>(sorted: T[], ownerIds: string[], claimedIds: readonly string[] = []): T[] {
   const suspects: T[] = [];
   let others = 0;
   for (const candidate of sorted) {
     if (others >= MAX_CHECKED || suspects.length >= MAX_SUSPECTS) break;
-    if (candidate.ownerIds.some((owner) => ownerIds.includes(owner))) suspects.push(candidate);
+    if (candidate.ownerIds.some((owner) => ownerIds.includes(owner)) || claimedIds.includes(candidate.id)) suspects.push(candidate);
     else others += 1;
   }
   return suspects;
+}
+
+type Placed = { sameRegion: boolean; sameCountry: boolean; stated: unknown; countryUnknown: boolean };
+
+/** Based in the company's region or country, named as a rival by a source, or of unknown country. */
+const isNear = (candidate: Placed) => candidate.sameRegion || candidate.sameCountry || candidate.stated !== null || candidate.countryUnknown;
+
+/**
+ * The first candidates (limit), in the order given. With a home region, candidates based in other regions take at most
+ * half the places, unless too few near ones qualify. Without it, Wikipedia's flag carriers from every continent, whose
+ * articles are more like Lufthansa's than Air France's is, fill a list with none of Lufthansa's European rivals; and
+ * without the other half, European software companies push Tidal and Anghami out of Spotify's.
+ */
+function balanced<T extends Placed>(ordered: T[], byRegion: boolean, limit: number): T[] {
+  if (!byRegion) return ordered.slice(0, limit);
+  const nearCount = ordered.filter(isNear).length;
+  const far = ordered.filter((candidate) => !isNear(candidate)).slice(0, Math.max(Math.floor(limit / 2), limit - nearCount));
+  return ordered.filter((candidate) => isNear(candidate) || far.includes(candidate)).slice(0, limit);
+}
+
+/** The candidates (MAX_CHECKED, or the limit given) whose articles are checked, best first. */
+export function shortlistFor<T extends Placed>(sorted: T[], byRegion: boolean, limit = MAX_CHECKED): T[] {
+  return balanced(sorted, byRegion, limit);
+}
+
+/** The listed competitors (MAX_COMPETITORS, or the limit given), in the order given. */
+export function listFor<T extends Placed>(ordered: T[], byRegion: boolean, limit = MAX_COMPETITORS): T[] {
+  return balanced(ordered, byRegion, limit);
 }
 
 const cite = (url: string, retrievedAt: string, dataType: string): Citation => ({
@@ -220,6 +253,13 @@ export async function findCompetitors({ company_name, industry, country }: Input
     ? await findCountryIds(countryCode)
     : (company.links.countries ?? []).map(({ id }) => id);
   if (countryCode && countryIds.length === 0) throw new InputError("Wikidata has no entry for this country.");
+  // The company's market region, such as Europe for Lufthansa. Used only when no country was asked for: its rivals
+  // in that region are searched as well, and companies from other regions take at most half the places (balanced).
+  const homeRegions = countryCode ? [] : regionsOf(company.countryCodes);
+  const regionIds = countryIdsIn(homeRegions).filter((id) => !countryIds.includes(id));
+  // All of its countries, not just one: Air Algérie's entry also lists France, from its founding, at a lower rank, and
+  // the search-index route keeps statements of every rank.
+  const inRegion = (ids: readonly string[]) => ids.length > 0 && ids.every((id) => regionIds.includes(id) || countryIds.includes(id));
 
   // The company and its parents are never its competitors. Companies they own are not left out of the searches
   // themselves: a search would drop them unseen, and Wikidata's search index also matches past and minority owners
@@ -242,13 +282,17 @@ export async function findCompetitors({ company_name, industry, country }: Input
     return null;
   };
   const shortName = company.name.replace(/,? (Inc|Ltd|Limited|Corporation|Company|plc|LLC|AG|SE)\.?$/i, "").replace(/ (Communications|Technologies)$/, "");
-  const [foundResult, servicesResult, similarResult, fullText, mentioning] = await Promise.all([
+  const [foundResult, servicesResult, similarResult, fullText, mentioning, regionalResult] = await Promise.all([
     settle(searchCompanies({ ...kinds, countryIds })),
     settle(serviceTypeIds.length > 0 ? searchServices() : Promise.resolve(null)),
     industry ? Promise.resolve({ value: null, error: null }) : loadSimilar([company.id, ...ownServices.ids]),
     getFullText(company.id).catch(missed),
     industry ? Promise.resolve([]) : findRivalMentions(shortName).catch(missed),
+    // The best-known companies of the same kind in the rest of the region. Without it a German airline is compared
+    // only with small German ones and with flag carriers anywhere that Wikipedia finds similar.
+    regionIds.length > 0 && countryIds.length > 0 ? settle(searchCompanies({ ...kinds, countryIds: regionIds })) : Promise.resolve({ value: null, error: null }),
   ]);
+  const regional = regionalResult.value;
 
   const similar = similarResult.value;
   // One slow source should not lose the whole answer, but there must be something to show.
@@ -285,11 +329,11 @@ export async function findCompetitors({ company_name, industry, country }: Input
     return true;
   };
   const candidates = new Map<string, Candidate>();
-  for (const [list, sameService] of [[services, true], [found, false]] as const) {
+  for (const [list, sameService, isRegional] of [[services, true, false], [found, false, false], [regional, false, true]] as const) {
     for (const { id, name, description, matchedIndustries, sharesType, linkedPages } of list?.companies ?? []) {
       if (candidates.has(id) || isRelated(id, name)) continue;
-      const sameCountry = countryIds.length > 0 && !(sameService && worldwideServices);
-      candidates.set(id, { id, name, description, shared: matchedIndustries, sharesType, sameService, sameCountry, countryUnknown: false, linkedPages, similarity: null, mentions: 0, stated: null, sameActivities: [], ownedBy: null, reach: null, isUnconfirmed: false, ownerIds: [] });
+      const sameCountry = !isRegional && countryIds.length > 0 && !(sameService && worldwideServices);
+      candidates.set(id, { id, name, description, shared: matchedIndustries, sharesType, sameService, sameCountry, sameRegion: sameCountry || isRegional, countryUnknown: false, linkedPages, similarity: null, mentions: 0, stated: null, sameActivities: [], ownedBy: null, reach: null, isUnconfirmed: false, ownerIds: [] });
     }
   }
 
@@ -312,7 +356,7 @@ export async function findCompetitors({ company_name, industry, country }: Input
     const sameCountry = traits.countryIds.some((place) => countryIds.includes(place));
     if (!isCompany(traits, shared) || isRelated(id, name)) return;
     candidates.set(id, {
-      id, name, description, shared: [...new Set(shared)], sharesType: types.length > 0, sameService: false, sameCountry, countryUnknown: traits.countryIds.length === 0, linkedPages: 0, similarity, mentions: 0, stated: null, sameActivities: [], ownedBy: null, reach: null, isUnconfirmed: false, ownerIds: traits.ownerIds,
+      id, name, description, shared: [...new Set(shared)], sharesType: types.length > 0, sameService: false, sameCountry, sameRegion: inRegion(traits.countryIds), countryUnknown: traits.countryIds.length === 0, linkedPages: traits.linkedPages, similarity, mentions: 0, stated: null, sameActivities: [], ownedBy: null, reach: null, isUnconfirmed: false, ownerIds: traits.ownerIds,
     });
   });
 
@@ -340,7 +384,7 @@ export async function findCompetitors({ company_name, industry, country }: Input
     const sameCountry = traits.countryIds.some((place) => countryIds.includes(place));
     candidates.set(article.id, {
       id: article.id, name: article.name, description: article.description,
-      shared: [...new Set(shared)], sharesType: types.length > 0, sameService: false, sameCountry, countryUnknown: traits.countryIds.length === 0, linkedPages: 0, similarity: null, mentions: 0, stated: null, sameActivities: [], ownedBy: null, reach: null, isUnconfirmed: false, ownerIds: traits.ownerIds,
+      shared: [...new Set(shared)], sharesType: types.length > 0, sameService: false, sameCountry, sameRegion: inRegion(traits.countryIds), countryUnknown: traits.countryIds.length === 0, linkedPages: traits.linkedPages, similarity: null, mentions: 0, stated: null, sameActivities: [], ownedBy: null, reach: null, isUnconfirmed: false, ownerIds: traits.ownerIds,
     });
     return true;
   };
@@ -378,7 +422,9 @@ export async function findCompetitors({ company_name, industry, country }: Input
   // places of real competitors in the checks below (foodpanda and Yemeksepeti pushed Bolt Food out for Talabat), so
   // the ownership step checks them first, against current Wikidata facts and shares. Only those it confirms are in
   // the company's group are left out, each with its reason. The rest stay candidates like any other.
-  const suspects = earlySuspects([...candidates.values()].sort(byScore), excludeIds);
+  // Subsidiaries that the company's entry lists with no share are checked too: their own entries decide (ITA Airways).
+  const claimedIds = unstatedSubsidiaries({ subsidiaries: company.links.subsidiaries ?? [], shares: company.shares ?? {} }).map(({ id }) => id);
+  const suspects = earlySuspects([...candidates.values()].sort(byScore), excludeIds, claimedIds);
   const earlyCheck = suspects.length === 0
     ? { value: null, error: null }
     : await settle((async () => {
@@ -400,13 +446,14 @@ export async function findCompetitors({ company_name, industry, country }: Input
     });
     candidates.delete(suspect.id);
   }
-  const shortlist = [...candidates.values()].sort(byScore).slice(0, MAX_CHECKED);
+  const shortlist = shortlistFor([...candidates.values()].sort(byScore), homeRegions.length > 0);
   // This only improves the order, so the results are still useful if it fails.
   const mentionsResult = await settle(countMentions([company.id, ...ownServices.ids], shortlist.map(({ id }) => id)));
   const mentions = mentionsResult.value;
   // Without it, rivals whose only second sign is a link drop out, so a shorter list must not look complete.
   for (const candidate of shortlist) candidate.mentions = mentions?.get(candidate.id) ?? 0;
-  const ordered = shortlist.sort(byScore).slice(0, MAX_READ);
+  // The introductions read are chosen the same way, so regional rivals are not pushed out by similar companies elsewhere.
+  const ordered = shortlistFor(shortlist.sort(byScore), homeRegions.length > 0, MAX_READ);
 
   const articlesResult = await settle(getArticles([company.id, ...ordered.map(({ id }) => id)].slice(0, MAX_READ)));
   const articles: Map<string, Article> | null = articlesResult.value;
@@ -448,9 +495,7 @@ export async function findCompetitors({ company_name, industry, country }: Input
     }
     const theirs = [...namedRivals(intro)].find(([name]) => mentionsName(name, company.name));
     if (!candidate.stated && theirs && article) candidate.stated = { text: cleanText(theirs[1]), source: article.source };
-    candidate.sameActivities = [...activities(`${article?.summary ?? ""} . ${candidate.description ?? ""}`)].filter((activity) =>
-      ownActivities.has(activity),
-    );
+    candidate.sameActivities = sharedActivities(activities(`${article?.summary ?? ""} . ${candidate.description ?? ""}`), ownActivities);
     const { shared, sameActivities, similarity } = candidate;
     const isSupported = shared.length > 0 || sameActivities.length > 0 || similarity !== null || candidate.mentions === 2;
     if (unclear.has(candidate.id) && !isSupported) candidate.stated = null;
@@ -478,10 +523,15 @@ export async function findCompetitors({ company_name, industry, country }: Input
   // Swiggy only works in India, so an American delivery company is similar but is not a rival.
   const isWorldwide = worldwideServices || worksWorldwide(`${ownIntro.intro} ${company.description ?? ""}`);
   // Careem works in ten countries, but that does not bring Rapido, which only works in India, into its market.
-  const inMarket = ({ id, stated, sameCountry, countryUnknown, reach }: Candidate) => {
+  // A company that works worldwide also meets the rivals based in its own region, such as Air France for Lufthansa,
+  // even when their introductions do not say they work worldwide. Those based in other regions still count when
+  // they do: Apple Music competes with Spotify, and Mars with Nestlé.
+  const inMarket = ({ id, stated, sameCountry, sameRegion, countryUnknown, reach }: Candidate) => {
     if (sameCountry || reach === "names_market") return true;
     if (countryCode) return reach === "many_countries";
-    return Boolean(stated) || countryUnknown || ((isWorldwide || countryIds.length === 0) && (reach !== null || introOf(id) === ""));
+    if (stated || countryUnknown) return true;
+    if (isWorldwide && sameRegion && homeRegions.length > 0) return true;
+    return (isWorldwide || countryIds.length === 0) && (reach !== null || introOf(id) === "");
   };
   competing.sort(byScore);
   const ranked: Candidate[] = [];
@@ -534,8 +584,34 @@ export async function findCompetitors({ company_name, industry, country }: Input
   const ownChainFailed = ownChain.error !== null || ownChain.value?.complete === false;
   const ownershipComplete = ownership.value?.complete === true && extra.value !== null && !ownChainFailed;
 
+  // Infiniti is Nissan's brand, and General Motors Japan a subsidiary of General Motors: each is counted once, under its
+  // owner, when the owner is a candidate too. Only control counts: a parent organisation (P749), an owner with more than
+  // 50% or one the entry confirms, or, for a brand or division, the owner its Wikipedia introduction names.
+  const poolIds = new Set(pool.map(({ id }) => id));
+  const controllerOf = (candidate: Candidate): { owner: Candidate; statement: string; source: Citation } | null => {
+    const detail = details.get(candidate.id);
+    const ownerIn = (links: EntityLink[]) => links.map((link) => ({ link, owner: pool.find((other) => other.id === link.id && other.id !== candidate.id) })).find(({ owner }) => owner);
+    if (detail) {
+      const node = nodeOf(detail);
+      const viaParent = ownerIn(node.parents);
+      if (viaParent) return { owner: viaParent.owner!, statement: `Wikidata: ${candidate.name}: parent organisation (P749) ${viaParent.link.label}`, source: cite(entryUrl(candidate.id), search.retrievedAt, "Community-edited structured company data") };
+      const viaOwner = ownerIn(controllingOwners(node));
+      if (viaOwner) {
+        const share = shareOf(node.shares?.owners?.[viaOwner.link.id]);
+        return { owner: viaOwner.owner!, statement: `Wikidata: ${candidate.name}: owned by (P127) ${viaOwner.link.label}, ${shareText(share)}`, source: cite(entryUrl(candidate.id), search.retrievedAt, "Community-edited structured company data") };
+      }
+    }
+    const article = articles?.get(candidate.id);
+    const isBrand = /\b(brand|division|marque)\b/i.test(`${candidate.description ?? ""} ${(detail?.facts.types ?? []).join(" ")}`);
+    const named = isBrand && candidate.ownedBy && article ? pool.find((other) => other.id !== candidate.id && mentionsName(candidate.ownedBy!, other.name)) : undefined;
+    return named ? { owner: named, statement: `Wikipedia's introduction says it is owned by or part of "${candidate.ownedBy}" (matched by name, so inferred)`, source: article!.source } : null;
+  };
+  /** The brands and subsidiaries counted under a listed company, with the statement that shows each. */
+  const brandsUnder = new Map<string, { name: string; wikidata_id: string; basis: string; source: Citation; brand_evidence: string | null }[]>();
+
   // Wikidata may know an owner that Wikipedia's introduction does not mention.
-  const listed: Candidate[] = [];
+  // Every candidate that passes the ownership and duplicate checks, in order; the list is chosen from these.
+  const eligible: Candidate[] = [];
   const consider = (candidate: Candidate) => {
     candidate.ownerIds = [...candidate.ownerIds, ...(details.get(candidate.id)?.links.parent_organisations ?? []).map(({ id }) => id)];
     const owned = ownershipOf(candidate.id);
@@ -551,10 +627,37 @@ export async function findCompetitors({ company_name, industry, country }: Input
       });
       return;
     }
-    if (listed.length < MAX_COMPETITORS && !listed.some((other) => isSameCompetitor(candidate, other))) listed.push(candidate);
+    const controller = controllerOf(candidate);
+    if (controller && poolIds.has(controller.owner.id) && !leftOutIds.has(controller.owner.id)) {
+      const { owner } = controller;
+      const under = brandsUnder.get(owner.id) ?? [];
+      under.push({ name: candidate.name, wikidata_id: candidate.id, basis: controller.statement, source: controller.source, brand_evidence: candidate.stated?.text ?? null });
+      brandsUnder.set(owner.id, under);
+      leaveOut(candidate.id, {
+        name: candidate.name,
+        reason: `It belongs to ${owner.name} (${controller.statement}), which is also a candidate, so the two are counted once, under ${owner.name}, at ${owner.name}'s own place.${candidate.stated ? ` What Wikipedia says about ${candidate.name} competing is about the brand: it is shown with ${owner.name}, but does not raise ${owner.name}'s rating.` : ""}`,
+        source: controller.source,
+      });
+      return;
+    }
+    const same = eligible.find((other) => isSameCompetitor(candidate, other));
+    if (same) {
+      leaveOut(candidate.id, { name: candidate.name, reason: `It is taken to be the same company or brand as ${same.name}, which is counted instead.`, source: cite(entryUrl(candidate.id), search.retrievedAt, "Community-edited structured company data") });
+      return;
+    }
+    eligible.push(candidate);
   };
   ranked.forEach(consider);
-  if (listed.length < FEW_RESULTS) weakPool.forEach(consider);
+  const byRegion = homeRegions.length > 0;
+  let listed = listFor(eligible, byRegion);
+  if (listed.length < FEW_RESULTS) {
+    weakPool.forEach(consider);
+    listed = listFor(eligible, byRegion);
+  }
+  // The candidates that met the evidence rules but did not fit in the list, in order, with their ownership as checked.
+  const further = ranked.filter(({ id }) => !listed.some((other) => other.id === id) && !leftOutIds.has(id)).slice(0, MAX_FURTHER);
+  // Owners or subsidiaries recorded with no share and not confirmed, for the companies that are listed.
+  const unverifiedOwnership = listed.filter(({ id }) => ownershipOf(id)?.role === "ownership_unverified");
   // Holdings whose shares disagree, and chains cut short by the lookup limits, for the companies that are listed.
   const unclearOwnership = listed.flatMap((candidate) => {
     const owned = ownershipOf(candidate.id);
@@ -570,7 +673,7 @@ export async function findCompetitors({ company_name, industry, country }: Input
     types: entity.facts.types ?? [],
     parents: entity.links.parent_organisations ?? [],
     // A shareholder is not an owner: only holdings that are control join two listed companies into one group.
-    owners: controllingOwners({ owners: entity.links.owners ?? [], shares: entity.shares ?? {} }),
+    owners: controllingOwners({ owners: entity.links.owners ?? [], shares: entity.shares ?? {}, parents: entity.links.parent_organisations ?? [], types: entity.facts.types ?? [] }),
     subsidiaries: controlledSubsidiaries({ subsidiaries: entity.links.subsidiaries ?? [], shares: entity.shares ?? {} }),
   });
   const listedFacts = extra.value ? listed.flatMap((candidate) => { const detail = details.get(candidate.id); return detail ? [entityFacts(detail)] : []; }) : [];
@@ -584,7 +687,7 @@ export async function findCompetitors({ company_name, industry, country }: Input
   const place = countryCode
     ? (new Intl.DisplayNames(["en"], { type: "region" }).of(countryCode) ?? countryCode)
     : (company.facts.countries ?? []).join(" or ");
-  const explain = ({ shared, sameService, sameCountry, similarity, mentions, stated, sameActivities, isUnconfirmed }: Candidate) =>
+  const explain = ({ shared, sameService, sameCountry, sameRegion, similarity, mentions, stated, sameActivities, isUnconfirmed }: Candidate) =>
     [
       stated ? `Wikipedia says: "${stated.text}"` : "",
       sameActivities.length > 0 ? `Wikipedia describes both with ${quote(sameActivities.slice(0, 3))}.` : "",
@@ -600,6 +703,7 @@ export async function findCompetitors({ company_name, industry, country }: Input
       similarity === null ? "" : `Its Wikipedia article is similar to the one about ${company.name}.`,
       mentions === 2 ? "Their Wikipedia articles link to each other." : mentions === 1 ? "One of their Wikipedia articles links to the other." : "",
       sameCountry && place ? `Country: ${place}.` : "",
+      !sameCountry && sameRegion && homeRegions.length > 0 ? `Based in ${homeRegions.join(" or ")}, like ${company.name}.` : "",
       isUnconfirmed ? `It works in many countries, but nothing here confirms that ${place} is one of them.` : "",
       sameService && worldwideServices ? "All countries were searched." : "",
     ]
@@ -620,6 +724,8 @@ export async function findCompetitors({ company_name, industry, country }: Input
   }
   if (!place) limitations.push("Wikidata lists no country for this company, so companies in every country were searched.");
   if (categoryError) limitations.push(`${failedProvider(categoryError)} failed during the category search, so some companies may be missing. Try again later.`);
+  if (regionalResult.error) limitations.push(`${failedProvider(regionalResult.error)} failed while searching the rest of ${homeRegions.join(" and ")}, so regional rivals may be missing. Try again later.`);
+  if (homeRegions.length > 0) limitations.push(`Companies based outside ${homeRegions.join(" and ")} take at most half the places, unless too few rivals from ${homeRegions.join(" and ")} qualify; the others are in further_candidates. Similar ones that are not shown to work in ${company.name}'s market are in similar_companies_elsewhere: they may still compete on some routes or products.`);
   if (extra.error) limitations.push(`${failedProvider(extra.error)} failed, so websites and industries could not be loaded. Try again later.`);
   if (!ownershipComplete) limitations.push("Not every owner could be looked up, so a listed company may still belong to the same group. 'independent_company' then means only that no link was found.");
   if (found?.partiallyRanked || services?.partiallyRanked) {
@@ -632,6 +738,7 @@ export async function findCompetitors({ company_name, industry, country }: Input
     ...(mentionsResult.error ? [`links between Wikipedia articles (${failedProvider(mentionsResult.error)})`] : []),
     ...(articlesResult.error ? [`Wikipedia introductions (${failedProvider(articlesResult.error)})`] : []),
     ...(categoryError ? [`category search (${failedProvider(categoryError)})`] : []),
+    ...(regionalResult.error ? [`category search in ${homeRegions.join(" and ")} (${failedProvider(regionalResult.error)})`] : []),
     ...(extra.error ? [`competitors' websites and industries (${failedProvider(extra.error)})`] : []),
     ...(ownership.error || ownership.value?.complete === false ? [`ownership links (${failedProvider(ownership.error ?? new ProviderError("Wikidata or Wikipedia", "unavailable", ""))})`] : []),
     // Without its own owners, the company's group is not known, so its sister companies cannot be recognised.
@@ -643,9 +750,14 @@ export async function findCompetitors({ company_name, industry, country }: Input
     limitations.push(`Wikidata gives shares that disagree about who controls ${unclearOwnership.map(({ topic }) => topic.replace(/^ownership of /, "")).join(", ")}. They are listed, because control is not shown; see conflicts.`);
   }
   // Every source answered, but the chain was not followed to its end: the lookups per question are limited.
-  const notAvailable = chainsCutShort.length > 0
-    ? [{ item: "full ownership chain", companies: chainsCutShort, reason: "The lookup limit was reached before their owners were followed to the top, so they may still belong to the same group." }]
-    : [];
+  const notAvailable = [
+    ...(chainsCutShort.length > 0
+      ? [{ item: "full ownership chain", companies: chainsCutShort, reason: "The lookup limit was reached before their owners were followed to the top, so they may still belong to the same group." }]
+      : []),
+    ...(unverifiedOwnership.length > 0
+      ? [{ item: "ownership share", companies: unverifiedOwnership.map(({ name }) => name), reason: `Wikidata records ${company.name}'s group as their owner or parent with no share, and their own entries do not confirm it, so whether ${company.name} controls them is not known. They are listed; see each one's ownership.` }]
+      : []),
+  ];
   if (listed.length === 0 && sourcesFailed.length > 0) {
     limitations.push("No competitors were found, but some sources could not be loaded, so this does not show that there are none.");
   }
@@ -656,7 +768,7 @@ export async function findCompetitors({ company_name, industry, country }: Input
     [source, { source, url, retrieved_at: retrievedAt, items, fingerprint: await fingerprint(data), ...(orderedIds ? { ordered_ids: orderedIds } : {}) }];
   const sourceRecords = Object.fromEntries(await Promise.all([
     record("Wikidata: company facts", entryUrl(company.id), search.retrievedAt, Object.values(company.facts).flat().length, { facts: company.facts, links: company.links, countryCodes: company.countryCodes, kinds, serviceTypeIds, countryIds, inferred }),
-    record("Wikidata: category search", found?.searchUrl ?? services?.searchUrl ?? null, found?.retrievedAt ?? services?.retrievedAt ?? null, (found?.companies.length ?? 0) + (services?.companies.length ?? 0), { found: found?.companies ?? null, services: services?.companies ?? null, worldwideServices }),
+    record("Wikidata: category search", found?.searchUrl ?? services?.searchUrl ?? null, found?.retrievedAt ?? services?.retrievedAt ?? null, (found?.companies.length ?? 0) + (services?.companies.length ?? 0) + (regional?.companies.length ?? 0), { found: found?.companies ?? null, services: services?.companies ?? null, regional: regional?.companies ?? null, worldwideServices }),
     record("Wikipedia: similar articles", similar?.source?.source_url ?? null, similar?.source?.retrieved_at ?? null, similar?.articles.length ?? 0, similar?.articles ?? null, similar?.articles.map(({ id }) => id)),
     record("Wikidata: traits of similar and named companies", null, null, (similar?.traits.size ?? 0) + (rivalArticles?.traits.size ?? 0), { similar: similar?.traits ?? null, named: rivalArticles?.traits ?? null }),
     record("Wikipedia: company article", fullText?.source.source_url ?? null, fullText?.source.retrieved_at ?? null, fullText ? 1 : 0, fullText?.text ?? null),
@@ -676,6 +788,8 @@ export async function findCompetitors({ company_name, industry, country }: Input
     sources: sourceRecords,
     result: listed.map(({ id, name }) => ({ id, name })),
     signals: Object.fromEntries(explained.map((candidate) => [candidate.id, signalsOf(candidate)])),
+    excluded: leftOut.map(({ wikidata_id, name, reason }) => ({ id: wikidata_id ?? "", name, reason })),
+    classes: Object.fromEntries(listed.map((candidate) => [candidate.id, { confidence: confidence(candidate), relationship: candidate.stated ? "stated_competitor" : "potential_competitor", ownership: ownershipOf(candidate.id)?.role ?? null }])),
   };
   const isComparable = sourcesFailed.length === 0 && sourceFailures().length === 0 && staleUses().length === 0;
   const changes = await compareWithPrevious(`find_competitors\n${company.id}\n${industry?.toLowerCase() ?? ""}\n${countryCode ?? ""}`, snapshot, isComparable);
@@ -716,16 +830,32 @@ export async function findCompetitors({ company_name, industry, country }: Input
         ownership: ownershipOf(candidate.id),
         reason: explain(candidate),
         confidence: confidence(candidate),
+        // Brands and subsidiaries of this company that were also candidates. Their evidence does not change its rating.
+        ...(brandsUnder.has(candidate.id) ? { brands_counted_here: brandsUnder.get(candidate.id) } : {}),
         ...(candidate.stated ? { evidence: candidate.stated.source } : {}),
         source: cite(entryUrl(candidate.id), found?.retrievedAt ?? search.retrievedAt, "Community-edited structured company data"),
         ranking_signals: signalsOf(candidate),
       };
     }),
+    // The next candidates that met the evidence rules, in order, so that none is dropped unseen.
+    further_candidates: further.map((candidate, index) => ({
+      rank: listed.length + index + 1,
+      name: candidate.name,
+      wikidata_id: candidate.id,
+      description: candidate.description,
+      confidence: confidence(candidate),
+      reason: explain(candidate),
+      ownership: ownershipOf(candidate.id),
+      ranking_signals: signalsOf(candidate),
+      source: cite(entryUrl(candidate.id), found?.retrievedAt ?? search.retrievedAt, "Community-edited structured company data"),
+    })),
     similar_companies_elsewhere: elsewhere.map(({ id, name, description }) => ({
       name,
       wikidata_id: id,
       description,
-      note: `Does similar work, but was not found to work in ${place}.`,
+      note: homeRegions.length > 0
+        ? `Does similar work, but is based outside ${homeRegions.join(" and ")}, and no source here says it competes with ${company.name} in ${place}.`
+        : `Does similar work, but was not found to work in ${place}.`,
       source: cite(entryUrl(id), search.retrievedAt, "Community-edited structured company data"),
     })),
     left_out: leftOut,

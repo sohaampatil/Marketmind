@@ -25,6 +25,8 @@ export interface Candidate {
   sameService: boolean;
   /** True if it is in the company's country, or in the country that was asked for. */
   sameCountry: boolean;
+  /** True if it is based in the same market region as the company, such as Europe for Lufthansa (see utils/regions.ts). */
+  sameRegion: boolean;
   /** True if nothing says where it works, which is common for online services. */
   countryUnknown: boolean;
   /** For a company based elsewhere: whether its description names the market, or only says that it works in many countries. */
@@ -59,8 +61,9 @@ export function isSameCompetitor(a: Candidate, b: Candidate): boolean {
 /**
  * Similar articles are the best sign, because they cover what companies actually do, but they count for
  * less without a shared category to back them up. How widely known a company is only separates otherwise equal candidates.
+ * It is known for every candidate, not only those found by category search, so it favours none of the routes.
  */
-export function score({ similarity, shared, sharesType, sameService, sameCountry, linkedPages, mentions, stated, sameActivities }: Candidate): number {
+export function score({ similarity, shared, sharesType, sameService, sameCountry, sameRegion, linkedPages, mentions, stated, sameActivities }: Candidate): number {
   return (
     (stated ? 10 : 0) +
     Math.min(sameActivities.length, 3) * 1 +
@@ -69,10 +72,16 @@ export function score({ similarity, shared, sharesType, sameService, sameCountry
     (sharesType ? 1.2 : 0) +
     (sameService ? 1 : 0) +
     mentions +
-    (sameCountry ? 0.5 : 0) +
-    Math.log10(linkedPages + 1) * 0.5
+    (sameCountry ? 0.5 : sameRegion ? REGION_WEIGHT : 0) +
+    Math.log10(linkedPages + 1) * PROMINENCE_WEIGHT
   );
 }
+
+/** Points for being based in the company's region but not its country: less than the same country's 0.5. */
+export const REGION_WEIGHT = 0.3;
+
+/** Points for each tenfold of linked Wikimedia pages. */
+export const PROMINENCE_WEIGHT = 0.5;
 
 /** Scores are compared to three decimal places, so that rounding in the last digits can never decide an order. */
 export const roundedScore = (candidate: Candidate) => Math.round(score(candidate) * 1000) / 1000;
@@ -80,12 +89,16 @@ export const roundedScore = (candidate: Candidate) => Math.round(score(candidate
 /** How the list is ordered, as stated in every answer. */
 export const RANKING_METHOD =
   "Candidates in the market that meet the evidence rules are ordered by score, highest first; equal scores are ordered by Wikidata id, lowest number first. " +
+  "A candidate is in the market if it is in the company's country, its description names the market, Wikipedia says they compete, or, for a company that works in many countries, it is based in the same region, such as Europe, or works in many countries itself; similar companies based in other regions are listed separately in similar_companies_elsewhere. " +
+  "Being in the company's country adds 0.5 to the score, and being in its region adds 0.3. With a home region, candidates based in other regions take at most half the places, unless too few from the region qualify; the rest are in further_candidates. " +
   "If at least 3 of them are rated medium or high (and no industry was given), only those are listed. If fewer than 3 are listed, up to 5 with weaker evidence, rated low, follow in the same order. " +
   "A candidate that belongs to the company's own group (its owner, a subsidiary, brand, division or acquisition of it or of its owner), " +
   "found by following ownership up to four levels in Wikidata and Wikipedia, is left out with the chain as the reason, and the next candidate takes its place. " +
   "Only current, best-ranked Wikidata statements count, and a holding of 50% or less (unless Wikidata also states control) is a shareholding: it is shown, but never makes a candidate part of the group. " +
+  "An owner or subsidiary statement with no share counts as control only if the owned entry confirms it, by naming the holder as its parent organisation or by being a brand or division; otherwise the candidate is listed with its ownership marked unverified or unclear. " +
   "Every candidate left out for belonging to the company's group is listed in left_out with the reason. " +
-  "A candidate that is the same company or brand as one already listed is skipped. At most 10 are listed. Score, to three decimals = " +
+  "A candidate that is the same company or brand as one already listed is skipped, and a brand or subsidiary of another candidate is counted once, under its owner, at the owner's own place: what is said about the brand does not raise the owner's rating. " +
+  "At most 10 are listed; the next candidates that met the evidence rules are shown in further_candidates. Score, to three decimals = " +
   "10 if Wikipedia says they compete + shared activities in their Wikipedia introductions (at most 3) " +
   "+ for a similar Wikipedia article, (3 with a shared Wikidata category, otherwise 2) x (1 - (similar_article_rank - 1) / 60) " +
   "+ 0.7 x shared Wikidata categories (at most 3) + 1.2 if they share a Wikidata type + 1 if the same kind of service " +
@@ -103,6 +116,7 @@ export const signalsOf = (candidate: Candidate): Signals => ({
   same_service: candidate.sameService,
   article_links: candidate.mentions,
   same_country: candidate.sameCountry,
+  same_region: candidate.sameRegion,
   linked_pages: candidate.linkedPages,
 });
 

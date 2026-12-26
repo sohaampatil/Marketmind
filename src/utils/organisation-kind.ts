@@ -36,9 +36,18 @@ const NOT_BUSINESSES: Kind[] = [
   },
 ];
 
+/**
+ * The part of a description that says what the organisation is, before where it is based or what it has: "flag carrier
+ * of Luxembourg with its headquarters and hub at Luxembourg Airport" is a flag carrier, not an airport.
+ */
+export function whatItIs(description: string): string {
+  return description.split(/[,;]| (?:with|based|headquartered|hubbed|operating from|that|which|whose|and its) |\bhub at\b|\bbased at\b/i)[0]!.trim();
+}
+
 /** What kind of non-business the description says this is, or null if it may be a business in this industry. */
 export function notABusiness(description: string | null, industry: string): string | null {
   if (!description) return null;
-  const found = NOT_BUSINESSES.find(({ pattern, unlessIndustry }) => pattern.test(description) && !unlessIndustry?.test(industry));
+  const what = whatItIs(description);
+  const found = NOT_BUSINESSES.find(({ pattern, unlessIndustry }) => pattern.test(what) && !unlessIndustry?.test(industry));
   return found?.kind ?? null;
 }

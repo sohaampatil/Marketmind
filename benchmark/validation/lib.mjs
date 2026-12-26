@@ -17,31 +17,81 @@ function token() {
   return found[1];
 }
 
-/** One MCP tool call. Never throws for an answer; a failed call is returned with its error text. */
-export async function call(tool, args) {
+/**
+ * Connection failures that happen before any reply: the address could not be looked up, the connection was refused or
+ * dropped while opening. Node reports all of them as "fetch failed" and keeps the reason in error.cause, so the code is
+ * read from there. The four "fetch failed" answers of 2026-12-21 came 81 to 141 ms after the start, before a
+ * connection to the server could have been set up, and the next try a few seconds later worked each time.
+ */
+const RETRYABLE_CODES = new Set(["ECONNRESET", "ECONNREFUSED", "ENOTFOUND", "EAI_AGAIN", "ENETUNREACH", "EHOSTUNREACH", "ENETDOWN", "EPIPE", "ECONNABORTED", "UND_ERR_CONNECT_TIMEOUT", "UND_ERR_SOCKET", "UND_ERR_CLOSED"]);
+/** At most this many tries in all, so a server that is really down is reported after about 5 seconds, not hammered. */
+export const MAX_ATTEMPTS = 3;
+const BASE_DELAY_MS = 1000;
+
+/** The error's own code and message, and those of its cause, as far as Node gives them. Never includes the token. */
+export function transportCause(error) {
+  const cause = error?.cause;
+  const nested = Array.isArray(cause?.errors) ? cause.errors : [];
+  const codes = [cause?.code, ...nested.map((item) => item?.code), error?.code].filter(Boolean);
+  const name = error?.name === "TimeoutError" || error?.name === "AbortError" ? "timeout" : null;
+  return {
+    code: codes[0] ?? name ?? "unknown",
+    detail: [error?.message, cause?.message, ...nested.map((item) => item?.message)].filter(Boolean).join(" | ").slice(0, 300),
+    retryable: name === null && codes.some((code) => RETRYABLE_CODES.has(code)),
+  };
+}
+
+/** Waits 1 s, then 2 s, each with up to half again at random, so that clients that failed together do not return together. */
+export const retryDelay = (attempt, random = Math.random) => Math.round(BASE_DELAY_MS * 2 ** (attempt - 1) * (1 + random() / 2));
+
+/**
+ * One MCP tool call. Never throws for an answer; a failed call is returned with its error text and the cause code.
+ * A connection failure before any reply is tried again, up to MAX_ATTEMPTS in all: every MarketMind tool only reads,
+ * so asking twice changes nothing. A timeout, an HTTP error or an error reply is not tried again.
+ */
+export async function call(tool, args, { fetchImpl = fetch, sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms)) } = {}) {
   const startedAt = new Date();
   const started = performance.now();
   const headers = { "Content-Type": "application/json", Accept: "application/json, text/event-stream", "MCP-Protocol-Version": "2025-06-18" };
   if (new URL(URL_).host === new URL(STAGING_URL).host) headers.Authorization = `Bearer ${token()}`;
-  try {
-    const response = await fetch(URL_, {
-      method: "POST",
-      headers,
-      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: tool, arguments: args } }),
-      signal: AbortSignal.timeout(120_000),
-    });
-    const text = await response.text();
-    const ms = Math.round(performance.now() - started);
-    const line = text.split("\n").filter((part) => part.startsWith("data:")).pop();
-    let body;
+  const failures = [];
+  for (let attempt = 1; ; attempt += 1) {
     try {
-      body = JSON.parse(line ? line.slice(5) : text);
-    } catch {
-      return { started_at: startedAt.toISOString(), ms, http: response.status, transport_error: text.slice(0, 300), result: null };
+      const response = await fetchImpl(URL_, {
+        method: "POST",
+        headers,
+        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: tool, arguments: args } }),
+        signal: AbortSignal.timeout(120_000),
+      });
+      const text = await response.text();
+      const ms = Math.round(performance.now() - started);
+      const extra = { attempts: attempt, ...(failures.length > 0 ? { earlier_failures: failures } : {}) };
+      const line = text.split("\n").filter((part) => part.startsWith("data:")).pop();
+      let body;
+      try {
+        body = JSON.parse(line ? line.slice(5) : text);
+      } catch {
+        return { started_at: startedAt.toISOString(), ms, http: response.status, transport_error: text.slice(0, 300), result: null, ...extra };
+      }
+      return { started_at: startedAt.toISOString(), ms, http: response.status, transport_error: body.error?.message ?? null, result: body.result ?? null, ...extra };
+    } catch (error) {
+      const cause = transportCause(error);
+      failures.push({ attempt, after_ms: Math.round(performance.now() - started), code: cause.code, detail: cause.detail });
+      if (cause.retryable && attempt < MAX_ATTEMPTS) {
+        await sleep(retryDelay(attempt));
+        continue;
+      }
+      return {
+        started_at: startedAt.toISOString(),
+        ms: Math.round(performance.now() - started),
+        http: null,
+        transport_error: `${String(error?.message ?? error)} (${cause.code}${cause.retryable ? `, after ${attempt} tries` : ""})`,
+        transport_cause: cause,
+        attempts: attempt,
+        earlier_failures: failures.slice(0, -1),
+        result: null,
+      };
     }
-    return { started_at: startedAt.toISOString(), ms, http: response.status, transport_error: body.error?.message ?? null, result: body.result ?? null };
-  } catch (error) {
-    return { started_at: startedAt.toISOString(), ms: Math.round(performance.now() - started), http: null, transport_error: String(error?.message ?? error), result: null };
   }
 }
 

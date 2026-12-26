@@ -6,7 +6,7 @@ import { parseReply } from "../utils/parse-reply";
 import { retrievalTime } from "../utils/request-scope";
 import { cleanText } from "../utils/validation";
 import { ProviderError } from "../utils/errors";
-import { fetchDescriptionsFromIndex, fetchTraitsFromIndex, INDEX_ROUTE } from "./wikidata-search-index";
+import { fetchDescriptionsFromIndex, fetchTraitsFromIndex, INDEX_ROUTE, SITELINKS } from "./wikidata-search-index";
 import { ISO_CODES_BY_ENTITY, ISO_CODES_TAKEN_ON } from "./wikidata-iso-codes";
 
 const PROVIDER = "Wikidata";
@@ -340,6 +340,8 @@ export interface Traits {
   /** True if it has a legal form or a stock exchange listing. */
   isRegistered: boolean;
   isClosed: boolean;
+  /** How many Wikimedia pages link to the entry (its site links): a rough sign of how widely known it is. */
+  linkedPages: number;
 }
 
 const traitsSchema = z.object({
@@ -355,12 +357,17 @@ export async function getTraits(ids: string[]): Promise<Map<string, Traits>> {
   const traits = new Map<string, Traits>();
   if (wanted.length === 0) return traits;
 
-  const query = `SELECT ?item ?prop (GROUP_CONCAT(DISTINCT STRAFTER(STR(?value), "/entity/"); separator=" ") AS ?ids)
+  // The site-link count comes as one more row per entry, with the count where the ids would be.
+  const query = `SELECT ?item ?prop (GROUP_CONCAT(DISTINCT IF(isLiteral(?value), STR(?value), STRAFTER(STR(?value), "/entity/")); separator=" ") AS ?ids)
   (GROUP_CONCAT(DISTINCT ?label; separator="|") AS ?labels) WHERE {
   VALUES ?item { ${wanted.map((id) => `wd:${id}`).join(" ")} }
-  VALUES ?prop { wdt:P31 wdt:P452 wdt:P17 wdt:P749 wdt:P127 wdt:P1454 wdt:P414 wdt:P576 }
-  ?item ?prop ?value .
-  OPTIONAL { FILTER(?prop = wdt:P31) ?value rdfs:label ?label . FILTER(LANG(?label) IN ("en", "mul")) }
+  {
+    VALUES ?prop { wdt:P31 wdt:P452 wdt:P17 wdt:P749 wdt:P127 wdt:P1454 wdt:P414 wdt:P576 }
+    ?item ?prop ?value .
+    OPTIONAL { FILTER(?prop = wdt:P31) ?value rdfs:label ?label . FILTER(LANG(?label) IN ("en", "mul")) }
+  } UNION {
+    ?item wikibase:sitelinks ?value . BIND(<${SITELINKS}> AS ?prop)
+  }
 } GROUP BY ?item ?prop`;
   const data = await fetchJson(new URL(QUERY_URL), {
     provider: PROVIDER,
@@ -371,10 +378,14 @@ export async function getTraits(ids: string[]): Promise<Map<string, Traits>> {
   for (const row of parse(traitsSchema, data, "company traits (SPARQL)").results.bindings) {
     const id = row.item.value.split("/").pop() ?? "";
     const entry = traits.get(id) ?? {
-      typeIds: [], typeLabels: [], industryIds: [], countryIds: [], ownerIds: [], isRegistered: false, isClosed: false,
+      typeIds: [], typeLabels: [], industryIds: [], countryIds: [], ownerIds: [], isRegistered: false, isClosed: false, linkedPages: 0,
     };
     traits.set(id, entry);
     // Values joined by Wikidata come in no fixed order.
+    if (row.prop.value === SITELINKS) {
+      entry.linkedPages = Number(row.ids.value) || 0;
+      continue;
+    }
     const values = row.ids.value.split(" ").filter(Boolean).sort(byEntityId);
     switch (row.prop.value.split("/").pop()) {
       case "P31":

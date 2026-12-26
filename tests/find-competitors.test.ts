@@ -123,7 +123,7 @@ describe("find_competitors", () => {
     const acmeEntry = "https://www.wikidata.org/wiki/Q1";
     expect((result.left_out ?? [])).toEqual(
       expect.arrayContaining([
-        expect.objectContaining({ wikidata_id: "Q8", name: "Hidden Subsidiary", reason: "Wikidata lists it as a subsidiary (P355) of Acme.", source: expect.objectContaining({ source_url: acmeEntry }) }),
+        expect.objectContaining({ wikidata_id: "Q8", name: "Hidden Subsidiary", reason: expect.stringContaining("Acme: subsidiary (P355) Hidden Subsidiary, share not stated; Hidden Subsidiary's own entry neither confirms nor contradicts it"), source: expect.objectContaining({ source_url: acmeEntry }) }),
         expect.objectContaining({ wikidata_id: "Q9", name: "Acme Group", reason: "Wikidata lists it as a parent organisation (P749) of Acme.", source: expect.objectContaining({ source_url: acmeEntry }) }),
         expect.objectContaining({ wikidata_id: "Q7", name: "Acme Cargo", reason: "Its name begins with Acme's name, so it is taken to be part of the same company." }),
       ]),
@@ -222,7 +222,7 @@ describe("find_competitors: ranking and changes between answers (mocked)", () =>
     expect(result.potential_competitors.map(({ rank, name }) => [rank, name])).toEqual([[1, "Closer Match"], [2, "Famous"], [3, "Big Airport"]]);
     expect(result.potential_competitors[1]!.ranking_signals).toEqual({
       score: 3.38, stated_competitor: false, similar_article_rank: null, shared_activities: 0, shared_categories: 1,
-      same_type: true, same_service: false, article_links: 0, same_country: true, linked_pages: 90,
+      same_type: true, same_service: false, article_links: 0, same_country: true, same_region: true, linked_pages: 90,
     });
     const scores = result.potential_competitors.map(({ ranking_signals }) => ranking_signals.score as number);
     expect([...scores].sort((a, b) => b - a)).toEqual(scores);

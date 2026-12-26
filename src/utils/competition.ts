@@ -152,9 +152,28 @@ const EMPTY_WORDS = new Set(
     "known called named formerly currently largest biggest leading major large small new public private publicly traded listed independent " +
     "provides provider offers offering sells selling makes making designs develops produces manufactures serves primarily mainly specializes " +
     "country countries city cities state region area world market markets customers users people employees million billion year years " +
-    "services service products product solutions platform platforms number revenue share shares stock"
+    "services service products product solutions platform platforms number revenue share shares stock " +
+    // Membership, rank and traffic say how a company stands, not what it does: "founding member" of an alliance is
+    // shared by partners, and "passengers carried" by every airline.
+    "member members founding founder alliance alliances partner partners carried flown handled ranked ranking busiest oldest"
   ).split(" "),
 );
+
+/** "second-largest" or "third-busiest": a rank, not an activity. */
+const RANK_WORD = /-(?:largest|biggest|oldest|busiest|smallest|ranked)$/;
+
+/**
+ * What a phrase means, for comparing two companies' activities: each word cut to its first six letters, so that
+ * "automobile manufacturing" and "automotive manufacturer" are the same activity. Each part of a joined word is cut on
+ * its own, so "quick-commerce" and "quick-service" stay apart.
+ */
+export const activityKey = (phrase: string): string => phrase.replace(/\p{L}+/gu, (word) => word.slice(0, 6));
+
+/** The phrases in `theirs` that name one of the activities in `own`, in `theirs`'s words. */
+export function sharedActivities(theirs: Iterable<string>, own: Iterable<string>): string[] {
+  const keys = new Set([...own].map(activityKey));
+  return [...theirs].filter((activity) => keys.has(activityKey(activity)));
+}
 
 /** Two-word phrases for what a company does, such as "food delivery", and joined words such as "quick-commerce". */
 export function activities(text: string): Set<string> {
@@ -163,7 +182,7 @@ export function activities(text: string): Set<string> {
   for (const [token] of text.matchAll(/[\p{L}\p{N}][\p{L}\p{N}'’-]*|[.,;:()]/gu)) {
     const word = token.length > 4 ? token.replace(/(?<!s)s$/, "") : token;
     // Words with a capital are names. Punctuation and empty words end a phrase.
-    if (!/^\p{Ll}{2}/u.test(token) || (word.length > 5 && word.endsWith("ly") && word !== "supply") || EMPTY_WORDS.has(token) || EMPTY_WORDS.has(word)) {
+    if (!/^\p{Ll}{2}/u.test(token) || (word.length > 5 && word.endsWith("ly") && word !== "supply") || EMPTY_WORDS.has(token) || EMPTY_WORDS.has(word) || RANK_WORD.test(word)) {
       previous = null;
       continue;
     }

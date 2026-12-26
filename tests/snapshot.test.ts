@@ -148,3 +148,50 @@ describe("a change in MarketMind's own method (mocked)", () => {
     expect(compareSnapshots({ ...before, method: "m" }, { ...snapshot(["Q1", "Q3"], "s1"), method: "m" }, true).verdict).toBe("unexplained_change");
   });
 });
+
+describe("changes outside the list itself (defect 2)", () => {
+  const withDetails = (excluded: ListSnapshot["excluded"], classes: ListSnapshot["classes"] = {}) => ({ ...snapshot(["Q1", "Q2"], "s1"), method: "m", excluded, classes });
+
+  // As on 21 December 2026: Suzuki was in Toyota's left_out at 08:12 and gone at 08:46, while the list stayed the same
+  // and the answer said no_change.
+  it("reports an entry that leaves left_out, even when the list is the same", () => {
+    const before = withDetails([{ id: "Q181642", name: "Suzuki Motor Corporation", reason: "It belongs to Toyota: owned by (P127) Toyota, share not stated." }]);
+    const after = withDetails([]);
+    const report = compareSnapshots(before, after, true);
+    expect(report.verdict).toBe("details_changed");
+    expect(report.exclusions_removed).toEqual([{ name: "Suzuki Motor Corporation", wikidata_id: "Q181642", previous_reason: "It belongs to Toyota: owned by (P127) Toyota, share not stated." }]);
+    expect(report.explanation).toContain("no longer left out: Suzuki Motor Corporation");
+    expect(report.explanation).toContain("should not happen");
+  });
+
+  it("reports a new exclusion, a changed reason and a changed classification", () => {
+    const before = withDetails([{ id: "Q5", name: "Old", reason: "Wikidata lists it as a subsidiary." }], { Q1: { confidence: "medium", relationship: "potential_competitor", ownership: "independent_company" } });
+    const after = withDetails(
+      [{ id: "Q5", name: "Old", reason: "It belongs to the same group." }, { id: "Q6", name: "New", reason: "It is an airport." }],
+      { Q1: { confidence: "high", relationship: "stated_competitor", ownership: "independent_company" } },
+    );
+    const report = compareSnapshots(before, after, true);
+    expect(report.verdict).toBe("details_changed");
+    expect(report.exclusions_added).toEqual([{ name: "New", wikidata_id: "Q6", reason: "It is an airport." }]);
+    expect(report.exclusion_reasons_changed).toEqual([{ name: "Old", wikidata_id: "Q5", before: "Wikidata lists it as a subsidiary.", after: "It belongs to the same group." }]);
+    expect(report.classification_changes.map(({ field, before: was, after: now }) => [field, was, now])).toEqual([["confidence", "medium", "high"], ["relationship", "potential_competitor", "stated_competitor"]]);
+    // It is kept in the question's history, as a change of its own kind.
+    expect(changeEvent(before, after, report)).toMatchObject({ nature: "details_changed", verdict: "details_changed", details: { exclusions_added: [{ wikidata_id: "Q6" }] } });
+  });
+
+  it("names a source change or a method change as the likely cause", () => {
+    const before = { ...withDetails([]), sources: { ...withDetails([]).sources, "Wikidata: competitor facts": source("Wikidata: competitor facts", "f1") } };
+    const after = { ...withDetails([{ id: "Q7", name: "Gone", reason: "Closed." }]), sources: { ...before.sources, "Wikidata: competitor facts": source("Wikidata: competitor facts", "f2") } };
+    expect(compareSnapshots(before, after, true).explanation).toContain("Data from Wikidata: competitor facts changed");
+    expect(compareSnapshots(before, { ...after, sources: before.sources, method: "m2" }, true).explanation).toContain("method also changed");
+  });
+
+  it("says no_change only when nothing at all differs, and says when the earlier answer did not record exclusions", () => {
+    const same = withDetails([{ id: "Q5", name: "Old", reason: "Closed." }], { Q1: { confidence: "medium" } });
+    expect(compareSnapshots(same, same, true)).toMatchObject({ verdict: "no_change", exclusions_added: [], classification_changes: [] });
+    const older = { ...snapshot(["Q1", "Q2"], "s1"), method: "m" };
+    const report = compareSnapshots(older, same, true);
+    expect(report.verdict).toBe("no_change");
+    expect(report.explanation).toContain("did not record the entries left out");
+  });
+});

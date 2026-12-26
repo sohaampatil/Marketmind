@@ -3,7 +3,7 @@ import { clearWikidataCache } from "../src/providers/wikidata";
 import { type Entity, rowsFromEntities } from "../src/providers/wikidata-entities";
 import { clearIndustryCache } from "../src/providers/wikidata-industry";
 import { clearWikipediaCache } from "../src/providers/wikipedia";
-import { isControl, type OwnershipNode, resolveOwnership, shareOf } from "../src/research/ownership";
+import { isControl, type OwnershipNode, resolveOwnership, SAME_GROUP_ROLES, shareOf } from "../src/research/ownership";
 import { earlySuspects, findCompetitors } from "../src/tools/find-competitors";
 import { evidenceCompleteness } from "../src/utils/completeness";
 import { withRequestScope } from "../src/utils/request-scope";
@@ -48,10 +48,12 @@ describe("ownership shares", () => {
     expect(shareOf([0.5, 0.8])).toEqual({ kind: "conflicting", values: [0.5, 0.8] });
   });
 
-  it("counts a share above 50% as control, 50% only with a subsidiary statement, and never a minority or conflicting share", () => {
+  it("counts a share above 50% as control, 50% only with a subsidiary statement, and never a minority, conflicting or missing share", () => {
     expect(isControl(shareOf([1]), "P127")).toBe(true);
     expect(isControl(shareOf([0.51]), "P127")).toBe(true);
-    expect(isControl(shareOf(undefined), "P127")).toBe(true);
+    // Defect 1 (2026-12-21): a missing share was read as control, which left Suzuki out of Toyota's competitors.
+    expect(isControl(shareOf(undefined), "P127")).toBe(false);
+    expect(isControl(shareOf(undefined), "P355")).toBe(false);
     expect(isControl(shareOf([0.5]), "P127")).toBe(false);
     expect(isControl(shareOf([0.5]), "P355")).toBe(true);
     expect(isControl(shareOf([0.2]), "P127")).toBe(false);
@@ -107,15 +109,61 @@ describe("D2: a minority stake is not ownership", () => {
     expect(owned.chain[0]!.share).toEqual({ kind: "full", values: [1] });
   });
 
-  it("an owner with no share stated still counts as owner, and the answer says the share is not stated", async () => {
+  it("an owner statement with no share is not control unless the owned entry confirms it (defect 1)", async () => {
     const { results } = await resolveOwnership(toyota, [daihatsu, hino], noLookups);
     expect(results.get("Q27511")!.role).toBe("subsidiary");
     expect(results.get("Q867667")!.role).toBe("subsidiary");
-    // Constructed: an owner statement with no share, and no parent or subsidiary statement.
+    // Constructed: an owner statement with no share, and no parent or subsidiary statement. "Owned by" also lists
+    // shareholders, so this is a holding of unknown size: listed, with the ownership marked unverified.
     const ownedOnly = node("Q900001", "Owned Only", { owners: [TOYOTA] });
     const owned = (await resolveOwnership(toyota, [ownedOnly], noLookups)).results.get("Q900001")!;
-    expect(owned.role).toBe("subsidiary");
-    expect(owned.chain[0]).toMatchObject({ share: { kind: "not_stated", values: [] }, evidence: { statement: "Owned Only: owned by (P127) Toyota, share not stated" } });
+    expect(owned.role).toBe("ownership_unverified");
+    expect(SAME_GROUP_ROLES.has(owned.role)).toBe(false);
+    expect(owned.stakes).toEqual([expect.objectContaining({ holder: TOYOTA, share: { kind: "not_stated", values: [] }, evidence: expect.objectContaining({ statement: "Owned Only: owned by (P127) Toyota, share not stated" }) })]);
+    expect(owned.explanation).toContain("control is not shown");
+    // The same statement, confirmed by a parent-organisation statement on the owned entry: control.
+    const confirmed = node("Q900004", "Owned And Parented", { owners: [TOYOTA], parents: [TOYOTA] });
+    expect((await resolveOwnership(toyota, [confirmed], noLookups)).results.get("Q900004")!.role).toBe("subsidiary");
+    // A brand is not held in part, so its owner statement is enough.
+    const brand = node("Q900005", "A Brand", { owners: [TOYOTA], types: ["automobile brand"] });
+    expect(SAME_GROUP_ROLES.has((await resolveOwnership(toyota, [brand], noLookups)).results.get("Q900005")!.role)).toBe(true);
+  });
+
+  it("a subsidiary statement with no share is unclear when the subsidiary names another parent (defect 5: ITA Airways)", async () => {
+    // Recorded 2026-12-26: Lufthansa (Q9325) lists ITA Airways (Q108251249) as a subsidiary with no share; ITA's own
+    // entry names the Government of Italy (Q3773971) as its parent. Lufthansa held 41% of ITA in December 2026.
+    const lufthansa = node("Q9325", "Lufthansa", { subsidiaries: [link("Q108251249", "ITA Airways"), link("Q781770", "Austrian Airlines"), link("Q900006", "Silent Sub")] });
+    const ita = node("Q108251249", "ITA Airways", { parents: [link("Q3773971", "Government of Italy")] });
+    const austrian = node("Q781770", "Austrian Airlines", { parents: [link("Q9325", "Lufthansa")] });
+    const silent = node("Q900006", "Silent Sub");
+    const { results } = await resolveOwnership(lufthansa, [ita, austrian, silent], noLookups);
+    expect(results.get("Q108251249")).toMatchObject({ role: "ownership_unclear", stakes: [{ holder: { id: "Q9325" }, share: { kind: "not_stated" } }] });
+    expect(results.get("Q108251249")!.explanation).toContain("Government of Italy");
+    expect(SAME_GROUP_ROLES.has(results.get("Q108251249")!.role)).toBe(false);
+    expect(results.get("Q781770")!.role).toBe("subsidiary");
+    // Recorded: SunExpress's own entry names Lufthansa as an owner with 49%, a joint venture: that contradicts a subsidiary
+    // statement with no share, and does not confirm it.
+    const listingSun = node("Q9325", "Lufthansa", { subsidiaries: [link("Q1137136", "SunExpress")] });
+    const sun = node("Q1137136", "SunExpress", { owners: [link("Q9325", "Lufthansa"), link("Q4548", "Turkish Airlines")], shares: { owners: { Q9325: [0.49], Q4548: [0.499996] } } });
+    const sunResult = (await resolveOwnership(listingSun, [sun], noLookups)).results.get("Q1137136")!;
+    expect(sunResult.role).toBe("ownership_unclear");
+    expect(sunResult.explanation).toContain("records Lufthansa's share as 49%");
+    // A subsidiary statement that the subsidiary neither confirms nor contradicts stays control, and says so.
+    expect(results.get("Q900006")).toMatchObject({ role: "subsidiary" });
+    expect(results.get("Q900006")!.explanation).toContain("neither confirms nor contradicts");
+  });
+
+  it("a subsidiary whose own parent is the company's own parent belongs to the group (Brussels Airlines, found 2026-12-26)", async () => {
+    // Recorded 2026-12-26: Lufthansa (Q9325) lists Brussels Airlines (Q153571) as a subsidiary with no share, and names
+    // Lufthansa Group (Q62589018) as its own parent; Brussels Airlines' entry names Lufthansa Group as its parent too.
+    const lufthansa = node("Q9325", "Lufthansa", { parents: [link("Q62589018", "Lufthansa Group")], subsidiaries: [link("Q153571", "Brussels Airlines"), link("Q108251249", "ITA Airways")] });
+    const brussels = node("Q153571", "Brussels Airlines", { parents: [link("Q62589018", "Lufthansa Group")] });
+    const ita = node("Q108251249", "ITA Airways", { parents: [link("Q3773971", "Government of Italy")] });
+    const { results } = await resolveOwnership(lufthansa, [brussels, ita], noLookups);
+    expect(SAME_GROUP_ROLES.has(results.get("Q153571")!.role)).toBe(true);
+    expect(results.get("Q153571")!.explanation).not.toContain("does not agree");
+    // A parent outside the group still contradicts the statement.
+    expect(results.get("Q108251249")!.role).toBe("ownership_unclear");
   });
 
   it("50% is not control on its own, but is with a parent-organisation or subsidiary statement (constructed)", async () => {
@@ -233,6 +281,10 @@ interface World {
   found?: string[];
   similar?: { id: string; title: string }[];
   traits?: object[];
+  /** The company's short description, as the name search gives it. */
+  description?: string;
+  /** What the search in the rest of the company's region finds (a search that names France, Q142, among its countries). */
+  regional?: { found: string[]; companies: object[] };
 }
 
 function mockWorld(world: World) {
@@ -240,7 +292,7 @@ function mockWorld(world: World) {
     const url = new URL(String(input));
     if (url.hostname === "query.wikidata.org") {
       const query = new URLSearchParams(String(init?.body)).get("query") ?? "";
-      if (query.includes("?itemDescription")) return json({ results: { bindings: world.companies ?? [] } });
+      if (query.includes("?itemDescription")) return json({ results: { bindings: world.regional && query.includes("wd:Q142") ? world.regional.companies : (world.companies ?? []) } });
       if (query.includes("GROUP_CONCAT")) return json({ results: { bindings: world.traits ?? [] } });
       return json({ results: { bindings: world.facts } });
     }
@@ -249,7 +301,7 @@ function mockWorld(world: World) {
       return json({ entities: Object.fromEntries(ids.map((id) => [id, id === world.id ? { sitelinks: { enwiki: { title: world.name } } } : {}])) });
     }
     if (url.searchParams.get("action") === "wbsearchentities") {
-      return json({ search: url.searchParams.get("search") === world.name ? [{ id: world.id, label: world.name }] : [] });
+      return json({ search: url.searchParams.get("search") === world.name ? [{ id: world.id, label: world.name, ...(world.description ? { description: world.description } : {}) }] : [] });
     }
     if (url.hostname === "en.wikipedia.org") {
       if (url.searchParams.get("gsrsearch")?.startsWith("morelike:")) {
@@ -257,7 +309,8 @@ function mockWorld(world: World) {
       }
       return json({});
     }
-    const ids = url.searchParams.get("srsearch")?.includes("P297=") ? ["Q183"] : (world.found ?? []);
+    const search = url.searchParams.get("srsearch") ?? "";
+    const ids = search.includes("P297=") ? ["Q183"] : world.regional && search.includes("P17=Q142") ? world.regional.found : (world.found ?? []);
     return json({ query: { searchinfo: { totalhits: ids.length }, search: ids.map((title) => ({ title })) } });
   });
 }
@@ -362,7 +415,9 @@ describe("find_competitors regressions (mocked from recorded statements)", () =>
     // Toyota's controlled companies are left out, each with its reason.
     expect((result.left_out ?? [])).toEqual(
       expect.arrayContaining([
-        expect.objectContaining({ name: "Daihatsu", reason: "Wikidata lists it as a subsidiary (P355) of Toyota." }),
+        // Toyota lists Daihatsu with no share in this recording, and Daihatsu's entry says nothing either way: it stays
+        // in Toyota's group, and the reason says that it is not confirmed.
+        expect.objectContaining({ name: "Daihatsu", reason: expect.stringContaining("Toyota: subsidiary (P355) Daihatsu, share not stated; Daihatsu's own entry neither confirms nor contradicts it") }),
         expect.objectContaining({ name: "Hino Motors", reason: expect.stringContaining("Hino Motors: parent organisation (P749) Toyota") }),
       ]),
     );
@@ -407,7 +462,9 @@ describe("find_competitors regressions (mocked from recorded statements)", () =>
     expect(completeness.state).not.toBe("COMPLETE");
   });
 
-  it("candidates that name the company as owner are checked before the shortlist, and a failed check is not COMPLETE", async () => {
+  // Condor's lookups fail on purpose, and are retried with the real waits (http.ts), so this takes about 5 seconds: on
+  // the original code too it ran 4.9 to 5.0 seconds, at the edge of the default 5-second limit.
+  it("candidates that name the company as owner are checked before the shortlist, and a failed check is not COMPLETE", { timeout: 20_000 }, async () => {
     mockWorld({ name: "Lufthansa", id: "Q9325", facts: LUFTHANSA, found: ["Q9325"], similar: [{ id: "Q312517", title: "Condor (airline)" }], traits: CONDOR_TRAITS_FROM_INDEX });
     const working = fetchMock.getMockImplementation()!;
     // Condor's facts fail on both routes, so its owner from the index can be neither confirmed nor ruled out.
@@ -422,6 +479,122 @@ describe("find_competitors regressions (mocked from recorded statements)", () =>
     expect(result.search_details?.sources_failed).toContainEqual(expect.stringContaining("ownership of candidates that name Lufthansa or its parent as an owner"));
     expect(result.completeness).toBe("incomplete");
     expect(completeness.state).not.toBe("COMPLETE");
+  });
+});
+
+describe("find_competitors: region, unclear ownership and further candidates (mocked from recorded statements)", () => {
+  // Recorded 2026-12-26 from Wikidata: Lufthansa lists ITA Airways as a subsidiary with no share, and ITA's own entry
+  // names the Government of Italy as its parent. Emirates is based in the United Arab Emirates (Q878).
+  // The facts query gives each country's ISO code with it, which the region is worked out from.
+  const withIso = (row: object, iso: string) => ({ ...row, iso: { value: iso } });
+  const FACTS = [
+    fact("Q9325", "P31", "Q46970", "airline"),
+    withIso(fact("Q9325", "P17", "Q183", "Germany"), "DE"),
+    fact("Q9325", "P749", "Q62589018", "Lufthansa Group"),
+    fact("Q9325", "P355", "Q108251249", "ITA Airways"),
+    fact("Q108251249", "P31", "Q46970", "airline"),
+    fact("Q108251249", "P17", "Q38", "Italy"),
+    fact("Q108251249", "P749", "Q3773971", "Government of Italy"),
+    fact("Q131005", "P31", "Q46970", "airline"),
+    fact("Q131005", "P17", "Q142", "France"),
+    fact("Q312517", "P31", "Q46970", "airline"),
+    fact("Q312517", "P17", "Q183", "Germany"),
+  ];
+  const world = (extra: Partial<World> = {}): World => ({
+    name: "Lufthansa",
+    id: "Q9325",
+    description: "flag carrier of Germany",
+    facts: FACTS,
+    found: ["Q312517"],
+    companies: [described("Q312517", "Condor", "Q46970", "airline", 60)],
+    regional: { found: ["Q131005", "Q108251249"], companies: [described("Q131005", "Air France", "Q46970", "airline", 120), described("Q108251249", "ITA Airways", "Q46970", "airline", 50)] },
+    similar: [{ id: "Q180432", title: "Emirates (airline)" }],
+    traits: [trait("Q180432", "P31", "Q46970", "airline"), trait("Q180432", "P17", "Q878")],
+    ...extra,
+  });
+
+  it("defect 4: lists a rival from the same region that only the regional search finds, beside a similar airline from another region", async () => {
+    mockWorld(world());
+    const { result } = await ask({ company_name: "Lufthansa" });
+    const names = result.potential_competitors.map(({ name }) => name);
+    expect(names).toContain("Air France");
+    expect(names).toContain("Condor");
+    // Emirates is not excluded for being outside Europe: a worldwide rival from another region may still be listed.
+    expect(names).toContain("Emirates");
+    const airFrance = result.potential_competitors.find(({ name }) => name === "Air France")!;
+    expect(airFrance.ranking_signals).toMatchObject({ same_country: false, same_region: true });
+    expect(airFrance.reason).toContain("Based in Europe, like Lufthansa.");
+    expect(result.potential_competitors.find(({ name }) => name === "Emirates")!.reason).not.toContain("Based in Europe");
+    expect(result.limitations.join(" ")).toContain("Companies based outside Europe take at most half the places");
+  });
+
+  it("defect 4: candidates from other regions take at most half the places, and the rest go to further_candidates", async () => {
+    // Twelve airlines from the United Arab Emirates, and six from Spain that only the regional search finds. Wikipedia
+    // finds every Gulf airline more like Lufthansa than the European ones, as it does for the real ones.
+    const far = Array.from({ length: 12 }, (_, index) => ({ id: `Q${900200 + index}`, title: `Gulf Airline ${String.fromCharCode(65 + index)}` }));
+    const near = Array.from({ length: 6 }, (_, index) => ({ id: `Q${900300 + index}`, title: `Iberian Airline ${String.fromCharCode(65 + index)}` }));
+    mockWorld(world({
+      facts: [...FACTS, ...near.flatMap(({ id }) => [fact(id, "P31", "Q46970", "airline"), withIso(fact(id, "P17", "Q29", "Spain"), "ES")])],
+      regional: { found: near.map(({ id }) => id), companies: near.map(({ id, title }, index) => described(id, title, "Q46970", "airline", 100 - index)) },
+      similar: [...far, ...near],
+      traits: far.flatMap(({ id }) => [trait(id, "P31", "Q46970", "airline"), trait(id, "P17", "Q878")]),
+    }));
+    const { result } = await ask({ company_name: "Lufthansa" });
+    const listed = result.potential_competitors.map(({ name }) => name);
+    const gulf = listed.filter((name) => name.startsWith("Gulf Airline"));
+    expect(listed).toHaveLength(10);
+    expect(listed.filter((name) => name.startsWith("Iberian Airline"))).toHaveLength(6);
+    expect(gulf.length).toBeLessThanOrEqual(5);
+    // In order: the Gulf airlines most like Lufthansa are the ones listed.
+    expect(gulf).toEqual(far.slice(0, gulf.length).map(({ title }) => title));
+    // None is dropped unseen: the Gulf airlines that did not fit are in further_candidates, next in order.
+    expect((result.further_candidates ?? []).map(({ name }) => name)).toEqual(far.slice(gulf.length).map(({ title }) => title).slice(0, 10));
+  });
+
+  it("defect 5: ITA Airways is listed, not left out as a subsidiary, and its ownership is reported as a conflict", async () => {
+    mockWorld(world());
+    const { result, completeness } = await ask({ company_name: "Lufthansa" });
+    expect((result.left_out ?? []).map(({ name }) => name)).not.toContain("ITA Airways");
+    const ita = result.potential_competitors.find(({ name }) => name === "ITA Airways");
+    expect(ita?.ownership).toMatchObject({ role: "ownership_unclear", stakes: [{ holder: { id: "Q9325" }, share: { kind: "not_stated" } }] });
+    expect(ita?.ownership?.explanation).toContain("Government of Italy");
+    expect(result.conflicts).toContainEqual(expect.objectContaining({ wikidata_id: "Q108251249" }));
+    expect(completeness.state).toBe("CONFLICTING");
+  });
+
+  it("defect 6: candidates past the tenth are shown in further_candidates, in order, and none is dropped unseen", async () => {
+    const many = Array.from({ length: 14 }, (_, index) => ({ id: `Q${900100 + index}`, name: `Airline ${String.fromCharCode(65 + index)}` }));
+    mockWorld(world({
+      facts: [...FACTS, ...many.flatMap(({ id }) => [fact(id, "P31", "Q46970", "airline"), fact(id, "P17", "Q183", "Germany")])],
+      found: many.map(({ id }) => id),
+      companies: many.map(({ id, name }, index) => described(id, name, "Q46970", "airline", 100 - index)),
+      regional: { found: [], companies: [] },
+      similar: [],
+    }));
+    const { result } = await ask({ company_name: "Lufthansa" });
+    expect(result.potential_competitors).toHaveLength(10);
+    const further = result.further_candidates ?? [];
+    expect(further.map(({ rank }) => rank)).toEqual(further.map((_, index) => 11 + index));
+    const accounted = new Set([...result.potential_competitors, ...further, ...(result.left_out ?? [])].map(({ wikidata_id }) => wikidata_id));
+    for (const { id } of many) expect(accounted).toContain(id);
+  });
+});
+
+describe("find_competitors: an owner statement with no share (defect 1, as recorded on 2026-12-21 08:12)", () => {
+  it("Suzuki with 'owned by Toyota, share not stated' is listed, with its ownership unverified, and not left out", async () => {
+    const facts = [
+      fact("Q53268", "P31", "Q786820", "automobile manufacturer"),
+      fact("Q53268", "P17", "Q17", "Japan"),
+      fact("Q181642", "P31", "Q786820", "automobile manufacturer"),
+      fact("Q181642", "P17", "Q17", "Japan"),
+      fact("Q181642", "P127", "Q53268", "Toyota"),
+    ];
+    mockWorld({ name: "Toyota", id: "Q53268", facts, found: ["Q181642"], companies: [described("Q181642", "Suzuki Motor Corporation", "Q786820", "automobile manufacturer", 70)] });
+    const { result } = await ask({ company_name: "Toyota" });
+    expect((result.left_out ?? []).map(({ name }) => name)).not.toContain("Suzuki Motor Corporation");
+    const suzuki = result.potential_competitors.find(({ name }) => name === "Suzuki Motor Corporation");
+    expect(suzuki?.ownership).toMatchObject({ role: "ownership_unverified", stakes: [{ holder: { id: "Q53268" }, share: { kind: "not_stated" } }] });
+    expect(result.not_available).toContainEqual(expect.objectContaining({ item: "ownership share", companies: ["Suzuki Motor Corporation"] }));
   });
 });
 

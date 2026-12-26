@@ -39,6 +39,8 @@ appendFileSync(log, csvRow(record) + "\n");
 console.log(`Saved: benchmark/validation/my-questions/${file}`);
 console.log(`Time: ${record.ms} ms   Completeness: ${record.state}   Status: ${record.status ?? "-"}`);
 if (record.error) console.log(`Error: ${record.error}`);
+// A connection that failed before any reply is tried again (lib.mjs); each failed try is shown with its cause code.
+for (const failure of reply.earlier_failures ?? []) console.log(`Try ${failure.attempt} failed after ${failure.after_ms} ms: ${failure.code} (${failure.detail})`);
 if (record.failed.length) console.log(`Failed: ${record.failed.join("; ")}`);
 if (record.recovered.length) console.log(`Recovered: ${record.recovered.join("; ")}`);
 if (record.stale.length) console.log(`Stale copy used: ${record.stale.join("; ")}`);

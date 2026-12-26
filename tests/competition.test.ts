@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { activities, mentionsName, namedRivals, ownerText, sameGroup, saysItCompetes } from "../src/utils/competition";
+import { activities, activityKey, mentionsName, namedRivals, ownerText, sameGroup, saysItCompetes, sharedActivities } from "../src/utils/competition";
 
 const rivals = (text: string) => [...namedRivals(text).keys()];
 
@@ -77,5 +77,21 @@ describe("mentionsName gives the same answers as the pattern it replaced", () =>
   ];
   it.each(names)("%s", (name) => {
     for (const text of texts) expect([text, mentionsName(text, name)]).toEqual([text, oldWay(text, name)]);
+  });
+});
+
+describe("activities that say what a company does (defect 4)", () => {
+  it("leaves out membership, rank and traffic: they are shared by alliance partners and by every airline", () => {
+    const found = activities("Thai Airways is a founding member of Star Alliance and the second-largest airline in Asia; 20 million passengers carried.");
+    expect(found).not.toContain("founding member");
+    expect(found).not.toContain("second-largest airline");
+    expect(found).not.toContain("passenger carried");
+  });
+
+  it("compares activities by stem, so the same business in other words matches, and joined words keep both parts", () => {
+    expect(activityKey("automobile manufacturing")).toBe(activityKey("automotive manufacturer"));
+    expect(activityKey("quick-commerce")).not.toBe(activityKey("quick-service"));
+    expect(sharedActivities(["automobile manufacturing", "power equipment"], ["automotive manufacturer"])).toEqual(["automobile manufacturing"]);
+    expect(sharedActivities(["food delivery"], ["automotive manufacturer"])).toEqual([]);
   });
 });

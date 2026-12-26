@@ -4,7 +4,7 @@ import { type Candidate, confidence, hasEvidence, hasWeakEvidence, isSameCompeti
 const candidate = (extra: Partial<Candidate> = {}): Candidate => ({
   id: "Q1", name: "Rival", description: null, shared: [], sharesType: false, sameService: false, sameCountry: false,
   countryUnknown: false, reach: null, linkedPages: 0, similarity: null, mentions: 0, stated: null, sameActivities: [],
-  ownedBy: null, ownerIds: [], isUnconfirmed: false, ...extra,
+  ownedBy: null, ownerIds: [], isUnconfirmed: false, sameRegion: false, ...extra,
 });
 const stated = { text: "X competes with Rival.", source: { source_name: "Wikipedia", source_url: "https://en.wikipedia.org/wiki/X", retrieved_at: "2026-12-21T00:00:00Z", data_type: "article", evidence_status: "source_derived" as const } };
 
@@ -17,6 +17,12 @@ describe("competitor scoring (the formula stated in RANKING_METHOD)", () => {
     // A similar article without a shared category counts 2, not 3; activities and categories are capped at 3.
     expect(roundedScore(candidate({ similarity: 0 }))).toBe(2);
     expect(roundedScore(candidate({ sameActivities: ["a", "b", "c", "d"], shared: ["a", "b", "c", "d"] }))).toBe(Math.round((3 + 2.1) * 1000) / 1000);
+  });
+
+  it("adds 0.3 for the same region, and 0.5, not 0.8, for the same country (defect 4)", () => {
+    expect(roundedScore(candidate({ sameRegion: true }))).toBe(0.3);
+    expect(roundedScore(candidate({ sameCountry: true, sameRegion: true }))).toBe(0.5);
+    expect(roundedScore(candidate({ sameCountry: true }))).toBe(0.5);
   });
 
   it("rates high only with a source that says they compete, and lowers a candidate not confirmed in the market", () => {

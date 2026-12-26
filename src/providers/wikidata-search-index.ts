@@ -19,6 +19,8 @@ const PROVIDER = "Wikidata";
 const API_URL = "https://www.wikidata.org/w/api.php";
 const ENTITY = "http://www.wikidata.org/entity/";
 const DIRECT = "http://www.wikidata.org/prop/direct/";
+/** The property name the traits query gives to its site-link count row. */
+export const SITELINKS = "http://wikiba.se/ontology#sitelinks";
 /** The most titles that the API accepts in one request. */
 const DOCS_PER_REQUEST = 50;
 /** An airline's index entry can be 10 KB, so 50 of them fit well inside this. */
@@ -129,6 +131,7 @@ export function traitsRows(docs: ReadonlyMap<string, IndexDoc>, typeNames: Names
         ...(names.length > 0 ? { labels: { value: [...new Set(names)].join("|") } } : {}),
       });
     }
+    rows.push({ item: { value: `${ENTITY}${id}` }, prop: { value: SITELINKS }, ids: { value: String(docs.get(id)!.sitelinks) } });
   }
   return rows;
 }

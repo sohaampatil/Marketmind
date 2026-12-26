@@ -309,7 +309,7 @@ describe("answers that use Wikipedia", () => {
       expect(text).toMatch(/- Wikidata, category search: /);
     });
 
-    it("marks companies of one corporate group, and counts them as one independent competitor (mocked replies)", async () => {
+    it("counts a subsidiary of another candidate once, under its owner, and says why (mocked replies; defect 3)", async () => {
       mockServices({
         ...acme,
         similar: [
@@ -322,15 +322,13 @@ describe("answers that use Wikipedia", () => {
       });
       const result = await findCompetitors({ company_name: "Acme" });
       const byName = Object.fromEntries(result.potential_competitors.map((rival) => [rival.name, rival]));
-      expect(Object.keys(byName).sort()).toEqual(["Crunchy Corp", "Munch"]);
-      expect(byName.Munch?.corporate_group).toMatchObject({
-        entity_type: "subsidiary",
-        parent_organisations: [{ name: "Crunchy Corp", wikidata_id: "Q3" }],
-        related_listed_companies: [{ name: "Crunchy Corp", wikidata_id: "Q3", relation: "subsidiary_of" }],
-      });
-      expect(byName["Crunchy Corp"]?.corporate_group?.related_listed_companies).toEqual([{ name: "Munch", wikidata_id: "Q9", relation: "parent_of" }]);
-      expect(result.corporate_groups).toMatchObject({ independent_groups: 1, shared: [[{ wikidata_id: "Q3" }, { wikidata_id: "Q9" }]] });
-      expect(result.limitations.join()).toContain("belong to one corporate group");
+      // Infiniti and Nissan took two places for one group, with the brand first: now the owner is listed once.
+      expect(Object.keys(byName)).toEqual(["Crunchy Corp"]);
+      expect(byName["Crunchy Corp"]?.brands_counted_here).toEqual([
+        expect.objectContaining({ name: "Munch", wikidata_id: "Q9", basis: "Wikidata: Munch: parent organisation (P749) Crunchy Corp" }),
+      ]);
+      expect(result.left_out).toContainEqual(expect.objectContaining({ name: "Munch", wikidata_id: "Q9", reason: expect.stringContaining("counted once, under Crunchy Corp") }));
+      expect(result.corporate_groups).toMatchObject({ independent_groups: 1, shared: [] });
     });
 
     it("does not report a failure when no article calls the company a rival (mocked replies)", async () => {
