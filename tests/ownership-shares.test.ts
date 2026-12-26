@@ -148,6 +148,13 @@ describe("D2: a minority stake is not ownership", () => {
     const sunResult = (await resolveOwnership(listingSun, [sun], noLookups)).results.get("Q1137136")!;
     expect(sunResult.role).toBe("ownership_unclear");
     expect(sunResult.explanation).toContain("records Lufthansa's share as 49%");
+    // As found on staging, 2026-12-26: its own entry also names Lufthansa Group, Lufthansa's own parent, as its parent.
+    // The 49% still decides: it is a joint venture, not a subsidiary.
+    const groupLufthansa = node("Q9325", "Lufthansa", { parents: [link("Q62589018", "Lufthansa Group")], subsidiaries: [link("Q1137136", "SunExpress")] });
+    const sunInGroup = { ...sun, parents: [link("Q62589018", "Lufthansa Group")] };
+    const sunInGroupResult = (await resolveOwnership(groupLufthansa, [sunInGroup], noLookups)).results.get("Q1137136")!;
+    expect(sunInGroupResult.role).toBe("ownership_unclear");
+    expect(sunInGroupResult.explanation).toContain("records Lufthansa's share as 49%");
     // A subsidiary statement that the subsidiary neither confirms nor contradicts stays control, and says so.
     expect(results.get("Q900006")).toMatchObject({ role: "subsidiary" });
     expect(results.get("Q900006")!.explanation).toContain("neither confirms nor contradicts");

@@ -80,10 +80,13 @@ export function confirmsHolder(node: Pick<OwnershipNode, "parents" | "types"> & 
  * confirms it.
  */
 export function subsidiaryClaim(node: Pick<OwnershipNode, "parents" | "types"> & Partial<Pick<OwnershipNode, "owners" | "shares">>, holderId: string, holderParents: readonly string[] = []): "confirmed" | "contradicted" | "unconfirmed" {
-  if (confirmsHolder(node, holderId, true, holderParents)) return "confirmed";
-  // Its own entry names another parent, or records the holder's share as less than control.
+  // A share below control recorded on its own entry outweighs a parent shared with the holder: SunExpress names
+  // Lufthansa Group as its parent, but records Lufthansa's share as 49%, beside Turkish Airlines' 50%.
   const ownShare = shareOf(node.shares?.owners?.[holderId]).kind;
-  return node.parents.length > 0 || ["minority", "half", "conflicting"].includes(ownShare) ? "contradicted" : "unconfirmed";
+  if (["minority", "half", "conflicting"].includes(ownShare)) return "contradicted";
+  if (confirmsHolder(node, holderId, true, holderParents)) return "confirmed";
+  // Its own entry names another parent.
+  return node.parents.length > 0 ? "contradicted" : "unconfirmed";
 }
 
 const percent = (value: number) => `${Number((value * 100).toFixed(2))}%`;
