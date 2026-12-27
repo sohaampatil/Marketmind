@@ -153,12 +153,113 @@ describe("a change in MarketMind's own method (mocked)", () => {
     const before = { ...snapshot(["Q1", "Q2"], "s1"), method: undefined };
     const after = { ...snapshot(["Q1", "Q3"], "s2"), method: "2026-12-20 ownership chains" };
     const report = compareSnapshots(before, after, true);
-    expect(report.verdict).toBe("method_changed");
+    expect(report.verdict).toBe("changed_and_method_changed");
     expect(report.explanation).toContain("from an earlier version to 2026-12-20 ownership chains");
     expect(report.explanation).toContain("Wikipedia: similar articles");
     // The same method on both sides still tells a source change from an unexplained one.
     expect(compareSnapshots({ ...before, method: "m" }, { ...after, method: "m" }, true).verdict).toBe("source_changed");
     expect(compareSnapshots({ ...before, method: "m" }, { ...snapshot(["Q1", "Q3"], "s1"), method: "m" }, true).verdict).toBe("unexplained_change");
+  });
+});
+
+describe("further_candidates are compared too (P-08)", () => {
+  type Further = NonNullable<ListSnapshot["further"]>[number];
+  const LISTED = ["Q3295867", "Q1945295", "Q3116111"];
+  const entry = (id: string, rank: number, change: Partial<Further> = {}): Further => ({ id, name: `Company ${id}`, rank, confidence: "low", weaker_evidence: true, ownership_checked: true, ownership: "independent_company", ...change });
+  const answer = (further: Further[] | undefined, method = "2026-12-27b"): ListSnapshot => ({
+    ...snapshot(LISTED, "s1"),
+    method,
+    excluded: [],
+    classes: {},
+    ...(further ? { further } : {}),
+  });
+  const PEPSICO_TEN = ["Q19681433", "Q212405", "Q629998", "Q1852556", "Q12857502", "Q160746", "Q445007", "Q910368", "Q1915049", "Q157062"];
+
+  // PepsiCo on staging, 2026-12-27 18:26: 3 listed both times, 0 further_candidates before 25609b3 and 10 after it.
+  // The report said no_change, and that the method change "did not change this answer".
+  it("the PepsiCo regression: 10 new further_candidates and a new method are a changed result and a changed method", () => {
+    const before = answer([], "2026-12-27a");
+    const after = answer(PEPSICO_TEN.map((id, index) => entry(id, 4 + index)), "2026-12-27b");
+    const report = compareSnapshots(before, after, true);
+    expect(report.verdict).toBe("changed_and_method_changed");
+    expect(report).toMatchObject({ result_changed: true, method_changed: true });
+    expect(report.entries_added).toEqual([]);
+    expect(report.further_added.map(({ wikidata_id }) => wikidata_id)).toEqual(PEPSICO_TEN);
+    expect(report.further_added[0]).toMatchObject({ rank: 4, confidence: "low", weaker_evidence: true });
+    for (const id of PEPSICO_TEN) expect(report.explanation).toContain(`Company ${id}`);
+    expect(report.explanation).not.toContain("did not change this answer");
+    expect(changeEvent(before, after, report)).toMatchObject({ nature: "details_changed", verdict: "changed_and_method_changed", details: { further_added: report.further_added } });
+  });
+
+  it("with the same method, new further_candidates are a changed result, not no_change", () => {
+    const report = compareSnapshots(answer([]), answer([entry("Q1", 4)]), true);
+    expect(report.verdict).toBe("details_changed");
+    expect(report).toMatchObject({ result_changed: true, method_changed: false });
+    expect(report.explanation).toContain("now in further_candidates: Company Q1");
+  });
+
+  it("reports a candidate that leaves further_candidates, and says where it went", () => {
+    const before = answer([entry("Q1", 4), entry("Q2", 5), entry("Q3", 6)]);
+    const after = { ...answer([entry("Q2", 4)]), result: [...answer([]).result, { id: "Q1", name: "Company Q1" }], excluded: [{ id: "Q3", name: "Company Q3", reason: "Belongs to the group." }] };
+    const report = compareSnapshots(before, after, true);
+    expect(report.further_removed).toEqual([
+      { name: "Company Q1", wikidata_id: "Q1", previous_rank: 4, now: "listed" },
+      { name: "Company Q3", wikidata_id: "Q3", previous_rank: 6, now: "left_out" },
+    ]);
+    expect(report.explanation).toContain("no longer in further_candidates: Company Q1 (now listed), Company Q3 (now left out)");
+    const gone = compareSnapshots(answer([entry("Q1", 4)]), answer([]), true);
+    expect(gone.further_removed).toEqual([{ name: "Company Q1", wikidata_id: "Q1", previous_rank: 4, now: "not_shown" }]);
+    expect(gone.verdict).toBe("details_changed");
+  });
+
+  it("reports a change of rank within further_candidates", () => {
+    const report = compareSnapshots(answer([entry("Q1", 4), entry("Q2", 5)]), answer([entry("Q2", 4), entry("Q1", 5)]), true);
+    expect(report.further_moved).toEqual([
+      { name: "Company Q2", wikidata_id: "Q2", previous_rank: 5, rank: 4 },
+      { name: "Company Q1", wikidata_id: "Q1", previous_rank: 4, rank: 5 },
+    ]);
+    expect(report.verdict).toBe("details_changed");
+    expect(report.explanation).toContain("moved in further_candidates: Company Q2, Company Q1");
+  });
+
+  it("reports a change of evidence strength: confidence, and whether the evidence is weaker", () => {
+    const report = compareSnapshots(answer([entry("Q1", 4)]), answer([entry("Q1", 4, { confidence: "medium", weaker_evidence: false })]), true);
+    expect(report.further_changes).toEqual([
+      { name: "Company Q1", wikidata_id: "Q1", field: "confidence", before: "low", after: "medium" },
+      { name: "Company Q1", wikidata_id: "Q1", field: "weaker_evidence", before: true, after: false },
+    ]);
+    expect(report.verdict).toBe("details_changed");
+    expect(report.explanation).toContain("changed in further_candidates: Company Q1");
+  });
+
+  it("reports a change of ownership verification: whether it was checked, and what was found", () => {
+    const report = compareSnapshots(
+      answer([entry("Q1", 4, { ownership_checked: false, ownership: null }), entry("Q2", 5)]),
+      answer([entry("Q1", 4), entry("Q2", 5, { ownership: "ownership_unverified" })]),
+      true,
+    );
+    expect(report.further_changes).toEqual([
+      { name: "Company Q1", wikidata_id: "Q1", field: "ownership_checked", before: false, after: true },
+      { name: "Company Q1", wikidata_id: "Q1", field: "ownership", before: null, after: "independent_company" },
+      { name: "Company Q2", wikidata_id: "Q2", field: "ownership", before: "independent_company", after: "ownership_unverified" },
+    ]);
+    expect(report.verdict).toBe("details_changed");
+  });
+
+  it("is no_change only when further_candidates are the same too, and says so when the method changed", () => {
+    const same = [entry("Q1", 4), entry("Q2", 5)];
+    const report = compareSnapshots(answer(same, "m1"), answer(same, "m2"), true);
+    expect(report.verdict).toBe("no_change");
+    expect(report).toMatchObject({ result_changed: false, method_changed: true, further_added: [], further_removed: [], further_moved: [], further_changes: [] });
+    expect(report.explanation).toContain("did not change this answer");
+    expect(changeEvent(answer(same), answer(same), compareSnapshots(answer(same), answer(same), true))).toBeNull();
+  });
+
+  it("says when the earlier answer did not record further_candidates, instead of claiming they are the same", () => {
+    const report = compareSnapshots(answer(undefined, "m1"), answer([entry("Q1", 4)], "m2"), true);
+    expect(report.further_added).toEqual([]);
+    expect(report.explanation).toContain("did not record further_candidates");
+    expect(report.explanation).not.toContain("did not change this answer");
   });
 });
 
@@ -197,7 +298,7 @@ describe("changes outside the list itself (defect 2)", () => {
     const after = { ...withDetails([{ id: "Q7", name: "Gone", reason: "Closed." }]), sources: { ...before.sources, "Wikidata: competitor facts": source("Wikidata: competitor facts", "f2") } };
     expect(compareSnapshots(before, after, true).explanation).toContain("Data from Wikidata: competitor facts changed");
     const byMethod = compareSnapshots(before, { ...after, sources: before.sources, method: "m2" }, true);
-    expect(byMethod.verdict).toBe("method_changed");
+    expect(byMethod.verdict).toBe("changed_and_method_changed");
     expect(byMethod.explanation).toContain("method for building this list changed");
   });
 
@@ -208,16 +309,16 @@ describe("changes outside the list itself (defect 2)", () => {
     const before = { ...withDetails([{ id: "Q1137136", name: "SunExpress", reason: "Belongs to Lufthansa." }]), sources: sources("w1"), method: "2026-12-26" };
     const after = { ...withDetails([]), sources: sources("w2"), method: "2026-12-26b" };
     const report = compareSnapshots(before, after, true);
-    expect(report.verdict).toBe("method_changed");
+    expect(report.verdict).toBe("changed_and_method_changed");
     expect(report.exclusions_removed).toEqual([{ name: "SunExpress", wikidata_id: "Q1137136", previous_reason: "Belongs to Lufthansa." }]);
     expect(report.explanation).toContain("no longer left out: SunExpress");
     expect(report.explanation).toContain("from 2026-12-26 to 2026-12-26b");
     // The source change is still named, but as a second cause, not the cause.
     expect(report.explanation).toContain("Data from Wikipedia: introductions also changed");
-    expect(changeEvent(before, after, report)).toMatchObject({ nature: "details_changed", verdict: "method_changed" });
+    expect(changeEvent(before, after, report)).toMatchObject({ nature: "details_changed", verdict: "changed_and_method_changed" });
     // The same holds when the list itself changed.
     const listChanged = compareSnapshots({ ...before, result: [{ id: "Q1", name: "Q1" }] }, after, true);
-    expect(listChanged.verdict).toBe("method_changed");
+    expect(listChanged.verdict).toBe("changed_and_method_changed");
     expect(listChanged.explanation).toContain("Data from Wikipedia: introductions also changed");
     // With the same method on both sides, the same data change is still blamed on the source.
     expect(compareSnapshots({ ...before, method: "m" }, { ...after, method: "m" }, true).verdict).toBe("details_changed");
@@ -256,7 +357,7 @@ describe("changes outside the list itself (defect 2)", () => {
 
     it("says a source is no longer read, and does not say its data changed", () => {
       const report = compareSnapshots(answer({ [OLD]: "a", [NEW]: "n" }, ["Q1", "Q2"], "m1"), answer({ [OLD]: "a" }, ["Q1", "Q3"], "m2"), true);
-      expect(report.verdict).toBe("method_changed");
+      expect(report.verdict).toBe("changed_and_method_changed");
       expect(report.explanation).toContain(`${NEW} was not read for this answer`);
       expect(report.explanation).not.toMatch(/data from .* changed/i);
     });
@@ -307,7 +408,7 @@ describe("changes outside the list itself (defect 2)", () => {
 
     it("3. a change of method, with the same routes, is a method change and says nothing of routes", () => {
       const report = compareSnapshots(answer(["Q1", "Q2"], { category: "c1", similar: "s1" }, queryRoute, "m1"), answer(["Q1", "Q3"], { category: "c1", similar: "s1" }, queryRoute, "m2"), true);
-      expect(report.verdict).toBe("method_changed");
+      expect(report.verdict).toBe("changed_and_method_changed");
       expect(report.route_changes).toEqual([]);
       expect(report.explanation).not.toContain("route");
     });
@@ -315,7 +416,7 @@ describe("changes outside the list itself (defect 2)", () => {
     it("4. simultaneous changes: each cause is named, and data read the same way is still blamed on its source", () => {
       // Method, route and Wikipedia's data all changed: the method comes first, and the other two are named.
       const all = compareSnapshots(answer(["Q1", "Q2"], { category: "c1", similar: "s1" }, queryRoute, "m1"), answer(["Q1", "Q3"], { category: "c2", similar: "s2" }, indexRoute, "m2"), true);
-      expect(all.verdict).toBe("method_changed");
+      expect(all.verdict).toBe("changed_and_method_changed");
       expect(all.route_changes).toHaveLength(1);
       expect(all.explanation).toContain("read by another route");
       expect(all.explanation).toContain(SIMILAR);

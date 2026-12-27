@@ -1,6 +1,6 @@
 {
   "method": "2026-12-27b weaker candidates shown after a list of fewer than 10, current countries for candidates the index places ambiguously, failed ownership lookups reported as unknown",
-  "fingerprint": "097915896c1c2bb1",
+  "fingerprint": "0c96bb6f027bd890",
   "files": [
     "src/data-sources/health.ts",
     "src/data-sources/registry.ts",
@@ -29,5 +29,5 @@
     "src/utils/timing.ts",
     "src/utils/validation.ts"
   ],
-  "last_recorded": "method changed"
+  "last_recorded": "code changed, recorded as unable to change any answer"
 }

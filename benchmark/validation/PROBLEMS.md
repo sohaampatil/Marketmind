@@ -32,6 +32,8 @@ Add one row for each problem you meet while using staging. Short notes are fine.
 | 10 | 2026-12-26 11:13 UTC | find_competitors `{"company_name":"Lufthansa"}`, staging 5c6ffc02 | wrong-competitor | major | SunExpress was left out as Lufthansa's subsidiary. The row 8 fix let its parent, Lufthansa Group, confirm the subsidiary statement, although its own entry records Lufthansa's share as 49% (Turkish Airlines 49.9996%). | It is a joint venture of Lufthansa and Turkish Airlines, not a Lufthansa subsidiary. | [my-questions/2026-12-26T11-13-35-437Z-find_competitors.json](my-questions/2026-12-26T11-13-35-437Z-find_competitors.json) | fixed in 04a292d; confirmed on staging 2026-12-26 11:18: see Staging validation |
 | 11 | 2026-12-26 11:18 UTC | find_competitors `{"company_name":"Lufthansa"}`, staging 9a5ae9dc | label | minor | The change report correctly found that SunExpress is no longer left out, but blamed changed Wikipedia data. The cause was the row 10 code change, which did not update `LIST_METHOD`. | A change made by MarketMind's own code should be reported as `method_changed`. | [my-questions/2026-12-26T11-18-11-268Z-find_competitors.json](my-questions/2026-12-26T11-18-11-268Z-find_competitors.json) | fixed in the working copy, not deployed: see note 11 |
 | 12 | 2026-12-26 (local run while fixing rows 9 and 11) | find_competitors `{"company_name":"Lufthansa"}`, working copy | other | minor | In one run where the ownership lookups failed (INCOMPLETE), Air Algérie took 10th place and Air France fell to 14th. The guess at the time ("country unknown") was wrong: see note 12. | A candidate's region should not depend on whether an unrelated lookup failed. | live run of the working copy, 2026-12-26 | fixed, not validated live: the query-service failure path has not been exercised on staging. See note 12. The fix was refined in 54f9058 (bug 1, deployed 2026-12-27) and is still not validated on that path |
+| 13 | 2026-12-27 16:35 UTC | find_competitors `{"company_name":"PepsiCo"}`, staging 55a1b6ab | missing-competitor | major | Only 3 companies were listed and `further_candidates` was empty. Kraft Heinz, Procter & Gamble, Mondelez, Nestlé and 11 more with weaker evidence appeared nowhere. Weaker candidates were shown only when fewer than 3 met the evidence rules, and Wikipedia's similar-articles search now returns Keurig Dr Pepper, which made 3. | A short list should still show the next candidates, rated by their evidence, rather than drop them. | answer saved in this conversation only (asked through the staging MCP connection) | fixed in 25609b3; confirmed on staging 2026-12-27 18:26: see "Later deployments (2026-12-27)" |
+| 14 (P-08) | 2026-12-27 18:26 UTC | find_competitors `{"company_name":"PepsiCo"}`, staging 56842591 | label | major | `further_candidates` went from 0 to 10, but the change report said `no_change` and that the method change "did not change this answer". The comparison looked at the list, the entries left out and the listed entries' classes only. | A change in further_candidates, with its ranks, confidence, evidence strength and ownership check, must be reported, and the verdict must tell a changed answer from a changed method. | answer saved in this conversation only | fixed on this branch in the commit after 25609b3, not deployed: see note 14 |
 
 ## Notes on rows 1–9 (2026-12-26)
 
@@ -51,6 +53,21 @@ The verification run asked 15 companies (Lufthansa, Tesco, Unilever, Toyota, Spo
 
 11. **Change blamed on Wikipedia.** *Cause:* `LIST_METHOD` is written by hand, and 04a292d changed the ownership rules without changing it. Nothing checked that it moved with the code. Separately, a change only in the entries left out was reported as `details_changed` even when the method had changed. *Fix:* `LIST_METHOD` is now "2026-12-26b ...". `compareSnapshots` reports `method_changed` whenever the method differs and anything changed, naming changed sources as a second cause. The history event's `nature` now comes from what changed. `tests/list-method.test.ts` keeps a fingerprint (in `tests/list-method.lock.json`) of `find-competitors.ts` and the modules it imports, ignoring comments, types and layout. It fails when that code changes until the change is recorded, either with a new `LIST_METHOD` or as unable to change any answer. The lock records which. Putting back the pre-04a292d `ownership.ts` makes it fail; a comment-only edit does not. esbuild, already installed through wrangler, is now declared as a dev dependency at the same version (0.28.2) for this test. *Tests:* `snapshot.test.ts` (row 11: method change with a simultaneous source change, for a details-only and a list change), `list-method.test.ts`. *Found on staging after the deploy (72edb44, 13:06):* when the method changed but the answer did not (Lufthansa), the new snapshot was not kept. The old method stayed in the store, and a later data change would have been blamed on the method. The snapshot is now kept whenever the method differs, and `no_change` says the method changed without affecting the answer (`snapshot.test.ts`, "keeps the new method").
 12. **Air Algérie counted as European when the query service failed.** *Cause:* Air Algérie's entry (Q406764) lists Algeria, preferred rank, and France, normal rank with an end time (checked on Wikidata, 2026-12-26). The query service reads only the best rank, so the European search does not find it. When one query-service request fails, the next ones go to Wikidata's search index for a minute, and the index keeps statements of every rank, without ranks or dates. Through the index, the European search matched Air Algérie on France, and every company that search returns was counted as European, with the 0.3 region bonus. Note 4's rule, that all of a candidate's countries must be in the region, applied to companies found through Wikipedia but not to this search. *Fix:* when the index answers, it now passes on each company's countries (`countriesOfAnyRank`), and a company from the European search counts as European only if all of them are in Europe. Nothing is dropped: Air Algérie stays a candidate, scored as from another region, as when the query service answers. `LIST_METHOD` is now "2026-12-26c ...". *Tests:* `ownership-shares.test.ts` (row 12: the regional search answered by the index; it fails without the fix) and `fallbacks.test.ts` (countries passed on). *Not validated live:* that needs the query service to fail during a run, and it has not yet. *Open limitation, deliberately not changed:* the search in the company's own country behaves the same way through the index (a company with an old German country matches Germany). Requiring all of a company's countries to match there could drop real rivals that have more than one current country, so it needs its own decision. *Lock widened:* the change was in `wikidata-search-index.ts`, which `find-competitors.ts` reaches only through `wikidata-industry.ts`, and the method lock followed direct imports only. `tests/list-method.test.ts` now follows every relative import, direct or not, leaving out only the modules that cannot change a list (snapshot, request scope, errors, tool result, citations). The lock now covers 26 files, among them `wikidata-search-index.ts`, `wikidata-entities.ts` and `http.ts`. New tests show that a code change in `wikidata-search-index.ts` changes the fingerprint and a comment does not.
+14. **further_candidates left out of change detection (P-08).**
+    - *Cause:* the stored answer (`ListSnapshot`) recorded the list, the entries left out and the listed entries' classes, but not `further_candidates`. A change that happened only after the list could not be seen, and `no_change` said the method change "did not change this answer" when it had.
+    - *Fix, in `snapshot.ts`:*
+      - Each answer now stores its `further_candidates`: rank, confidence, whether the evidence is weaker, whether ownership was checked, and the ownership role.
+      - The comparison reports `further_added`, `further_removed` (with where each one is now: listed, left out or no longer shown), `further_moved` and `further_changes` (confidence, evidence strength, ownership check, ownership role). The explanation names every such entry.
+      - The report now says separately whether the answer changed (`result_changed`) and whether the method changed (`method_changed`).
+      - The verdict for "the answer changed and the method changed" is renamed from `method_changed` to `changed_and_method_changed`. History events recorded before this keep the old name. A new method that leaves the answer the same is still `no_change`, now with `method_changed: true`.
+      - When the list itself changed, the explanation also names what changed besides it.
+      - If the earlier answer did not record `further_candidates`, the report says so instead of claiming they are the same.
+    - *Changed test expectations:* eight assertions in `snapshot.test.ts` expected the old verdict name `method_changed`, and now expect `changed_and_method_changed`. Nothing else in those tests changed.
+    - *Tests:*
+      - `snapshot.test.ts`, "further_candidates are compared too (P-08)": the PepsiCo case (3 listed both times, 0 then 10 after the list, new method), additions, removals, rank changes, evidence-strength changes, ownership-verification changes, the unchanged case, and an earlier answer without `further_candidates`. All 8 failed before the fix; the PepsiCo case got `no_change`, as on staging.
+      - `wikipedia.test.ts`: the same question answered twice through a store, with weaker candidates appearing after an unchanged list. It fails with `no_change` when `find-competitors.ts` does not record `further_candidates`.
+    - *Method lock:* `find-competitors.ts` now also writes `further` into the stored answer. That cannot change any list, so the lock records it as "code changed, recorded as unable to change any answer", and `LIST_METHOD` stays "2026-12-27b ...".
+    - *Not validated live, and not deployed.* The PepsiCo answer stored on staging at 18:26 did not record `further_candidates`, so the first PepsiCo answer after a deploy will say so. The one after that is the first real comparison.
 
 Other changes made on the way, each with tests:
 - Luxair was read as an airport. Only the part of a description that says what the company is now counts (`whatItIs`).
@@ -118,7 +135,7 @@ One question was asked, through the staging MCP connection rather than `ask.mjs`
 |---|---|---|---|---|
 | 09:40 | Lufthansa | 1e65e3ec | CONFLICTING (ITA) | `no_change`, against 2026-12-26 19:08, saying the method changed from 2026-12-26c to 2026-12-27a without changing the answer. This shows the 54f9058 code was answering. **Listed:** the same 10 as at 19:08, from Ryanair to Air France, with Air France "Based in Europe". **`further_candidates`:** the same 10, in the same order, as recorded at 11:18 on 2026-12-26, with Air Algérie 3rd (as at 19:08) and not "Based in Europe". **Routes:** `search_details.retrieval_routes` is present and names the query service for every step. No operation failed or was recovered through a fallback. **Ownership:** no candidate is `ownership_unknown`, which is right, because no lookup failed. Wikidata data was reused from storage (fetched 2026-12-26 11:13). |
 
-Found in this run (minor, not fixed): the explanation says data from "Wikidata: current countries of candidates placed by them" *changed*. That source is new in this version and was not in the 19:08 answer, so it was added, not changed. The verdict is right; only the wording is wrong.
+Found in this run (minor): the explanation says data from "Wikidata: current countries of candidates placed by them" *changed*. That source is new in this version and was not in the 19:08 answer, so it was added, not changed. The verdict is right; only the wording is wrong. Fixed in 2a36147 and confirmed on staging at 16:35: see the next section.
 
 What this run does not show:
 - None of the three fixes is validated live. Each needs a run on its failure path:
@@ -130,3 +147,42 @@ What this run does not show:
   - **Bug 5:** reading multi-word rivalry sentences.
   - **Bug 6:** STALE hiding CONFLICTING.
 - The home-country search still matches old countries through the search index (note 12).
+
+## Later deployments (2026-12-27)
+
+Two more deploys from this branch, to marketmind-mcp-staging only. Each was checked with one PepsiCo question through the staging MCP connection, so the answers are not saved in `my-questions/`.
+
+| Staging version | Commit | Deployed (UTC) | Deployed for |
+|---|---|---|---|
+| 55a1b6ab | 2a36147 | 16:34 | a source new in a version is named as new, not changed (found at 09:40, above) |
+| 56842591 | 25609b3 | 18:25 | weaker candidates shown after a list of fewer than 10 (row 13) |
+
+Both are listed by Cloudflare with the commit as their tag. 56842591 is the version now on staging.
+
+| Time (UTC) | Question | Version | State | Result |
+|---|---|---|---|---|
+| 16:35 | PepsiCo | 55a1b6ab | COMPLETE | `method_changed` against 2026-12-26 13:06, ending "Wikidata: current countries of candidates placed by them was not read for the last answer, so it is new, not changed." Only 2a36147 gives that wording, so the wording fix is confirmed. **Listed:** 3 only (Coca-Cola, Monster Beverage, Keurig Dr Pepper), with `further_candidates` empty: row 13. |
+| 18:26 | PepsiCo | 56842591 | COMPLETE | Method 2026-12-27b. **Listed:** the same 3. **`further_candidates`:** 10, all rated low and `weaker_evidence: true`: Kraft Heinz, Procter & Gamble, General Mills, Philip Morris International and Mondelez (ownership checked), then Nestlé, Altria, Clorox, McCormick and Unilever (not checked). PepsiCo's own brands are still left out with reasons. Row 13 confirmed. The change report said `no_change`: row 14 (P-08). |
+
+### Deploys from outside this branch
+
+Two deploys on 2026-12-27 did not come from this branch or from the session that made the deploys above. The evidence, all read without changing anything:
+
+- **Cloudflare:**
+  - Production (marketmind-mcp) moved from ea61957f (2026-12-19) to b704009f-b1cb-4ed1-aa9f-949265123a19, uploaded at 16:52:35 UTC with no tag and no message.
+  - Its configuration is the same as ea61957f: the same KV namespace, rate limit, compatibility date and `MARKETMIND_ENVIRONMENT: production`.
+  - Both versions were uploaded from the same Cloudflare account.
+- **Wrangler's own logs**, on the machine that deployed:
+  - **16:50:29 UTC, staging:** `wrangler deploy`, run in `D:\mcp server\marketmind-main-wt`. It uploaded marketmind-mcp-staging version 5bf924da. Staging therefore ran that code from 16:50 until 56842591 replaced it at 18:25.
+  - **16:52:29 UTC, production:** `wrangler deploy` with the production environment (it looked for `.env.production` files and deployed `marketmind-mcp`), run in the same folder. It uploaded b704009f and sent a `PATCH .../script-settings`, which this branch's staging deploys send too.
+  - Runs at 16:45, 16:49 and 16:51 UTC uploaded nothing.
+- **Git:**
+  - `D:\mcp server\marketmind-main-wt` is a worktree of this repository on `main`.
+  - Its newest commit, ad0f3d0 "Let sohamnarwade.com call the server from a browser for the public demo", changes `src/index.ts` only. It was committed at 16:55:27 UTC, 3 minutes after the production upload.
+  - ad0f3d0 is not pushed: `origin/main` is still 5fc5c3d.
+  - Its message names Claude as co-author.
+- **Claude Code:** a session in another local project (`OpenMontage-main`) mentions that worktree, `deploy:production`, b704009f, 5bf924da and ad0f3d0. Its conversation was not read.
+
+What this shows: production most likely runs `main` with the change that became ad0f3d0, deployed from a Claude Code session in another project for the public demo (the untracked `website-demo/` folder here appeared at the same time). What it does not show: whether that deploy was approved, and whether the uploaded code is exactly ad0f3d0, since it was uploaded before the commit. Nothing was changed in response: production, its configuration, the worktree and `website-demo/` were left as they were.
+
+Since 18:25, staging no longer has that browser-access change, because 56842591 was built from this branch, which does not contain ad0f3d0.

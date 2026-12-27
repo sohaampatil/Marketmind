@@ -68,6 +68,24 @@ export interface ListSnapshot {
    * Wikidata's data did not change. Missing in older snapshots.
    */
   routes?: Record<string, RouteRecord>;
+  /**
+   * The candidates shown after the list, in order, as the answer gives them. A change here is a change in the answer even
+   * when the list is the same: on 2026-12-27 PepsiCo's further_candidates went from 0 to 10 and the report said
+   * no_change (P-08). Missing in older snapshots.
+   */
+  further?: FurtherRecord[];
+}
+
+/** One entry of further_candidates: its place in the answer, and how strong its evidence and its ownership check are. */
+export interface FurtherRecord {
+  id: string;
+  name: string;
+  rank: number;
+  confidence: string;
+  weaker_evidence: boolean;
+  ownership_checked: boolean;
+  /** Its ownership role, or null if ownership was not checked. */
+  ownership: string | null;
 }
 
 /** The route that answered one step, such as "search: search_api; descriptions: search_index", and the sources it feeds. */
@@ -77,14 +95,19 @@ export interface RouteRecord {
 }
 
 /**
- * details_changed: the list is the same, in the same order, but the entries left out, their reasons, or how a listed
- * entry is classified changed.
+ * details_changed: the list is the same, in the same order, but the entries left out, their reasons, how a listed
+ * entry is classified, or the further_candidates changed.
  */
 /**
  * route_changed: the list or its details changed, and every source whose data differs was read by another route than
  * last time, so the change may come from the route and not from the data (bug 3).
  */
-export type Verdict = "first_answer" | "no_change" | "details_changed" | "source_changed" | "route_changed" | "method_changed" | "unexplained_change" | "not_comparable";
+/**
+ * changed_and_method_changed: the answer changed (the list or its details), and MarketMind's method changed since the
+ * last answer, so the change may come from the method. A method change that leaves the answer the same is no_change,
+ * with method_changed: true. method_changed is the name older history events use for the same thing (P-08).
+ */
+export type Verdict = "first_answer" | "no_change" | "details_changed" | "source_changed" | "route_changed" | "changed_and_method_changed" | "method_changed" | "unexplained_change" | "not_comparable";
 
 export interface ChangeReport {
   verdict: Verdict;
@@ -108,12 +131,33 @@ export interface ChangeReport {
   exclusion_reasons_changed: { name: string; wikidata_id: string; before: string; after: string }[];
   /** Listed entries whose confidence, relationship or ownership role changed. */
   classification_changes: { name: string; wikidata_id: string; field: string; before: string | null; after: string | null }[];
+  /** Entries in further_candidates now that were not there last time, with their place and evidence (P-08). */
+  further_added: { name: string; wikidata_id: string; rank: number; confidence: string; weaker_evidence: boolean; ownership_checked: boolean }[];
+  /** Entries in further_candidates last time that are not there now, and where each one is now. */
+  further_removed: { name: string; wikidata_id: string; previous_rank: number; now: "listed" | "left_out" | "not_shown" }[];
+  /** Entries in further_candidates both times, at another place. */
+  further_moved: { name: string; wikidata_id: string; previous_rank: number; rank: number }[];
+  /** Entries in further_candidates both times whose confidence, evidence strength or ownership check changed. */
+  further_changes: { name: string; wikidata_id: string; field: "confidence" | "weaker_evidence" | "ownership_checked" | "ownership"; before: string | boolean | null; after: string | boolean | null }[];
+  /** True if the answer itself changed: the list, the entries left out, a classification or further_candidates. */
+  result_changed: boolean;
+  /** True if MarketMind's method for building the list changed since the last answer, whether or not the answer did. */
+  method_changed: boolean;
 }
+
+/** The parts of a report that describe the answer besides the list itself. */
+type DetailFields = "exclusions_added" | "exclusions_removed" | "exclusion_reasons_changed" | "classification_changes" | "further_added" | "further_removed" | "further_moved" | "further_changes";
 
 const empty = (verdict: Verdict, explanation: string, previous: ListSnapshot | null, duplicates: string[]): ChangeReport => ({
   verdict,
   explanation,
   previous_answer_at: previous?.answered_at ?? null,
+  further_added: [],
+  further_removed: [],
+  further_moved: [],
+  further_changes: [],
+  result_changed: false,
+  method_changed: false,
   entries_added: [],
   entries_removed: [],
   entries_moved: [],
@@ -127,8 +171,30 @@ const empty = (verdict: Verdict, explanation: string, previous: ListSnapshot | n
   classification_changes: [],
 });
 
-/** What changed in the entries left out and in how listed entries are classified. Empty if the earlier answer did not record them. Pure. */
-export function compareDetails(previous: ListSnapshot, current: ListSnapshot): Pick<ChangeReport, "exclusions_added" | "exclusions_removed" | "exclusion_reasons_changed" | "classification_changes"> {
+/** What changed in further_candidates. Empty if either answer did not record them. Pure. */
+export function compareFurther(previous: ListSnapshot, current: ListSnapshot): Pick<ChangeReport, "further_added" | "further_removed" | "further_moved" | "further_changes"> {
+  if (!previous.further || !current.further) return { further_added: [], further_removed: [], further_moved: [], further_changes: [] };
+  const before = new Map(previous.further.map((entry) => [entry.id, entry]));
+  const after = new Map(current.further.map((entry) => [entry.id, entry]));
+  const fields = ["confidence", "weaker_evidence", "ownership_checked", "ownership"] as const;
+  const whereNow = (id: string) => (current.result.some((entry) => entry.id === id) ? "listed" : current.excluded?.some((entry) => entry.id === id) ? "left_out" : "not_shown");
+  return {
+    further_added: current.further.filter(({ id }) => !before.has(id)).map(({ id, name, rank, confidence, weaker_evidence, ownership_checked }) => ({ name, wikidata_id: id, rank, confidence, weaker_evidence, ownership_checked })),
+    further_removed: previous.further.filter(({ id }) => !after.has(id)).map(({ id, name, rank }) => ({ name, wikidata_id: id, previous_rank: rank, now: whereNow(id) })),
+    further_moved: current.further.flatMap(({ id, name, rank }) => {
+      const was = before.get(id);
+      return was && was.rank !== rank ? [{ name, wikidata_id: id, previous_rank: was.rank, rank }] : [];
+    }),
+    further_changes: current.further.flatMap((now) => {
+      const was = before.get(now.id);
+      return was ? fields.filter((field) => was[field] !== now[field]).map((field) => ({ name: now.name, wikidata_id: now.id, field, before: was[field], after: now[field] })) : [];
+    }),
+  };
+}
+
+/** What changed in the entries left out, in how listed entries are classified, and in further_candidates. Empty where the earlier answer did not record them. Pure. */
+export function compareDetails(previous: ListSnapshot, current: ListSnapshot): Pick<ChangeReport, DetailFields> {
+  const further = compareFurther(previous, current);
   const before = new Map((previous.excluded ?? []).map((entry) => [entry.id, entry]));
   const after = new Map((current.excluded ?? []).map((entry) => [entry.id, entry]));
   const canCompareExclusions = previous.excluded !== undefined && current.excluded !== undefined;
@@ -139,8 +205,9 @@ export function compareDetails(previous: ListSnapshot, current: ListSnapshot): P
         return Object.keys({ ...was, ...now }).sort().filter((field) => (was[field] ?? null) !== (now[field] ?? null)).map((field) => ({ name, wikidata_id: id, field, before: was[field] ?? null, after: now[field] ?? null }));
       })
     : [];
-  if (!canCompareExclusions) return { exclusions_added: [], exclusions_removed: [], exclusion_reasons_changed: [], classification_changes };
+  if (!canCompareExclusions) return { exclusions_added: [], exclusions_removed: [], exclusion_reasons_changed: [], classification_changes, ...further };
   return {
+    ...further,
     exclusions_added: [...after.values()].filter(({ id }) => !before.has(id)).map(({ id, name, reason }) => ({ name, wikidata_id: id, reason })),
     exclusions_removed: [...before.values()].filter(({ id }) => !after.has(id)).map(({ id, name, reason }) => ({ name, wikidata_id: id, previous_reason: reason })),
     exclusion_reasons_changed: [...after.values()].flatMap(({ id, name, reason }) => {
@@ -151,17 +218,23 @@ export function compareDetails(previous: ListSnapshot, current: ListSnapshot): P
   };
 }
 
-const detailCount = (report: Pick<ChangeReport, "exclusions_added" | "exclusions_removed" | "exclusion_reasons_changed" | "classification_changes">) =>
-  report.exclusions_added.length + report.exclusions_removed.length + report.exclusion_reasons_changed.length + report.classification_changes.length;
+const detailCount = (report: Pick<ChangeReport, DetailFields>) =>
+  report.exclusions_added.length + report.exclusions_removed.length + report.exclusion_reasons_changed.length + report.classification_changes.length +
+  report.further_added.length + report.further_removed.length + report.further_moved.length + report.further_changes.length;
 
 /** One sentence that names what changed besides the list. */
-function describeDetails(report: Pick<ChangeReport, "exclusions_added" | "exclusions_removed" | "exclusion_reasons_changed" | "classification_changes">): string {
+function describeDetails(report: Pick<ChangeReport, DetailFields>): string {
   const names = (items: { name: string }[]) => items.map(({ name }) => name).join(", ");
+  const where = { listed: "now listed", left_out: "now left out", not_shown: "no longer shown" } as const;
   return [
     report.exclusions_added.length > 0 ? `now left out: ${names(report.exclusions_added)}` : "",
     report.exclusions_removed.length > 0 ? `no longer left out: ${names(report.exclusions_removed)}` : "",
     report.exclusion_reasons_changed.length > 0 ? `left out for another reason: ${names(report.exclusion_reasons_changed)}` : "",
     report.classification_changes.length > 0 ? `classified differently: ${[...new Set(report.classification_changes.map(({ name }) => name))].join(", ")}` : "",
+    report.further_added.length > 0 ? `now in further_candidates: ${names(report.further_added)}` : "",
+    report.further_removed.length > 0 ? `no longer in further_candidates: ${report.further_removed.map(({ name, now }) => `${name} (${where[now]})`).join(", ")}` : "",
+    report.further_moved.length > 0 ? `moved in further_candidates: ${names(report.further_moved)}` : "",
+    report.further_changes.length > 0 ? `changed in further_candidates: ${[...new Set(report.further_changes.map(({ name }) => name))].join(", ")} (confidence, evidence strength or ownership check)` : "",
   ].filter(Boolean).join("; ");
 }
 
@@ -234,6 +307,13 @@ export function compareSnapshots(previous: ListSnapshot | null, current: ListSna
   const listChanged = added.length + removed.length + moved.length > 0;
   const unrecorded = previous.excluded === undefined ? " The earlier answer did not record the entries left out, so they could not be compared." : "";
   const methodChanged = (previous.method ?? null) !== (current.method ?? null);
+  // The answer changed if the list did, or anything shown with it: left out, classified, or in further_candidates (P-08).
+  const resultChanged = listChanged || detailCount(details) > 0;
+  const furtherUnrecorded = previous.further === undefined && current.further !== undefined ? " The earlier answer did not record further_candidates, so they could not be compared." : "";
+  // When the list itself changed, what changed besides it is named too: a candidate may have moved between the list,
+  // left_out and further_candidates. When only the details changed, the explanation already names them.
+  const besides = listChanged && detailCount(details) > 0 ? ` Besides the list, ${describeDetails(details)}.` : "";
+  const done = (verdict: Verdict, explanation: string): ChangeReport => ({ ...report, verdict, explanation: explanation + besides + furtherUnrecorded, result_changed: resultChanged, method_changed: methodChanged });
   // A source read by another route may differ without its data having changed (bug 3). Sources read the same way both
   // times are still blamed on their data; those read another way are put down to the route.
   const routeChanges = compareRoutes(previous, current);
@@ -247,31 +327,31 @@ export function compareSnapshots(previous: ListSnapshot | null, current: ListSna
   // 2026-12-26 because of a code change, while Wikipedia's data also changed, and the report blamed Wikipedia.
   const alsoData = dataChanged.length > 0 ? sourcesText(dataChanged, previous, current, (list) => ` Data from ${list} also changed.`) : "";
   if (!listChanged && detailCount(details) > 0 && methodChanged) {
-    return { ...report, verdict: "method_changed", explanation: `The list is the same as last time, but ${describeDetails(details)}. MarketMind's method for building this list changed since the last answer (from ${previous.method ?? "an earlier version"} to ${current.method ?? "an unnamed version"}), so the change may come from that.${alsoData}${routes}` };
+    return done("changed_and_method_changed", `The list is the same as last time, but ${describeDetails(details)}. MarketMind's method for building this list changed since the last answer (from ${previous.method ?? "an earlier version"} to ${current.method ?? "an unnamed version"}), so the change may come from that.${alsoData}${routes}`);
   }
   if (!listChanged && detailCount(details) > 0) {
     if (dataChanged.length === 0 && routeChanged.length > 0) {
-      return { ...report, verdict: "route_changed", explanation: `The list is the same as last time, but ${describeDetails(details)}.${routes}` };
+      return done("route_changed", `The list is the same as last time, but ${describeDetails(details)}.${routes}`);
     }
     const cause = dataChanged.length > 0 ? `${sourcesText(dataChanged, previous, current, (list) => ` Data from ${list} changed.`)}${routes}${noRoutes}` : " Every source gave the same data, so this should not happen; please report it.";
-    return { ...report, verdict: "details_changed", explanation: `The list is the same as last time, but ${describeDetails(details)}.${cause}` };
+    return done("details_changed", `The list is the same as last time, but ${describeDetails(details)}.${cause}`);
   }
   if (!listChanged) {
-    const method = methodChanged ? ` MarketMind's method changed (from ${previous.method ?? "an earlier version"} to ${current.method ?? "an unnamed version"}), but that did not change this answer.` : "";
+    const method = methodChanged ? ` MarketMind's method changed (from ${previous.method ?? "an earlier version"} to ${current.method ?? "an unnamed version"})${furtherUnrecorded ? ", and the list and the entries left out are the same" : ", but that did not change this answer"}.` : "";
     const sameList = (names: string[]) => sourcesText(names, previous, current, (list) => `The list is the same as last time, although data from ${list} changed.`, "The list is the same as last time.");
     const sources = dataChanged.length > 0 ? sameList(dataChanged) : routeChanged.length > 0 ? "The list is the same as last time." : changedSources.length > 0 ? sameList(changedSources) : routeChanges.length > 0 ? "The list and every source's data are the same as last time." : "The list and every source are the same as last time.";
-    return { ...report, verdict: "no_change", explanation: sources + method + routes + unrecorded };
+    return done("no_change", sources + method + routes + unrecorded);
   }
   if (methodChanged) {
-    return { ...report, verdict: "method_changed", explanation: `MarketMind's method for building this list changed since the last answer (from ${previous.method ?? "an earlier version"} to ${current.method ?? "an unnamed version"}), so the change may come from that.${alsoData}${routes}` };
+    return done("changed_and_method_changed", `MarketMind's method for building this list changed since the last answer (from ${previous.method ?? "an earlier version"} to ${current.method ?? "an unnamed version"}), so the change may come from that.${alsoData}${routes}`);
   }
   if (dataChanged.length > 0) {
-    return { ...report, verdict: "source_changed", explanation: `${sourcesText(dataChanged, previous, current, (list) => `The list changed because data from ${list} changed since the last answer.`, "The list changed, and it was built from other sources than last time.")} signal_changes shows how that moved each entry.${routes}${noRoutes}` };
+    return done("source_changed", `${sourcesText(dataChanged, previous, current, (list) => `The list changed because data from ${list} changed since the last answer.`, "The list changed, and it was built from other sources than last time.")} signal_changes shows how that moved each entry.${routes}${noRoutes}`);
   }
   if (routeChanged.length > 0) {
-    return { ...report, verdict: "route_changed", explanation: `The list changed, and every source whose data differs was read by another route than last time.${routes}` };
+    return done("route_changed", `The list changed, and every source whose data differs was read by another route than last time.${routes}`);
   }
-  return { ...report, verdict: "unexplained_change", explanation: `The list changed although every source gave the same data.${routes} This should not happen; please report it.` };
+  return done("unexplained_change", `The list changed although every source gave the same data.${routes} This should not happen; please report it.`);
 }
 
 /**
@@ -299,7 +379,8 @@ export interface ChangeEvent {
   /** Steps read by another route than last time. Missing in events recorded before routes were compared. */
   route_changes?: ChangeReport["route_changes"];
   /** Changes in the entries left out and in classifications. Missing in events recorded before they were compared. */
-  details?: Pick<ChangeReport, "exclusions_added" | "exclusions_removed" | "exclusion_reasons_changed" | "classification_changes">;
+  /** The further_candidates changes are missing in events recorded before P-08. */
+  details?: Pick<ChangeReport, "exclusions_added" | "exclusions_removed" | "exclusion_reasons_changed" | "classification_changes"> & Partial<Pick<ChangeReport, "further_added" | "further_removed" | "further_moved" | "further_changes">>;
 }
 
 /** Builds the history entry for a comparison, or null if nothing changed. Pure. */
@@ -325,7 +406,7 @@ export function changeEvent(previous: ListSnapshot, current: ListSnapshot, repor
     ],
     evidence: report.signal_changes,
     route_changes: report.route_changes,
-    details: { exclusions_added: report.exclusions_added, exclusions_removed: report.exclusions_removed, exclusion_reasons_changed: report.exclusion_reasons_changed, classification_changes: report.classification_changes },
+    details: { exclusions_added: report.exclusions_added, exclusions_removed: report.exclusions_removed, exclusion_reasons_changed: report.exclusion_reasons_changed, classification_changes: report.classification_changes, further_added: report.further_added, further_removed: report.further_removed, further_moved: report.further_moved, further_changes: report.further_changes },
   };
 }
 

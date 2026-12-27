@@ -6,6 +6,8 @@ import { analyseCompany } from "../src/tools/analyse-company";
 import { findCompetitors, industryFromDescription } from "../src/tools/find-competitors";
 import type { EvidenceCompleteness } from "../src/utils/completeness";
 import { runTool } from "../src/utils/tool-result";
+import { withStore } from "../src/utils/store";
+import type { ChangeReport } from "../src/research/snapshot";
 
 // These tests use made-up replies, so they are fast and never contact the real services.
 const fetchMock = vi.fn<typeof fetch>();
@@ -529,6 +531,49 @@ describe("find_competitors: weaker candidates beyond the five listed (row 9)", (
     expect(result.further_candidates?.every(({ confidence, weaker_evidence }) => confidence === "low" && weaker_evidence === true)).toBe(true);
     expect(result.further_candidates?.map(({ rank }) => rank)).toEqual([4, 5, 6, 7, 8, 9]);
     expect(result.search_details?.candidate_counts).toMatchObject({ met_evidence_rules: 3, checked_with_weaker_evidence: 6, listed: 3, further_shown: 6, further_not_shown: 0 });
+  });
+
+  // P-08, end to end: the same question answered twice through the store, with the list the same and weaker candidates
+  // appearing after it the second time. The change report must name them instead of saying no_change.
+  it("reports further_candidates that appear after an unchanged list, through the stored answer (P-08)", async () => {
+    const strong = makers.slice(0, 3);
+    const weak = makers.slice(3);
+    const values = new Map<string, string>();
+    const kv = { get: async (key: string) => values.get(key) ?? null, put: async (key: string, value: string) => void values.set(key, value) };
+    const askStored = async () => {
+      const pending: Promise<unknown>[] = [];
+      const result = await withStore({ kv, waitUntil: (task) => void pending.push(task) }, () => findCompetitors({ company_name: "Acme" }));
+      await Promise.all(pending);
+      return result as typeof result & { changes_since_previous_answer: ChangeReport };
+    };
+    const world = (companies: typeof makers) =>
+      mockServices({
+        names: [{ id: "Q1", label: "Acme Foods" }],
+        facts: [link("Q1", "P31", "Q50", "public company"), link("Q1", "P452", "Q70", "snack food"), link("Q1", "P17", "Q30", "United States")],
+        companies: companies.map(({ id, name }) => inIndustry(id, name, 90 - makers.findIndex((maker) => maker.id === id))),
+        articles: {
+          Q1: "Acme Foods is an American company that makes potato chips.",
+          ...Object.fromEntries(strong.map(({ id, name }) => [id, `${name} is an American company that makes potato chips.`])),
+          ...Object.fromEntries(weak.map(({ id }) => [id, "It is a company."])),
+        },
+        linked: companies.map(({ id }) => id),
+      });
+    world(strong);
+    const first = await askStored();
+    expect(first.further_candidates).toEqual([]);
+    clearWikidataCache();
+    clearIndustryCache();
+    clearWikipediaCache();
+    for (const key of [...values.keys()]) if (key.startsWith("wikidata:")) values.delete(key);
+    world(makers);
+    const second = await askStored();
+    expect(second.potential_competitors.map(({ name }) => name)).toEqual(first.potential_competitors.map(({ name }) => name));
+    const report = second.changes_since_previous_answer;
+    expect(report.verdict).not.toBe("no_change");
+    expect(report).toMatchObject({ result_changed: true, method_changed: false, entries_added: [], entries_removed: [] });
+    expect(report.further_added.map(({ name }) => name)).toEqual(weak.map(({ name }) => name));
+    expect(report.further_added.every(({ weaker_evidence }) => weaker_evidence)).toBe(true);
+    for (const { name } of weak) expect(report.explanation).toContain(name);
   });
 
   it("still shows no weaker candidates once the list is full", async () => {

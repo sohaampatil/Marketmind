@@ -57,7 +57,7 @@ const MAX_COMPETITORS = 10;
 export { RANKING_METHOD };
 /**
  * The version of the method that builds the list, kept with each answer, so that a change caused by MarketMind is
- * reported as method_changed and not blamed on a source. Change it whenever a change to the code could change the
+ * reported as changed_and_method_changed and not blamed on a source. Change it whenever a change to the code could change the
  * list, the entries left out or their reasons, or a classification. tests/list-method.test.ts fails when that code
  * changes, until the change is either recorded here or recorded there as unable to change any answer.
  */
@@ -947,6 +947,16 @@ export async function findCompetitors({ company_name, industry, country }: Input
     signals: Object.fromEntries(explained.map((candidate) => [candidate.id, signalsOf(candidate)])),
     excluded: leftOut.map(({ wikidata_id, name, reason }) => ({ id: wikidata_id ?? "", name, reason })),
     classes: Object.fromEntries(listed.map((candidate) => [candidate.id, { confidence: confidence(candidate), relationship: candidate.stated ? "stated_competitor" : "potential_competitor", ownership: ownershipOf(candidate.id)?.role ?? null }])),
+    // As further_candidates shows them, so that a change after the list is reported too (P-08).
+    further: further.map((candidate, index) => ({
+      id: candidate.id,
+      name: candidate.name,
+      rank: listed.length + index + 1,
+      confidence: confidence(candidate),
+      weaker_evidence: isWeaker(candidate),
+      ownership_checked: ownershipChecked(candidate),
+      ownership: ownershipChecked(candidate) ? (ownershipOf(candidate.id)?.role ?? null) : null,
+    })),
   };
   const isComparable = sourcesFailed.length === 0 && sourceFailures().length === 0 && staleUses().length === 0;
   const changes = await compareWithPrevious(`find_competitors\n${company.id}\n${industry?.toLowerCase() ?? ""}\n${countryCode ?? ""}`, snapshot, isComparable);

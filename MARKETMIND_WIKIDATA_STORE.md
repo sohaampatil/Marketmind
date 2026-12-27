@@ -194,13 +194,14 @@ Matutano is no longer among PepsiCo's candidates today. That is a source change 
 
 [src/research/snapshot.ts](src/research/snapshot.ts) keeps, per question, up to 20 change events in KV for 180 days. It writes only when a list changes, so an unchanged answer costs no write and no extra request. Each event holds:
 - the detection time and the previous answer's time;
-- the nature of the change: list changed or sources changed;
-- a verdict: source_changed, unexplained_change, or method_changed (MarketMind's own list method changed, for example by adding ownership chains);
+- the nature of the change: list changed, details changed (left out, classifications or further_candidates), or sources changed;
+- a verdict: source_changed, details_changed, route_changed, unexplained_change, or changed_and_method_changed (the answer changed and MarketMind's own list method changed, for example by adding ownership chains; events recorded before P-08 call this method_changed);
+- the changes in further_candidates: entries added, removed (and whether each is now listed, left out or not shown), moved, or with another confidence, evidence strength or ownership check;
 - for each source: its URL, fetch time, fingerprint and item count, before and after;
 - the entities added, removed or moved, with their previous and current rank;
 - the changed ranking signals, as evidence.
 
-The answer shows `history.changes_kept` and the latest 5 events. Tested in `tests/snapshot.test.ts`.
+The answer shows `history.changes_kept` and the latest 5 events. Its change report also says separately whether the answer changed (`result_changed`) and whether the method changed (`method_changed`): a new method that leaves the answer the same is `no_change` with `method_changed: true`. Tested in `tests/snapshot.test.ts`.
 
 ### 5. Country codes
 
