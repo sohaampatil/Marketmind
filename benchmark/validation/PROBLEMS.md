@@ -31,7 +31,7 @@ Add one row for each problem you meet while using staging. Short notes are fine.
 | 9 | 2026-12-26 (found in the before/after comparison) | find_competitors `{"company_name":"PepsiCo"}`, local | other | minor | When the list falls back to low-rated candidates, only 5 are shown. A sixth, such as Mondelez (3.996 against a cut of 4.006), appears nowhere in the answer. The code before these changes behaves the same. | Every candidate that was checked should be listed, in further_candidates, or in left_out. | live run of the working copy, 2026-12-26 | fixed in the working copy, not deployed: see note 9 |
 | 10 | 2026-12-26 11:13 UTC | find_competitors `{"company_name":"Lufthansa"}`, staging 5c6ffc02 | wrong-competitor | major | SunExpress was left out as Lufthansa's subsidiary. The row 8 fix let its parent, Lufthansa Group, confirm the subsidiary statement, although its own entry records Lufthansa's share as 49% (Turkish Airlines 49.9996%). | It is a joint venture of Lufthansa and Turkish Airlines, not a Lufthansa subsidiary. | [my-questions/2026-12-26T11-13-35-437Z-find_competitors.json](my-questions/2026-12-26T11-13-35-437Z-find_competitors.json) | fixed in 04a292d; confirmed on staging 2026-12-26 11:18: see Staging validation |
 | 11 | 2026-12-26 11:18 UTC | find_competitors `{"company_name":"Lufthansa"}`, staging 9a5ae9dc | label | minor | The change report correctly found that SunExpress is no longer left out, but blamed changed Wikipedia data. The cause was the row 10 code change, which did not update `LIST_METHOD`. | A change made by MarketMind's own code should be reported as `method_changed`. | [my-questions/2026-12-26T11-18-11-268Z-find_competitors.json](my-questions/2026-12-26T11-18-11-268Z-find_competitors.json) | fixed in the working copy, not deployed: see note 11 |
-| 12 | 2026-12-26 (local run while fixing rows 9 and 11) | find_competitors `{"company_name":"Lufthansa"}`, working copy | other | minor | In one run where the ownership lookups failed (INCOMPLETE), Air Algérie took 10th place and Air France fell to 14th. The guess at the time ("country unknown") was wrong: see note 12. | A candidate's region should not depend on whether an unrelated lookup failed. | live run of the working copy, 2026-12-26 | fixed, not validated live: the query-service failure path has not been exercised on staging. See note 12 |
+| 12 | 2026-12-26 (local run while fixing rows 9 and 11) | find_competitors `{"company_name":"Lufthansa"}`, working copy | other | minor | In one run where the ownership lookups failed (INCOMPLETE), Air Algérie took 10th place and Air France fell to 14th. The guess at the time ("country unknown") was wrong: see note 12. | A candidate's region should not depend on whether an unrelated lookup failed. | live run of the working copy, 2026-12-26 | fixed, not validated live: the query-service failure path has not been exercised on staging. See note 12. The fix was refined in 54f9058 (bug 1, deployed 2026-12-27) and is still not validated on that path |
 
 ## Notes on rows 1–9 (2026-12-26)
 
@@ -99,3 +99,34 @@ What these runs do not show:
 - Row 12 is not validated live. No request in these runs fell back to Wikidata's search index, so the failure path that row 12 is about was not exercised. The 19:08 run shows only that the change did not alter an answer when the query service works.
 - The home-country search still matches old countries through the search index (note 12). It is an open limitation, deliberately not changed.
 - Defects 4 and 6 are still partly fixed, and defect 7 did not recur, so its cause is still unconfirmed.
+- Three bugs found in the review of PR #1 were open at these versions. They were fixed later: see the next section.
+
+## Staging deployment (2026-12-27, version 1e65e3ec, commit 54f9058)
+
+Commit 54f9058 fixes three bugs found in the review of PR #1:
+- **Bug 1:** the row 12 fix lost the region of a European company with an ended country outside Europe, such as Czech Airlines with the old Czechoslovakia. Such companies now have their current countries read once.
+- **Bug 2:** a failed ownership lookup was reported as `independent_company`. It is now `ownership_unknown`, and the company stays listed.
+- **Bug 3:** a switch of route was reported as a change in Wikidata's data. Routes are now recorded, and a new verdict, `route_changed`, reports a switch.
+
+`LIST_METHOD` is "2026-12-27a ...". Before the deploy, the unit suite passed (25 files, 388 tests) and `tsc --noEmit` passed. The new tests failed on the code before the fix.
+
+Deployed to marketmind-mcp-staging only, at 09:39 UTC. Cloudflare lists version 1e65e3ec-77c8-49dd-8915-9f0a8126d0e0 with tag 54f9058, serving 100%. Production (marketmind-mcp) stayed at ea61957f, deployed 2026-12-19. The staging `status` tool reports `environment: staging`, but it does not show the commit.
+
+One question was asked, through the staging MCP connection rather than `ask.mjs`, so its answer is not saved in `my-questions/`:
+
+| Time (UTC) | Question | Version | State | Result |
+|---|---|---|---|---|
+| 09:40 | Lufthansa | 1e65e3ec | CONFLICTING (ITA) | `no_change`, against 2026-12-26 19:08, saying the method changed from 2026-12-26c to 2026-12-27a without changing the answer. This shows the 54f9058 code was answering. **Listed:** the same 10 as at 19:08, from Ryanair to Air France, with Air France "Based in Europe". **`further_candidates`:** the same 10, in the same order, as recorded at 11:18 on 2026-12-26, with Air Algérie 3rd (as at 19:08) and not "Based in Europe". **Routes:** `search_details.retrieval_routes` is present and names the query service for every step. No operation failed or was recovered through a fallback. **Ownership:** no candidate is `ownership_unknown`, which is right, because no lookup failed. Wikidata data was reused from storage (fetched 2026-12-26 11:13). |
+
+Found in this run (minor, not fixed): the explanation says data from "Wikidata: current countries of candidates placed by them" *changed*. That source is new in this version and was not in the 19:08 answer, so it was added, not changed. The verdict is right; only the wording is wrong.
+
+What this run does not show:
+- None of the three fixes is validated live. Each needs a run on its failure path:
+  - **Bug 1** and **row 12:** the category search or the traits falling back to Wikidata's search index.
+  - **Bug 2:** an ownership lookup failing.
+  - **Bug 3:** two stored answers to the same question given by different routes. The 19:08 answer did not record its routes, so this comparison could not test that.
+- Bugs 4, 5 and 6 from the same review are not changed:
+  - **Bug 4:** stale tagging of cached data.
+  - **Bug 5:** reading multi-word rivalry sentences.
+  - **Bug 6:** STALE hiding CONFLICTING.
+- The home-country search still matches old countries through the search index (note 12).
