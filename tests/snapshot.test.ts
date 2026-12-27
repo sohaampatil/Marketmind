@@ -223,6 +223,94 @@ describe("changes outside the list itself (defect 2)", () => {
     expect(compareSnapshots({ ...before, method: "m" }, { ...after, method: "m" }, true).verdict).toBe("details_changed");
   });
 
+  describe("a change of route is told apart from a change in the data and in the method (bug 3)", () => {
+    const CATEGORY = "Wikidata: category search";
+    const SIMILAR = "Wikipedia: similar articles";
+    const queryRoute = { route: "search: search_api; descriptions: query_service", sources: [CATEGORY] };
+    const indexRoute = { route: "search: search_api; descriptions: search_index", sources: [CATEGORY] };
+    /** A list and its sources, read by the given route for the regional search, with the given method. */
+    const answer = (order: string[], prints: { category: string; similar: string }, regional: typeof queryRoute, method = "m1"): ListSnapshot => ({
+      answered_at: "2026-12-27T10:00:00.000Z",
+      method,
+      sources: { [SIMILAR]: source(SIMILAR, prints.similar), [CATEGORY]: source(CATEGORY, prints.category) },
+      result: order.map((id) => ({ id, name: `Company ${id}` })),
+      signals: {},
+      excluded: [],
+      classes: {},
+      routes: { "category search: rest of region": regional },
+    });
+
+    it("1. names a change of route as the likely cause, not a change in Wikidata's data", () => {
+      const before = answer(["Q1", "Q2"], { category: "c1", similar: "s1" }, queryRoute);
+      const after = answer(["Q1", "Q3"], { category: "c2", similar: "s1" }, indexRoute);
+      const report = compareSnapshots(before, after, true);
+      expect(report.verdict).toBe("route_changed");
+      expect(report.route_changes).toEqual([{ step: "category search: rest of region", before: queryRoute.route, after: indexRoute.route, sources: [CATEGORY] }]);
+      expect(report.changed_sources).toEqual([CATEGORY]);
+      expect(report.explanation).toContain("read by another route");
+      expect(report.explanation).not.toMatch(/because data from .* changed/);
+      expect(changeEvent(before, after, report)).toMatchObject({ verdict: "route_changed", route_changes: report.route_changes });
+    });
+
+    it("2. a change in the data, read by the same route both times, is a source change", () => {
+      const report = compareSnapshots(answer(["Q1", "Q2"], { category: "c1", similar: "s1" }, indexRoute), answer(["Q1", "Q3"], { category: "c2", similar: "s1" }, indexRoute), true);
+      expect(report.verdict).toBe("source_changed");
+      expect(report.route_changes).toEqual([]);
+      expect(report.explanation).not.toContain("route");
+    });
+
+    it("3. a change of method, with the same routes, is a method change and says nothing of routes", () => {
+      const report = compareSnapshots(answer(["Q1", "Q2"], { category: "c1", similar: "s1" }, queryRoute, "m1"), answer(["Q1", "Q3"], { category: "c1", similar: "s1" }, queryRoute, "m2"), true);
+      expect(report.verdict).toBe("method_changed");
+      expect(report.route_changes).toEqual([]);
+      expect(report.explanation).not.toContain("route");
+    });
+
+    it("4. simultaneous changes: each cause is named, and data read the same way is still blamed on its source", () => {
+      // Method, route and Wikipedia's data all changed: the method comes first, and the other two are named.
+      const all = compareSnapshots(answer(["Q1", "Q2"], { category: "c1", similar: "s1" }, queryRoute, "m1"), answer(["Q1", "Q3"], { category: "c2", similar: "s2" }, indexRoute, "m2"), true);
+      expect(all.verdict).toBe("method_changed");
+      expect(all.route_changes).toHaveLength(1);
+      expect(all.explanation).toContain("read by another route");
+      expect(all.explanation).toContain(SIMILAR);
+      // Route and Wikipedia's data changed, the method did not: Wikipedia was read the same way, so it is a source change,
+      // and the category search's difference is put down to its route.
+      const both = compareSnapshots(answer(["Q1", "Q2"], { category: "c1", similar: "s1" }, queryRoute), answer(["Q1", "Q3"], { category: "c2", similar: "s2" }, indexRoute), true);
+      expect(both.verdict).toBe("source_changed");
+      expect(both.explanation).toContain(`data from ${SIMILAR} changed`);
+      expect(both.explanation).toContain("read by another route");
+      // Only the route changed, and the list did not: no change, but the route is named and the new route kept.
+      const routeOnly = compareSnapshots(answer(["Q1", "Q2"], { category: "c1", similar: "s1" }, queryRoute), answer(["Q1", "Q2"], { category: "c2", similar: "s1" }, indexRoute), true);
+      expect(routeOnly.verdict).toBe("no_change");
+      expect(routeOnly.explanation).toContain("read by another route");
+    });
+
+    it("says when the earlier answer did not record its routes, so a change of route cannot be ruled out", () => {
+      const { routes: _, ...older } = answer(["Q1", "Q2"], { category: "c1", similar: "s1" }, queryRoute);
+      const report = compareSnapshots(older, answer(["Q1", "Q3"], { category: "c2", similar: "s1" }, indexRoute), true);
+      expect(report.verdict).toBe("source_changed");
+      expect(report.route_changes).toEqual([]);
+      expect(report.explanation).toContain("did not record which route");
+    });
+
+    it("keeps the new route when only the route changed, so the next answer is compared with it", async () => {
+      const values = new Map<string, string>();
+      const kv = { get: async (key: string) => values.get(key) ?? null, put: async (key: string, value: string) => void values.set(key, value) };
+      const ask = async (value: ListSnapshot) => {
+        const pending: Promise<unknown>[] = [];
+        const report = await withStore({ kv, waitUntil: (task) => void pending.push(task) }, () => compareWithPrevious("route question", value, true));
+        await Promise.all(pending);
+        return report;
+      };
+      await ask(answer(["Q1", "Q2"], { category: "c1", similar: "s1" }, queryRoute));
+      const second = await ask({ ...answer(["Q1", "Q2"], { category: "c1", similar: "s1" }, indexRoute), answered_at: "2026-12-27T10:05:00.000Z" });
+      expect(second.verdict).toBe("no_change");
+      const third = await ask({ ...answer(["Q1", "Q2"], { category: "c1", similar: "s1" }, indexRoute), answered_at: "2026-12-27T10:06:00.000Z" });
+      expect(third.route_changes).toEqual([]);
+      expect(third.previous_answer_at).toBe("2026-12-27T10:05:00.000Z");
+    });
+  });
+
   it("says no_change only when nothing at all differs, and says when the earlier answer did not record exclusions", () => {
     const same = withDetails([{ id: "Q5", name: "Old", reason: "Closed." }], { Q1: { confidence: "medium" } });
     expect(compareSnapshots(same, same, true)).toMatchObject({ verdict: "no_change", exclusions_added: [], classification_changes: [] });

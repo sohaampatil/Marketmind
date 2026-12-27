@@ -3,6 +3,7 @@ import { clearWikidataCache } from "../src/providers/wikidata";
 import { type Entity, rowsFromEntities } from "../src/providers/wikidata-entities";
 import { clearIndustryCache } from "../src/providers/wikidata-industry";
 import { clearWikipediaCache } from "../src/providers/wikipedia";
+import { withStore } from "../src/utils/store";
 import { isControl, type OwnershipNode, resolveOwnership, SAME_GROUP_ROLES, shareOf } from "../src/research/ownership";
 import { earlySuspects, findCompetitors } from "../src/tools/find-competitors";
 import { evidenceCompleteness } from "../src/utils/completeness";
@@ -297,6 +298,12 @@ interface World {
    * index answers it instead, with these statement keywords and names. Nothing else fails.
    */
   regionalIndex?: { keywords: Record<string, string[]>; names: Record<string, string> };
+  /** If given, the traits query's reply cannot be read, so the search index answers it, with these statement keywords. */
+  traitsIndex?: Record<string, string[]>;
+  /** More names that the entity API gives on the index route. */
+  indexNames?: Record<string, string>;
+  /** Facts lookups (query service and entity API) that name any of these entries fail with a reply that cannot be read. */
+  factsFailFor?: string[];
 }
 
 function mockWorld(world: World) {
@@ -306,17 +313,20 @@ function mockWorld(world: World) {
       const query = new URLSearchParams(String(init?.body)).get("query") ?? "";
       if (query.includes("?itemDescription") && world.regionalIndex && query.includes("wd:Q142")) return new Response("not a reply");
       if (query.includes("?itemDescription")) return json({ results: { bindings: world.regional && query.includes("wd:Q142") ? world.regional.companies : (world.companies ?? []) } });
+      if (query.includes("GROUP_CONCAT") && world.traitsIndex) return new Response("not a reply");
       if (query.includes("GROUP_CONCAT")) return json({ results: { bindings: world.traits ?? [] } });
+      if (world.factsFailFor?.some((id) => query.includes(`wd:${id} `) || query.includes(`wd:${id}}`))) return new Response("not a reply");
       return json({ results: { bindings: world.facts } });
     }
     if (url.searchParams.get("action") === "wbgetentities") {
       const ids = (url.searchParams.get("ids") ?? "").split("|");
-      const names = world.regionalIndex?.names ?? {};
+      const names = { ...world.regionalIndex?.names, ...world.indexNames };
+      if (url.searchParams.get("props")?.startsWith("claims") && world.factsFailFor?.some((id) => ids.includes(id))) return new Response("not a reply");
       if (url.searchParams.get("props")?.startsWith("labels")) return json({ entities: Object.fromEntries(ids.map((id) => [id, names[id] ? { labels: { en: { value: names[id] } } } : {}])) });
       return json({ entities: Object.fromEntries(ids.map((id) => [id, id === world.id ? { sitelinks: { enwiki: { title: world.name } } } : {}])) });
     }
     if (url.searchParams.get("prop") === "cirrusdoc") {
-      const keywords = world.regionalIndex?.keywords ?? {};
+      const keywords = { ...world.regionalIndex?.keywords, ...world.traitsIndex };
       const pages = (url.searchParams.get("titles") ?? "").split("|").map((title) => (keywords[title] ? { title, cirrusdoc: [{ source: { statement_keywords: keywords[title], sitelink_count: 50 } }] } : { title, missing: true }));
       return json({ query: { pages } });
     }
@@ -554,7 +564,7 @@ describe("find_competitors: region, unclear ownership and further candidates (mo
     // regional search's answer. The search index keeps both, with no rank, so through the index it matched France.
     const AIR_ALGERIE = "Q406764";
     const indexWorld = () => world({
-      facts: [...FACTS, fact(AIR_ALGERIE, "P31", "Q46970", "airline"), fact(AIR_ALGERIE, "P17", "Q262", "Algeria")],
+      facts: [...FACTS, fact(AIR_ALGERIE, "P31", "Q46970", "airline"), withIso(fact(AIR_ALGERIE, "P17", "Q262", "Algeria"), "DZ")],
       regional: { found: ["Q131005", "Q108251249", AIR_ALGERIE], companies: [] },
       regionalIndex: {
         keywords: { Q131005: ["P31=Q46970", "P17=Q142"], Q108251249: ["P31=Q46970", "P17=Q38"], [AIR_ALGERIE]: ["P31=Q46970", "P17=Q262", "P17=Q142"] },
@@ -578,6 +588,116 @@ describe("find_competitors: region, unclear ownership and further candidates (mo
       expect(airAlgerie, "Air Algérie is still accounted for, not dropped").toBeDefined();
       expect(airAlgerie!.ranking_signals?.same_region ?? false).toBe(false);
       expect(airAlgerie!.reason ?? "").not.toContain("Based in Europe");
+      // Its current country, Algeria, was read, so nothing is reported as unread.
+      expect(result.limitations.join(" ")).not.toMatch(/current country of/);
+    });
+
+    it("bug 3: the answer says which route answered, and a second answer by another route is not blamed on Wikidata", async () => {
+      const values = new Map<string, string>();
+      const kv = { get: async (key: string) => values.get(key) ?? null, put: async (key: string, value: string) => void values.set(key, value) };
+      const askStored = async () => {
+        const pending: Promise<unknown>[] = [];
+        const answer = await withStore({ kv, waitUntil: (task) => void pending.push(task) }, () => ask({ company_name: "Lufthansa" }));
+        await Promise.all(pending);
+        return answer.result as typeof answer.result & { changes_since_previous_answer: { verdict: string; explanation: string; route_changes: { step: string }[]; changed_sources: string[] } };
+      };
+      const indexFacts = withIso(fact(AIR_ALGERIE, "P17", "Q262", "Algeria"), "DZ");
+      // First by the query service, which does not find Air Algérie in the rest of Europe.
+      mockWorld(world({ facts: [...FACTS, fact(AIR_ALGERIE, "P31", "Q46970", "airline"), indexFacts] }));
+      const first = await askStored();
+      expect((first.search_details as { retrieval_routes: Record<string, string> }).retrieval_routes["category search: rest of region"]).toBe("search: search_api; descriptions: query_service");
+      clearWikidataCache();
+      clearIndustryCache();
+      clearWikipediaCache();
+      // Stored Wikidata replies would answer for 24 hours, so they are removed; the kept answer (snapshot) stays.
+      for (const key of [...values.keys()]) if (key.startsWith("wikidata:")) values.delete(key);
+      // Then, the same Wikidata data, read through the search index.
+      mockWorld(indexWorld());
+      const second = await askStored();
+      expect((second.search_details as { retrieval_routes: Record<string, string> }).retrieval_routes["category search: rest of region"]).toBe("search: search_api; descriptions: search_index");
+      const report = second.changes_since_previous_answer;
+      expect(report.route_changes.map(({ step }) => step)).toEqual(["category search: rest of region"]);
+      expect(report.verdict).not.toBe("source_changed");
+      expect(report.explanation).toContain("read by another route");
+    });
+
+    // Czech Airlines (Q192653), as Wikidata recorded it on 2026-12-27: country (P17) Czech Republic (Q213), preferred
+    // rank, and Czechoslovakia (Q33946), normal rank with an end time. Czechoslovakia has no ISO code, so it is in no
+    // region. The query service reads only the Czech Republic, so it counts as European there.
+    const CZECH_AIRLINES = "Q192653";
+    const CZECH_FACTS = [fact(CZECH_AIRLINES, "P31", "Q46970", "airline"), withIso(fact(CZECH_AIRLINES, "P17", "Q213", "Czech Republic"), "CZ")];
+    const czechKeywords = ["P31=Q46970", "P17=Q213", "P17=Q33946"];
+
+    it("bug 1: a European airline with an ended country outside Europe still counts as European through the index", async () => {
+      mockWorld(world({
+        facts: [...FACTS, ...CZECH_FACTS],
+        regional: { found: ["Q131005", CZECH_AIRLINES], companies: [] },
+        regionalIndex: { keywords: { Q131005: ["P31=Q46970", "P17=Q142"], [CZECH_AIRLINES]: czechKeywords }, names: { Q131005: "Air France", [CZECH_AIRLINES]: "Czech Airlines", Q46970: "airline" } },
+      }));
+      const { result } = await ask({ company_name: "Lufthansa" });
+      const czech = everyone(result).find(({ name }) => name === "Czech Airlines");
+      expect(czech, "Czech Airlines is accounted for").toBeDefined();
+      expect(czech!.ranking_signals).toMatchObject({ same_region: true });
+      expect(czech!.reason).toContain("Based in Europe, like Lufthansa.");
+    });
+
+    it("bug 1: the same holds for an airline found through Wikipedia whose traits come from the index", async () => {
+      mockWorld(world({
+        facts: [...FACTS, ...CZECH_FACTS],
+        similar: [{ id: CZECH_AIRLINES, title: "Czech Airlines" }],
+        traits: [],
+        traitsIndex: { [CZECH_AIRLINES]: czechKeywords },
+        indexNames: { [CZECH_AIRLINES]: "Czech Airlines", Q46970: "airline" },
+      }));
+      const { result } = await ask({ company_name: "Lufthansa" });
+      const czech = everyone(result).find(({ name }) => name === "Czech Airlines");
+      expect(czech, "Czech Airlines is accounted for").toBeDefined();
+      expect(czech!.ranking_signals).toMatchObject({ same_region: true });
+    });
+
+    it("bug 1: if its current country cannot be read, it is kept, not counted as European, and the answer says so", async () => {
+      mockWorld(world({
+        facts: [...FACTS, ...CZECH_FACTS],
+        regional: { found: ["Q131005", CZECH_AIRLINES], companies: [] },
+        regionalIndex: { keywords: { Q131005: ["P31=Q46970", "P17=Q142"], [CZECH_AIRLINES]: czechKeywords }, names: { Q131005: "Air France", [CZECH_AIRLINES]: "Czech Airlines", Q46970: "airline" } },
+        factsFailFor: [CZECH_AIRLINES],
+      }));
+      const { result } = await ask({ company_name: "Lufthansa" });
+      const czech = everyone(result).find(({ name }) => name === "Czech Airlines");
+      expect(czech, "Czech Airlines is kept").toBeDefined();
+      expect(czech!.ranking_signals?.same_region ?? false).toBe(false);
+      expect(result.limitations.join(" ")).toMatch(/current country of Czech Airlines could not be read/);
+    });
+  });
+
+  describe("bug 2: a failed ownership lookup is not evidence of independence", () => {
+    it("the row 12 run: the competitors' facts could not be loaded, so their ownership is unknown, and they are still listed", async () => {
+      // Every candidate's facts query fails, on both routes, as in the INCOMPLETE run of row 12.
+      mockWorld(world({ factsFailFor: ["Q131005", "Q312517", "Q180432"] }));
+      const { result, completeness } = await ask({ company_name: "Lufthansa" });
+      const listed = result.potential_competitors;
+      for (const name of ["Air France", "Condor", "Emirates"]) {
+        const entry = listed.find((candidate) => candidate.name === name);
+        expect(entry, `${name} is still listed`).toBeDefined();
+        expect(entry!.ownership).toMatchObject({ role: "ownership_unknown" });
+        expect(entry!.ownership!.explanation).toMatch(/could not be loaded/);
+      }
+      expect(listed.some(({ ownership }) => ownership?.role === "independent_company")).toBe(false);
+      expect(result.not_available).toContainEqual(expect.objectContaining({ item: "ownership", companies: expect.arrayContaining(["Air France", "Condor", "Emirates"]) }));
+      expect(completeness.state).toBe("INCOMPLETE");
+    });
+
+    it("when the company's own owners could not be looked up, a candidate with an owner is unknown, and one with none stays independent", async () => {
+      mockWorld(world({
+        facts: [...FACTS, fact("Q180432", "P31", "Q46970", "airline"), fact("Q180432", "P17", "Q878", "United Arab Emirates"), fact("Q180432", "P749", "Q5958080", "Investment Corporation of Dubai")],
+        // Lufthansa Group (Q62589018), Lufthansa's parent: its facts cannot be loaded, so Lufthansa's group is not known.
+        factsFailFor: ["Q62589018"],
+      }));
+      const { result, completeness } = await ask({ company_name: "Lufthansa" });
+      const roleOf = (name: string) => result.potential_competitors.find((candidate) => candidate.name === name)?.ownership?.role;
+      expect(roleOf("Emirates")).toBe("ownership_unknown");
+      expect(roleOf("Air France")).toBe("independent_company");
+      expect(completeness.state).toBe("INCOMPLETE");
     });
   });
 

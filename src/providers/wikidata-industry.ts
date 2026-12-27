@@ -37,6 +37,15 @@ export interface IndustryCompany {
   countriesOfAnyRank?: string[];
 }
 
+export type Route = "query_service" | "search_api" | "search_index";
+
+export interface CategoryRoutes {
+  /** The search for matching entries: Wikidata's search API, or the query service when the search failed. */
+  search: "search_api" | "query_service";
+  /** Their descriptions: the query service, or the search index when the query service failed. Null if none were needed. */
+  descriptions: "query_service" | "search_index" | null;
+}
+
 export interface IndustryCompanies {
   /** How many companies Wikidata lists, which is not how many exist. */
   totalListed: number;
@@ -44,6 +53,13 @@ export interface IndustryCompanies {
   companies: IndustryCompany[];
   /** True if there were too many to rank, so a well-known company may be missing. */
   partiallyRanked: boolean;
+  /**
+   * Which route answered each step. The routes can give different data from the same Wikidata entries: the search
+   * index keeps statements of every rank, and the query service ranks differently from the search. A change of route
+   * is therefore recorded, so that it is not taken for a change in the data. Kept with the result in memory, so a
+   * result reused from the cache still says how it was found.
+   */
+  routes: CategoryRoutes;
   searchUrl: string | null;
   retrievedAt: string;
 }
@@ -223,6 +239,7 @@ export async function searchCompanies(filter: CompanyFilter): Promise<IndustryCo
     totalListed: 0,
     companies: [],
     partiallyRanked: false,
+    routes: { search: "search_api", descriptions: null },
     searchUrl: null,
     retrievedAt: retrievalTime(PROVIDER) ?? new Date().toISOString(),
   };
@@ -240,10 +257,15 @@ export async function searchCompanies(filter: CompanyFilter): Promise<IndustryCo
   ].join(" ");
   const cached = companiesCache.get(statements);
   if (cached) return cached;
+  let searchRoute: CategoryRoutes["search"] = "search_api";
   const { query } = await searchItems(statements, MAX_COMPANIES_CHECKED, {
     name: "Wikidata query service (query.wikidata.org; ordered by number of Wikipedia pages)",
-    run: () => searchByQuery({ industryIds, typeIds, countryIds, excludeIds }),
+    run: () => {
+      searchRoute = "query_service";
+      return searchByQuery({ industryIds, typeIds, countryIds, excludeIds });
+    },
   });
+  result.routes = { search: searchRoute, descriptions: null };
   const companyIds = query.search.map(({ title }) => title).filter((id) => !excludeIds.includes(id));
   const excluded = query.search.length - companyIds.length;
   result.totalListed = query.searchinfo.totalhits - excluded;
@@ -251,6 +273,7 @@ export async function searchCompanies(filter: CompanyFilter): Promise<IndustryCo
   if (companyIds.length > 0) {
     const described = await describeCompanies(companyIds, { industryIds, typeIds, countryIds });
     result.companies = described.companies;
+    result.routes = { search: searchRoute, descriptions: described.route };
     result.partiallyRanked = described.truncated || result.totalListed > companyIds.length;
   }
   companiesCache.set(statements, result);
@@ -298,10 +321,17 @@ async function describeCompanies(companyIds: string[], { industryIds, typeIds, c
   ?item ?prop ?industry .
   SERVICE wikibase:label { bd:serviceParam wikibase:language "en,mul" }
 } LIMIT ${MAX_ROWS}`;
+  let route: "query_service" | "search_index" = "query_service";
   const data = await fetchJson(new URL(QUERY_URL), {
     provider: PROVIDER,
     operation: "company descriptions (SPARQL)",
-    fallback: { name: INDEX_ROUTE, run: () => fetchDescriptionsFromIndex(companyIds, { industryIds, typeIds, countryIds }) },
+    fallback: {
+      name: INDEX_ROUTE,
+      run: () => {
+        route = "search_index";
+        return fetchDescriptionsFromIndex(companyIds, { industryIds, typeIds, countryIds });
+      },
+    },
     init: sparqlInit(query),
   });
   // The fallback reads only the first 150 entries, so a longer list is then only partly ranked.
@@ -335,6 +365,7 @@ async function describeCompanies(companyIds: string[], { industryIds, typeIds, c
   return {
     companies: [...companies.values()].sort((a, b) => b.linkedPages - a.linkedPages || a.name.localeCompare(b.name) || byEntityId(a.id, b.id)),
     truncated: rows.length >= MAX_ROWS || !readAll,
+    route,
   };
 }
 
@@ -355,6 +386,15 @@ export interface Traits {
 const traitsSchema = z.object({
   results: z.object({ bindings: z.array(z.object({ item: cell, prop: cell, ids: cell, labels: cell.optional() })) }),
 });
+
+/** Which route gave each traits map: kept with the map itself, so a map reused from the cache still says it. */
+const traitsRoutes = new WeakMap<Map<string, Traits>, "query_service" | "search_index">();
+
+/**
+ * Which route gave these traits. The search index keeps countries and owners of every rank, ended ones included, so
+ * the caller checks such countries again before using them for a region.
+ */
+export const traitsRoute = (traits: Map<string, Traits>): "query_service" | "search_index" => traitsRoutes.get(traits) ?? "query_service";
 
 /** Groups the facts into one row per entry and property, which keeps the reply small. */
 export async function getTraits(ids: string[]): Promise<Map<string, Traits>> {
@@ -377,12 +417,20 @@ export async function getTraits(ids: string[]): Promise<Map<string, Traits>> {
     ?item wikibase:sitelinks ?value . BIND(<${SITELINKS}> AS ?prop)
   }
 } GROUP BY ?item ?prop`;
+  let route: "query_service" | "search_index" = "query_service";
   const data = await fetchJson(new URL(QUERY_URL), {
     provider: PROVIDER,
     operation: "company traits (SPARQL)",
-    fallback: { name: INDEX_ROUTE, run: () => fetchTraitsFromIndex(wanted) },
+    fallback: {
+      name: INDEX_ROUTE,
+      run: () => {
+        route = "search_index";
+        return fetchTraitsFromIndex(wanted);
+      },
+    },
     init: sparqlInit(query),
   });
+  traitsRoutes.set(traits, route);
   for (const row of parse(traitsSchema, data, "company traits (SPARQL)").results.bindings) {
     const id = row.item.value.split("/").pop() ?? "";
     const entry = traits.get(id) ?? {

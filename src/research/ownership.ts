@@ -148,6 +148,12 @@ export type Role =
   | "ownership_unverified"
   /** Wikidata gives shares for a holding by the company's group that disagree about whether it is control. */
   | "ownership_unclear"
+  /**
+   * A lookup that the answer depends on failed: its own facts, an owner up its chain, or an owner named in Wikipedia.
+   * Nothing links it to the company's group, but nothing shows that it is independent either. It is listed, never
+   * left out, and never counted as independent (bug 2, after row 12).
+   */
+  | "ownership_unknown"
   | "independent_company";
 
 /** Roles that make an entry part of the company's own group, so that it is not its competitor. */
@@ -469,6 +475,9 @@ export function ownershipOf(start: OwnershipNode, nodes: ReadonlyMap<string, Own
   };
 }
 
+/** The same entry, with its ownership marked unknown for this reason. The chain found so far is kept. */
+export const ownershipUnknown = (found: Ownership, explanation: string): Ownership => ({ ...found, role: "ownership_unknown", explanation });
+
 /** Loads more facts, as the caller's Wikidata and Wikipedia lookups do. Both may fail; the chain then stops where it is. */
 export interface OwnershipLoaders {
   facts: (links: EntityLink[]) => Promise<OwnershipNode[]>;
@@ -498,6 +507,9 @@ export async function resolveOwnership(
   const textIds = new Map<string, EntityLink>();
   let complete = true;
   let lookups = 0;
+  // Which kinds of lookup failed: a chain that stops at one of them was cut short by the failure, not followed to its end.
+  let namesFailed = false;
+  let factsFailed = false;
 
   const matchTexts = () => {
     for (const node of nodes.values()) {
@@ -514,6 +526,7 @@ export async function resolveOwnership(
       for (const [name, link] of await loaders.byName(unknownNames)) textIds.set(name, link);
     } catch {
       complete = false;
+      namesFailed = true;
     }
   }
 
@@ -531,11 +544,23 @@ export async function resolveOwnership(
       for (const node of await loaders.facts(wanted)) nodes.set(node.id, node);
     } catch {
       complete = false;
+      factsFailed = true;
       break;
     }
     matchTexts();
   }
   const results = new Map(candidates.map((node): [string, Ownership] => [node.id, ownershipOf(node, nodes, group, textIds)]));
+  // A failed lookup is not a finding: where "independent" rests on a chain that the failure cut short, it is unknown.
+  for (const { id, text } of candidates) {
+    const found = results.get(id)!;
+    if (found.role !== "independent_company") continue;
+    const top = chainToGroup(nodes.get(id)!, nodes, group, textIds).chain.at(-1)?.to;
+    if (factsFailed && top && !nodes.has(top.id) && !group.members.has(top.id)) {
+      results.set(id, ownershipUnknown(found, `Its owners lead to ${top.label}, whose own owners could not be looked up because the lookup failed, so whether it belongs to ${company.name}'s group is not known.`));
+    } else if (namesFailed && text && !textIds.has(text.name) && unknownNames.includes(text.name)) {
+      results.set(id, ownershipUnknown(found, `Wikipedia names "${text.name}" as its owner, but that name could not be looked up because the lookup failed, so whether it belongs to ${company.name}'s group is not known.`));
+    }
+  }
   // Chains that stop at an owner whose facts were never loaded, or at an owner's name that was never looked up,
   // because of the limits above: for these, "independent" means only that the chain was not followed further.
   const unresolved = candidates.flatMap(({ id, text }) => {

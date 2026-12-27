@@ -113,11 +113,31 @@ describe("ownership chains", () => {
     expect(owned.chain.map(({ basis }) => basis)).toEqual(["inferred", "verified"]);
   });
 
-  it("says when a lookup failed, so 'independent' only means that no link was found", async () => {
+  it("says when a lookup failed: the ownership is then unknown, not independent (bug 2)", async () => {
     const stack = node("Q900", "Crisp Co", { parents: [link("Q901", "Snack Holdings")] });
     const { results, complete } = await resolveOwnership(pepsico, [stack], { byName: async () => new Map(), facts: async () => Promise.reject(new Error("down")) });
     expect(complete).toBe(false);
-    expect(results.get("Q900")).toMatchObject({ role: "independent_company", ultimate_parent: link("Q901", "Snack Holdings") });
+    // Snack Holdings' own owners were never read, so it may belong to PepsiCo: nothing shows that Crisp Co is independent.
+    expect(results.get("Q900")).toMatchObject({ role: "ownership_unknown", ultimate_parent: link("Q901", "Snack Holdings") });
+    expect(results.get("Q900")!.explanation).toMatch(/could not be looked up/);
+  });
+
+  it("bug 2: an owner named in Wikipedia whose lookup failed leaves the ownership unknown", async () => {
+    const crisp = node("Q900", "Crisp Co", { text: { name: "Snack Holdings", relation: "subsidiary", sentence: "Crisp Co is a subsidiary of Snack Holdings.", url: "u" } });
+    const { results, complete } = await resolveOwnership(pepsico, [crisp], { byName: async () => Promise.reject(new Error("down")), facts: async () => [] });
+    expect(complete).toBe(false);
+    expect(results.get("Q900")).toMatchObject({ role: "ownership_unknown" });
+    expect(results.get("Q900")!.explanation).toContain("Snack Holdings");
+  });
+
+  it("bug 2: a failed lookup does not touch a company with no owner recorded, or one whose chain was followed to its end", async () => {
+    const plain = node("Q902", "Plain Co");
+    const stack = node("Q900", "Crisp Co", { parents: [link("Q901", "Snack Holdings")] });
+    const { results, complete } = await resolveOwnership(pepsico, [plain, stack, fritoLay], { byName: async () => new Map(), facts: async () => Promise.reject(new Error("down")) });
+    expect(complete).toBe(false);
+    expect(results.get("Q902")?.role).toBe("independent_company");
+    expect(results.get("Q1221751")?.role).toBe("subsidiary");
+    expect(results.get("Q900")?.role).toBe("ownership_unknown");
   });
 
   it("gives the same chains in the same order every time", async () => {
