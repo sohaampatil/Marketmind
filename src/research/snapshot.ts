@@ -183,6 +183,23 @@ const describeRoutes = (changes: ChangeReport["route_changes"]) =>
     : ` Wikidata was read by another route than last time for ${changes.map(({ step, before, after }) => `${step} (${before ?? "not used"} before, ${after ?? "not used"} now)`).join("; ")}. The routes can give different data from the same Wikidata entries, so a difference in ${[...new Set(changes.flatMap(({ sources }) => sources))].join(", ")} may come from the route, not from a change in the data.`;
 
 /**
+ * How the sources that differ are named: those read both times, whose data changed, apart from those read for only
+ * one of the two answers. A source that a new version reads for the first time is new, not changed: on 2026-12-27
+ * "current countries of candidates" was reported as changed data the first time it was read.
+ */
+function sourcesText(names: string[], previous: ListSnapshot, current: ListSnapshot, changedText: (list: string) => string, otherwise = ""): string {
+  const changed = names.filter((name) => previous.sources[name] !== undefined && current.sources[name] !== undefined);
+  const added = names.filter((name) => previous.sources[name] === undefined);
+  const dropped = names.filter((name) => current.sources[name] === undefined);
+  const one = (list: string[], single: string, several: string) => (list.length === 1 ? single : several);
+  return [
+    changed.length > 0 ? changedText(changed.join(", ")) : otherwise,
+    added.length > 0 ? ` ${added.join(", ")} ${one(added, "was", "were")} not read for the last answer, so ${one(added, "it is", "they are")} new, not changed.` : "",
+    dropped.length > 0 ? ` ${dropped.join(", ")} ${one(dropped, "was", "were")} not read for this answer.` : "",
+  ].join("");
+}
+
+/**
  * Compares this list with the last one given for the same question. Only lists built with every source working, and
  * no stale data, are compared, because a failed source changes a list without the data having changed.
  */
@@ -228,7 +245,7 @@ export function compareSnapshots(previous: ListSnapshot | null, current: ListSna
   const noRoutes = changedSources.length > 0 && (!previous.routes || !current.routes) && current.routes !== undefined ? " The earlier answer did not record which route answered each step, so a change of route cannot be ruled out." : "";
   // MarketMind's own change comes first, even when a source changed too: SunExpress moved out of left_out on
   // 2026-12-26 because of a code change, while Wikipedia's data also changed, and the report blamed Wikipedia.
-  const alsoData = dataChanged.length > 0 ? ` Data from ${dataChanged.join(", ")} also changed.` : "";
+  const alsoData = dataChanged.length > 0 ? sourcesText(dataChanged, previous, current, (list) => ` Data from ${list} also changed.`) : "";
   if (!listChanged && detailCount(details) > 0 && methodChanged) {
     return { ...report, verdict: "method_changed", explanation: `The list is the same as last time, but ${describeDetails(details)}. MarketMind's method for building this list changed since the last answer (from ${previous.method ?? "an earlier version"} to ${current.method ?? "an unnamed version"}), so the change may come from that.${alsoData}${routes}` };
   }
@@ -236,19 +253,20 @@ export function compareSnapshots(previous: ListSnapshot | null, current: ListSna
     if (dataChanged.length === 0 && routeChanged.length > 0) {
       return { ...report, verdict: "route_changed", explanation: `The list is the same as last time, but ${describeDetails(details)}.${routes}` };
     }
-    const cause = dataChanged.length > 0 ? ` Data from ${dataChanged.join(", ")} changed.${routes}${noRoutes}` : " Every source gave the same data, so this should not happen; please report it.";
+    const cause = dataChanged.length > 0 ? `${sourcesText(dataChanged, previous, current, (list) => ` Data from ${list} changed.`)}${routes}${noRoutes}` : " Every source gave the same data, so this should not happen; please report it.";
     return { ...report, verdict: "details_changed", explanation: `The list is the same as last time, but ${describeDetails(details)}.${cause}` };
   }
   if (!listChanged) {
     const method = methodChanged ? ` MarketMind's method changed (from ${previous.method ?? "an earlier version"} to ${current.method ?? "an unnamed version"}), but that did not change this answer.` : "";
-    const sources = dataChanged.length > 0 ? `The list is the same as last time, although data from ${dataChanged.join(", ")} changed.` : routeChanged.length > 0 ? "The list is the same as last time." : changedSources.length > 0 ? `The list is the same as last time, although data from ${changedSources.join(", ")} changed.` : routeChanges.length > 0 ? "The list and every source's data are the same as last time." : "The list and every source are the same as last time.";
+    const sameList = (names: string[]) => sourcesText(names, previous, current, (list) => `The list is the same as last time, although data from ${list} changed.`, "The list is the same as last time.");
+    const sources = dataChanged.length > 0 ? sameList(dataChanged) : routeChanged.length > 0 ? "The list is the same as last time." : changedSources.length > 0 ? sameList(changedSources) : routeChanges.length > 0 ? "The list and every source's data are the same as last time." : "The list and every source are the same as last time.";
     return { ...report, verdict: "no_change", explanation: sources + method + routes + unrecorded };
   }
   if (methodChanged) {
     return { ...report, verdict: "method_changed", explanation: `MarketMind's method for building this list changed since the last answer (from ${previous.method ?? "an earlier version"} to ${current.method ?? "an unnamed version"}), so the change may come from that.${alsoData}${routes}` };
   }
   if (dataChanged.length > 0) {
-    return { ...report, verdict: "source_changed", explanation: `The list changed because data from ${dataChanged.join(", ")} changed since the last answer. signal_changes shows how that moved each entry.${routes}${noRoutes}` };
+    return { ...report, verdict: "source_changed", explanation: `${sourcesText(dataChanged, previous, current, (list) => `The list changed because data from ${list} changed since the last answer.`, "The list changed, and it was built from other sources than last time.")} signal_changes shows how that moved each entry.${routes}${noRoutes}` };
   }
   if (routeChanged.length > 0) {
     return { ...report, verdict: "route_changed", explanation: `The list changed, and every source whose data differs was read by another route than last time.${routes}` };

@@ -223,6 +223,52 @@ describe("changes outside the list itself (defect 2)", () => {
     expect(compareSnapshots({ ...before, method: "m" }, { ...after, method: "m" }, true).verdict).toBe("details_changed");
   });
 
+  describe("a source read for only one of the two answers is called new or no longer read, not changed", () => {
+    const OLD = "Wikipedia: introductions";
+    const NEW = "Wikidata: current countries of candidates placed by them";
+    const answer = (sources: Record<string, string>, order = ["Q1", "Q2"], method = "m1"): ListSnapshot => ({
+      answered_at: "2026-12-27T10:00:00.000Z",
+      method,
+      sources: Object.fromEntries(Object.entries(sources).map(([name, print]) => [name, source(name, print)])),
+      result: order.map((id) => ({ id, name: `Company ${id}` })),
+      signals: {},
+      excluded: [],
+      classes: {},
+    });
+
+    it("the staging run of 2026-12-27: a source added with a new method, and the list unchanged", () => {
+      const report = compareSnapshots(answer({ [OLD]: "a" }, ["Q1", "Q2"], "m1"), answer({ [OLD]: "a", [NEW]: "n" }, ["Q1", "Q2"], "m2"), true);
+      expect(report.verdict).toBe("no_change");
+      expect(report.changed_sources).toEqual([NEW]);
+      expect(report.explanation).not.toMatch(/data from .* changed/);
+      expect(report.explanation).toContain(`${NEW} was not read for the last answer`);
+      expect(report.explanation).toContain("method changed");
+    });
+
+    it("names a changed source and a new one apart when both differ", () => {
+      const report = compareSnapshots(answer({ [OLD]: "a" }), answer({ [OLD]: "b", [NEW]: "n" }, ["Q1", "Q3"]), true);
+      expect(report.verdict).toBe("source_changed");
+      expect(report.explanation).toContain(`data from ${OLD} changed`);
+      expect(report.explanation).not.toContain(`data from ${NEW}`);
+      expect(report.explanation).not.toContain(`${OLD}, ${NEW}`);
+      expect(report.explanation).toContain(`${NEW} was not read for the last answer`);
+    });
+
+    it("says a source is no longer read, and does not say its data changed", () => {
+      const report = compareSnapshots(answer({ [OLD]: "a", [NEW]: "n" }, ["Q1", "Q2"], "m1"), answer({ [OLD]: "a" }, ["Q1", "Q3"], "m2"), true);
+      expect(report.verdict).toBe("method_changed");
+      expect(report.explanation).toContain(`${NEW} was not read for this answer`);
+      expect(report.explanation).not.toMatch(/data from .* changed/i);
+    });
+
+    it("a list that changed with only a new source, and the same method, does not claim changed data", () => {
+      const report = compareSnapshots(answer({ [OLD]: "a" }), answer({ [OLD]: "a", [NEW]: "n" }, ["Q1", "Q3"]), true);
+      expect(report.verdict).toBe("source_changed");
+      expect(report.explanation).not.toMatch(/because data from/);
+      expect(report.explanation).toContain(`${NEW} was not read for the last answer`);
+    });
+  });
+
   describe("a change of route is told apart from a change in the data and in the method (bug 3)", () => {
     const CATEGORY = "Wikidata: category search";
     const SIMILAR = "Wikipedia: similar articles";
