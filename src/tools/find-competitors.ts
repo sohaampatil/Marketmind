@@ -61,7 +61,7 @@ export { RANKING_METHOD };
  * list, the entries left out or their reasons, or a classification. tests/list-method.test.ts fails when that code
  * changes, until the change is either recorded here or recorded there as unable to change any answer.
  */
-export const LIST_METHOD = "2026-12-27a current countries for candidates the index places ambiguously, failed ownership lookups reported as unknown";
+export const LIST_METHOD = "2026-12-27b weaker candidates shown after a list of fewer than 10, current countries for candidates the index places ambiguously, failed ownership lookups reported as unknown";
 /** A few more are checked for ownership, so that a list that loses its owner's own brands can still have 10. */
 const OWNERSHIP_SPARE = 10;
 /** How many candidates after the listed ones are shown, so that none that met the evidence rules is dropped unseen. */
@@ -731,18 +731,25 @@ export async function findCompetitors({ company_name, industry, country }: Input
     weakPool.forEach(consider);
     listed = listFor(eligible, byRegion);
   }
-  // Every candidate not listed that met the evidence rules in the market, or, when the list fell back to weaker
-  // evidence, the weaker ones that come next. Those whose ownership was checked come first, then the rest, each best
-  // first. Only MAX_FURTHER are shown; how many more there are is counted in search_details.candidate_counts.
+  // A list that is not full shows the weaker candidates after it, rated low, even when 3 or more met the rules: PepsiCo
+  // on 2026-12-27 listed 3, and Kraft Heinz, Procter & Gamble, Mondelez and Nestlé were shown nowhere. They stay out of
+  // the list itself, so nothing is presented as better supported than it is. Those checked for ownership are checked
+  // here as well, so the company's own brands among them are left out with a reason.
+  const showWeak = usedWeak || listed.length < MAX_COMPETITORS;
+  if (showWeak && !usedWeak) weakPool.forEach(consider);
+  const isWeaker = (candidate: Candidate) => !proven.includes(candidate);
+  // Every candidate not listed that met the evidence rules in the market, then, when the list is not full, the weaker
+  // ones that come next. Within each, those whose ownership was checked come first, then the rest, each best first.
+  // Only MAX_FURTHER are shown; how many more there are is counted in search_details.candidate_counts.
   const isShownOrOut = (candidate: Candidate) => listed.includes(candidate) || leftOutIds.has(candidate.id);
   const unchecked = [
     ...local.filter((candidate) => !ranked.includes(candidate) && !merged.includes(candidate)),
-    ...(usedWeak ? weakAll.filter((candidate) => !weakPool.includes(candidate) && !ranked.includes(candidate)) : []),
+    ...(showWeak ? weakAll.filter((candidate) => !weakPool.includes(candidate) && !ranked.includes(candidate)) : []),
   ].filter((candidate) => !isShownOrOut(candidate));
-  const furtherAll = [
-    ...eligible.filter((candidate) => !listed.includes(candidate)),
-    ...unchecked,
-  ];
+  const after = [...eligible.filter((candidate) => !listed.includes(candidate)), ...unchecked];
+  // When the list itself needed weaker evidence, the order is as before. Otherwise every candidate that met the rules
+  // comes before every weaker one.
+  const furtherAll = usedWeak ? after : [...after.filter((candidate) => !isWeaker(candidate)), ...after.filter(isWeaker)];
   const further = furtherAll.slice(0, MAX_FURTHER);
   const ownershipChecked = (candidate: Candidate) => poolIds.has(candidate.id);
   // Owners or subsidiaries recorded with no share and not confirmed, for the companies that are listed.
@@ -879,7 +886,11 @@ export async function findCompetitors({ company_name, industry, country }: Input
     limitations.push(`${counts.not_checked} of the ${counts.found} companies found were not checked: only the best ${MAX_CHECKED} are checked for links between Wikipedia articles, and the best ${MAX_READ} have their introductions read. Nothing is known about whether they compete.`);
   }
   if (counts.further_not_shown > 0) {
-    limitations.push(`${counts.further_not_shown} more candidates ${usedWeak ? "with evidence like those listed" : "that met the evidence rules"} are not shown: further_candidates shows the next ${MAX_FURTHER} only.`);
+    limitations.push(`${counts.further_not_shown} more candidates ${usedWeak ? "with evidence like those listed" : showWeak ? "that met the evidence rules or have weaker evidence" : "that met the evidence rules"} are not shown: further_candidates shows the next ${MAX_FURTHER} only.`);
+  }
+  const weakerShown = usedWeak ? 0 : further.filter(isWeaker).length;
+  if (weakerShown > 0) {
+    limitations.push(`Only ${listed.length} ${listed.length === 1 ? "is" : "are"} listed, so ${weakerShown} with weaker evidence follow in further_candidates (weaker_evidence: true, rated low). They do similar work, which does not show that they compete.`);
   }
   if (counts.further_ownership_not_checked > 0) {
     limitations.push(`Ownership was checked for the best ${MAX_COMPETITORS + OWNERSHIP_SPARE} candidates only, so ${counts.further_ownership_not_checked} of those after the list may still belong to ${company.name}'s group (ownership_checked: false).`);
@@ -990,6 +1001,8 @@ export async function findCompetitors({ company_name, industry, country }: Input
       wikidata_id: candidate.id,
       description: candidate.description,
       confidence: confidence(candidate),
+      // True if it did not meet the evidence rules: it only does similar work, and is shown because the list is short.
+      weaker_evidence: isWeaker(candidate),
       reason: explain(candidate),
       // Ownership is checked for the best MAX_COMPETITORS + OWNERSHIP_SPARE only. For the others it is not known, and
       // one of them may still belong to the company's group.

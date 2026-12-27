@@ -1,6 +1,6 @@
 {
-  "method": "2026-12-27a current countries for candidates the index places ambiguously, failed ownership lookups reported as unknown",
-  "fingerprint": "1b97926f98093e55",
+  "method": "2026-12-27b weaker candidates shown after a list of fewer than 10, current countries for candidates the index places ambiguously, failed ownership lookups reported as unknown",
+  "fingerprint": "097915896c1c2bb1",
   "files": [
     "src/data-sources/health.ts",
     "src/data-sources/registry.ts",

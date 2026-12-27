@@ -505,4 +505,48 @@ describe("find_competitors: weaker candidates beyond the five listed (row 9)", (
     });
     expect(result.limitations.join(" ")).toContain("4 of those after the list may still belong to Acme Foods's group");
   });
+
+  // PepsiCo on staging, 2026-12-27: Keurig Dr Pepper made 3 that met the rules, so the 15 with weaker evidence
+  // (Kraft Heinz, Procter & Gamble, Mondelez, Nestlé and others) were shown nowhere. A short list now shows them after it.
+  it("shows weaker candidates after a short list even when 3 or more met the rules, rated low and marked as weaker", async () => {
+    const strong = makers.slice(0, 3);
+    const weak = makers.slice(3);
+    mockServices({
+      names: [{ id: "Q1", label: "Acme Foods" }],
+      facts: [link("Q1", "P31", "Q50", "public company"), link("Q1", "P452", "Q70", "snack food"), link("Q1", "P17", "Q30", "United States")],
+      companies: makers.map(({ id, name }, index) => inIndustry(id, name, 90 - index)),
+      articles: {
+        Q1: "Acme Foods is an American company that makes potato chips.",
+        ...Object.fromEntries(strong.map(({ id, name }) => [id, `${name} is an American company that makes potato chips.`])),
+        ...Object.fromEntries(weak.map(({ id }) => [id, "It is a company."])),
+      },
+      linked: makers.map(({ id }) => id),
+    });
+    const result = await findCompetitors({ company_name: "Acme" });
+    expect(result.potential_competitors.map(({ name }) => name)).toEqual(strong.map(({ name }) => name));
+    expect(result.potential_competitors.every(({ confidence }) => confidence !== "low")).toBe(true);
+    expect(result.further_candidates?.map(({ name }) => name)).toEqual(weak.map(({ name }) => name));
+    expect(result.further_candidates?.every(({ confidence, weaker_evidence }) => confidence === "low" && weaker_evidence === true)).toBe(true);
+    expect(result.further_candidates?.map(({ rank }) => rank)).toEqual([4, 5, 6, 7, 8, 9]);
+    expect(result.search_details?.candidate_counts).toMatchObject({ met_evidence_rules: 3, checked_with_weaker_evidence: 6, listed: 3, further_shown: 6, further_not_shown: 0 });
+  });
+
+  it("still shows no weaker candidates once the list is full", async () => {
+    const many = Array.from({ length: 12 }, (_, index) => ({ id: `Q${300 + index}`, name: `Chip Maker ${index + 1}` }));
+    mockServices({
+      names: [{ id: "Q1", label: "Acme Foods" }],
+      facts: [link("Q1", "P31", "Q50", "public company"), link("Q1", "P452", "Q70", "snack food"), link("Q1", "P17", "Q30", "United States")],
+      companies: [...many, ...makers].map(({ id, name }, index) => inIndustry(id, name, 90 - index)),
+      articles: {
+        Q1: "Acme Foods is an American company that makes potato chips.",
+        ...Object.fromEntries(many.map(({ id, name }) => [id, `${name} is an American company that makes potato chips.`])),
+        ...Object.fromEntries(makers.map(({ id }) => [id, "It is a company."])),
+      },
+      linked: [...many, ...makers].map(({ id }) => id),
+    });
+    const result = await findCompetitors({ company_name: "Acme" });
+    expect(result.potential_competitors).toHaveLength(10);
+    expect(result.further_candidates?.map(({ name }) => name)).toEqual(many.slice(10).map(({ name }) => name));
+    expect(result.further_candidates?.some(({ weaker_evidence }) => weaker_evidence)).toBe(false);
+  });
 });
