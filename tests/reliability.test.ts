@@ -5,7 +5,7 @@ import { TtlCache } from "../src/utils/cache";
 import { COMPLETENESS, evidenceCompleteness } from "../src/utils/completeness";
 import { describeOperation, fetchJson, MAX_ATTEMPTS, retryDelay } from "../src/utils/http";
 import { parseReply } from "../src/utils/parse-reply";
-import { noteFailure, sourceFailures, withRequestScope } from "../src/utils/request-scope";
+import { noteFailure, noteStale, sourceFailures, withRequestScope } from "../src/utils/request-scope";
 import { runTool } from "../src/utils/tool-result";
 import { cleanText } from "../src/utils/validation";
 
@@ -116,28 +116,34 @@ describe("which provider and operation failed (mocked)", () => {
     expect(reply.isError).toBe(true);
     const text = reply.content[0]?.text ?? "";
     expect(text).toContain("- Wikidata, name search: Wikidata took too long to reply.");
+    expect(text).toContain("Evidence completeness: UNAVAILABLE.");
+    expect(text).not.toContain("NO_RELIABLE_DATA");
     expect(text).not.toContain("internal detail");
   });
 });
 
 describe("evidence completeness (mocked)", () => {
-  const stateOf = (tool: string, data: Record<string, unknown>, failed = false) =>
+  const stateOf = (tool: string, data: Record<string, unknown>, failed = false, stale = false) =>
     withRequestScope(async () => {
       if (failed) noteFailure({ provider: "World Bank", operation: "latest indicator value", failure: "unavailable", message: "x" });
+      if (stale) noteStale({ provider: "Wikidata", operation: "company facts (SPARQL)", failure: "timeout", fetched_at: "2026-12-15T10:00:00.000Z" });
       return evidenceCompleteness(tool, data);
     });
 
-  it("gives each of the six states in the right situation", async () => {
+  it("gives each of the seven states in the right situation", async () => {
     const seen = {
       COMPLETE: await stateOf("analyse_market", { status: "ok", claims: [{ verification: "VERIFIED" }] }),
       PARTIAL: await stateOf("analyse_market", { status: "ok", claims: [{ verification: "VERIFIED" }], not_available: [{ item: "market size" }] }),
       INCOMPLETE: await stateOf("analyse_market", { status: "ok", claims: [{ verification: "VERIFIED" }] }, true),
+      STALE: await stateOf("analyse_market", { status: "ok", claims: [{ verification: "VERIFIED" }] }, false, true),
       CONFLICTING: await stateOf("verify_claims", { results: [{ verification: "CONFLICTING" }] }),
       UNVERIFIED: await stateOf("verify_claims", { results: [{ verification: "UNVERIFIED" }] }),
       NO_RELIABLE_DATA: await stateOf("search_company", { status: "company_not_found" }),
     };
     for (const state of COMPLETENESS) expect(seen[state].state, state).toBe(state);
     expect(seen.INCOMPLETE.reason).toContain("World Bank (latest indicator value)");
+    expect(seen.STALE.reason).toContain("copy fetched 2026-12-15T10:00:00.000Z");
+    expect(seen.STALE.stale_operations).toEqual([{ provider: "Wikidata", operation: "company facts (SPARQL)", failure: "timeout", fetched_at: "2026-12-15T10:00:00.000Z" }]);
   });
 
   it("does not report 'no data' when a source failed: the absence is not proven", async () => {

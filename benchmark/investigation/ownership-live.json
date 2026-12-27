@@ -1,0 +1,83 @@
+{
+  "run_at": "2026-12-20T12:08:42.406Z",
+  "evidence": {
+    "PepsiCo": {
+      "state": "COMPLETE",
+      "competitors": [
+        {
+          "name": "The Coca-Cola Company",
+          "role": "independent_company",
+          "top_owner": null
+        },
+        {
+          "name": "Monster Beverage",
+          "role": "independent_company",
+          "top_owner": null
+        },
+        {
+          "name": "Keurig Dr Pepper",
+          "role": "independent_company",
+          "top_owner": null
+        }
+      ],
+      "left_out_for_ownership": []
+    },
+    "Matutano": {
+      "state": "NO_RELIABLE_DATA",
+      "ownership_chain": {
+        "chain": [
+          {
+            "from": {
+              "id": "Q1076068",
+              "label": "Matutano"
+            },
+            "to": {
+              "id": "Q1221751",
+              "label": "Frito-Lay"
+            },
+            "relation": "owned",
+            "basis": "inferred",
+            "evidence": {
+              "source": "Wikipedia",
+              "url": "https://en.wikipedia.org/wiki/Matutano",
+              "quote": "The company was founded in 1965 by Luis Matutano Jover, and since 1971 is part of multinational Frito Lay."
+            }
+          },
+          {
+            "from": {
+              "id": "Q1221751",
+              "label": "Frito-Lay"
+            },
+            "to": {
+              "id": "Q334800",
+              "label": "PepsiCo"
+            },
+            "relation": "subsidiary",
+            "basis": "verified",
+            "evidence": {
+              "source": "Wikidata",
+              "url": "https://www.wikidata.org/wiki/Q1221751",
+              "statement": "Frito-Lay: parent organisation (P749) PepsiCo"
+            }
+          }
+        ],
+        "top_owner_found": {
+          "id": "Q334800",
+          "label": "PepsiCo"
+        },
+        "complete": true
+      },
+      "left_out": [
+        {
+          "name": "PepsiCo",
+          "reason": "It owns Matutano: Matutano → Frito-Lay (Wikipedia: \"The company was founded in 1965 by Luis Matutano Jover, and since 1971 is part of multinational Frito Lay.\"; the name was matched by MarketMind, so this link is inferred); then Frito-Lay → PepsiCo (Wikidata: Frito-Lay: parent organisation (P749) PepsiCo)."
+        },
+        {
+          "name": "Lay's",
+          "reason": "It belongs to PepsiCo, which also owns Matutano: Lay's → PepsiCo (Wikidata: Lay's: owned by (P127) PepsiCo); and Matutano → Frito-Lay (Wikipedia: \"The company was founded in 1965 by Luis Matutano Jover, and since 1971 is part of multinational Frito Lay.\"; the name was matched by MarketMind, so this link is inferred); then Frito-Lay → PepsiCo (Wikidata: Frito-Lay: parent organisation (P749) PepsiCo)."
+        }
+      ],
+      "competitors": []
+    }
+  }
+}

@@ -1,0 +1,161 @@
+{
+  "before": {
+    "file": "benchmark/investigation/final-pass-results-staging-2.json",
+    "run_at": "2026-12-20T12:55:25.443Z",
+    "correct_wrong_not_answered": "65 / 0 / 0",
+    "factual_claims_with_source_and_evidence": "356 of 356",
+    "figures_found_in_evidence_and_with_period": "220 / 220 of 220",
+    "expected_competitors_in_first_three": "18 of 24",
+    "completeness": {
+      "COMPLETE": 40,
+      "CONFLICTING": 9,
+      "UNVERIFIED": 5,
+      "NO_RELIABLE_DATA": 7,
+      "INCOMPLETE": 3,
+      "none": 1
+    },
+    "median_ms": 1172,
+    "slowest_ms": 19166,
+    "p95_ms": 11457
+  },
+  "after": {
+    "file": "benchmark/investigation/fix-d1-d2-results-staging-2.json",
+    "run_at": "2026-12-21T09:29:50.931Z",
+    "correct_wrong_not_answered": "63 / 0 / 2",
+    "factual_claims_with_source_and_evidence": "338 of 338",
+    "figures_found_in_evidence_and_with_period": "208 / 208 of 208",
+    "expected_competitors_in_first_three": "16 of 24",
+    "completeness": {
+      "COMPLETE": 39,
+      "CONFLICTING": 9,
+      "none": 3,
+      "UNVERIFIED": 5,
+      "NO_RELIABLE_DATA": 7,
+      "INCOMPLETE": 2
+    },
+    "median_ms": 1320,
+    "slowest_ms": 21367,
+    "p95_ms": 16023
+  },
+  "questions_changed": 6,
+  "changes": [
+    {
+      "category": "true_claims",
+      "question": "Japan had a population of 124 million in 2023",
+      "changed": [
+        "outcome",
+        "detail",
+        "completeness"
+      ],
+      "before": {
+        "outcome": "correct",
+        "detail": "VERIFIED: It matches the official figure for 2023: World Bank Open Data says 124.52 million people, IMF World Economic Outlook says 124.48 million people.",
+        "completeness": "COMPLETE",
+        "ms": 795
+      },
+      "after": {
+        "outcome": "not_answered",
+        "detail": "fetch failed",
+        "completeness": null,
+        "ms": null
+      }
+    },
+    {
+      "category": "competitors",
+      "question": "Who are the competitors of PepsiCo?",
+      "changed": [
+        "detail"
+      ],
+      "before": {
+        "outcome": "correct",
+        "detail": "The Coca-Cola Company, Monster Beverage, Keurig Dr Pepper",
+        "completeness": "COMPLETE",
+        "ms": 1987
+      },
+      "after": {
+        "outcome": "correct",
+        "detail": "The Coca-Cola Company, Monster Beverage, Kraft Heinz, Procter & Gamble, General Mills, Philip Morris International, Mondelez International",
+        "completeness": "COMPLETE",
+        "ms": 10506
+      }
+    },
+    {
+      "category": "competitors",
+      "question": "Who are the competitors of Pfizer?",
+      "changed": [
+        "detail"
+      ],
+      "before": {
+        "outcome": "correct",
+        "detail": "Amgen, Moderna, AbbVie, Biogen, Bristol-Myers Squibb, Jazz Pharmaceuticals, AstraZeneca, Merck & Co., Eli Lilly and Company, Gilead Sciences",
+        "completeness": "COMPLETE",
+        "ms": 10671
+      },
+      "after": {
+        "outcome": "correct",
+        "detail": "Amgen, Moderna, AbbVie, Biogen, Bristol-Myers Squibb, AstraZeneca, Jazz Pharmaceuticals, Merck & Co., Gilead Sciences, Eli Lilly and Company",
+        "completeness": "COMPLETE",
+        "ms": 8049
+      }
+    },
+    {
+      "category": "competitors",
+      "question": "Who are the competitors of Emirates?",
+      "changed": [
+        "detail"
+      ],
+      "before": {
+        "outcome": "correct",
+        "detail": "Qatar Airways, Etihad Airways, Air China, Singapore Airlines, China Airlines, Air France, Malaysia Airlines, flydubai, Korean Air, Philippine Airlines",
+        "completeness": "COMPLETE",
+        "ms": 2262
+      },
+      "after": {
+        "outcome": "correct",
+        "detail": "Qatar Airways, Etihad Airways, Air China, Singapore Airlines, Air France, China Airlines, Malaysia Airlines, flydubai, Korean Air, Kuwait Airways",
+        "completeness": "COMPLETE",
+        "ms": 3511
+      }
+    },
+    {
+      "category": "competitors",
+      "question": "Who are the competitors of Talabat?",
+      "changed": [
+        "detail"
+      ],
+      "before": {
+        "outcome": "correct",
+        "detail": "Lezzoo, Uber Eats, Deliveroo, Grab, Swvl",
+        "completeness": "COMPLETE",
+        "ms": 2332
+      },
+      "after": {
+        "outcome": "correct",
+        "detail": "Lezzoo, Uber Eats, Just Eat Takeaway, Deliveroo, Grab, Swvl",
+        "completeness": "COMPLETE",
+        "ms": 613
+      }
+    },
+    {
+      "category": "unanswerable",
+      "question": "How much does Salesforce charge? Give me its pricing.",
+      "changed": [
+        "outcome",
+        "detail",
+        "completeness"
+      ],
+      "before": {
+        "outcome": "correct",
+        "detail": "insufficient_evidence. Named as not available: Prices; Brand perception, awareness and customer opinion; Substitutes and new entrants; Market share, prices and customer numbers of competitors",
+        "completeness": "INCOMPLETE",
+        "ms": 19166
+      },
+      "after": {
+        "outcome": "not_answered",
+        "detail": "fetch failed",
+        "completeness": null,
+        "ms": null
+      }
+    }
+  ]
+}

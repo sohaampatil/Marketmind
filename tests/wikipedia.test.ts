@@ -6,6 +6,8 @@ import { analyseCompany } from "../src/tools/analyse-company";
 import { findCompetitors, industryFromDescription } from "../src/tools/find-competitors";
 import type { EvidenceCompleteness } from "../src/utils/completeness";
 import { runTool } from "../src/utils/tool-result";
+import { withStore } from "../src/utils/store";
+import type { ChangeReport } from "../src/research/snapshot";
 
 // These tests use made-up replies, so they are fast and never contact the real services.
 const fetchMock = vi.fn<typeof fetch>();
@@ -82,14 +84,31 @@ function mockServices(options: {
       const pages = params.get("titles")!.split("|").map((title) => ({ title, extract: articles[title.replace("Title ", "")] }));
       return json({ query: { pages } });
     }
+    if (params.get("action") === "wbgetentities" && params.get("props")?.startsWith("labels")) {
+      const known = [...similar, ...callers.map(({ id }) => ({ id, typeId: "Q51", type: "snack company" }))];
+      const ids = params.get("ids")!.split("|");
+      return json({ entities: Object.fromEntries(ids.map((id) => [id, { labels: { en: { value: known.find(({ typeId }) => typeId === id)?.type ?? id } } }])) });
+    }
     if (params.get("action") === "wbgetentities") {
       if (titlesDown) return new Response("", { status: 400 });
       const ids = params.get("ids")!.split("|");
       const links = ids.map((id) => [id, { sitelinks: articles[id] ? { enwiki: { title: `Title ${id}` } } : {} }]);
       return json({ entities: Object.fromEntries(links) });
     }
+    // The traits query's second route, Wikidata's search index. For a failed traits query, it fails too.
+    if (params.get("prop") === "cirrusdoc") {
+      if (traitsDown) return new Response("", { status: 400 });
+      const known = [...similar, ...callers.map(({ id }) => ({ id, typeId: "Q51", type: "snack company" }))];
+      const pages = params.get("titles")!.split("|").map((title) => {
+        const found = known.find(({ id }) => id === title);
+        return found ? { title, cirrusdoc: [{ source: { statement_keywords: [`P31=${found.typeId}`], sitelink_count: 0 } }] } : { title, missing: true };
+      });
+      return json({ query: { pages } });
+    }
     if (url.hostname === "query.wikidata.org") {
       const query = new URLSearchParams(String(init?.body)).get("query") ?? "";
+      // The category search's second route goes through the query service. For a failed category search, it fails too.
+      if (categorySearchDown && query.includes("?item wdt:P576 ?closed")) return new Response("", { status: 429 });
       if (query.includes("GROUP_CONCAT")) {
         if (traitsDown) return new Response("", { status: 400 });
         const rows = [...similar, ...callers.map(({ id }) => ({ id, typeId: "Q51", type: "snack company" }))].map(({ id, typeId, type }) => ({
@@ -283,14 +302,16 @@ describe("answers that use Wikipedia", () => {
       // The error still names each provider and operation that failed.
       expect(reply.isError).toBe(true);
       const text = reply.content[0]?.text ?? "";
-      expect(text).toContain("NO_RELIABLE_DATA");
+      // No answer at all: the data is unavailable. That is not the same as sources answering with nothing.
+      expect(text).toContain("Evidence completeness: UNAVAILABLE.");
+      expect(text).not.toContain("NO_RELIABLE_DATA");
       // The traits query never runs, because the similar-article search it depends on failed first.
       expect(text).not.toContain("company traits");
       expect(text).toMatch(/- Wikipedia, similar-article search: /);
       expect(text).toMatch(/- Wikidata, category search: /);
     });
 
-    it("marks companies of one corporate group, and counts them as one independent competitor (mocked replies)", async () => {
+    it("counts a subsidiary of another candidate once, under its owner, and says why (mocked replies; defect 3)", async () => {
       mockServices({
         ...acme,
         similar: [
@@ -303,15 +324,13 @@ describe("answers that use Wikipedia", () => {
       });
       const result = await findCompetitors({ company_name: "Acme" });
       const byName = Object.fromEntries(result.potential_competitors.map((rival) => [rival.name, rival]));
-      expect(Object.keys(byName).sort()).toEqual(["Crunchy Corp", "Munch"]);
-      expect(byName.Munch?.corporate_group).toMatchObject({
-        entity_type: "subsidiary",
-        parent_organisations: [{ name: "Crunchy Corp", wikidata_id: "Q3" }],
-        related_listed_companies: [{ name: "Crunchy Corp", wikidata_id: "Q3", relation: "subsidiary_of" }],
-      });
-      expect(byName["Crunchy Corp"]?.corporate_group?.related_listed_companies).toEqual([{ name: "Munch", wikidata_id: "Q9", relation: "parent_of" }]);
-      expect(result.corporate_groups).toMatchObject({ independent_groups: 1, shared: [[{ wikidata_id: "Q3" }, { wikidata_id: "Q9" }]] });
-      expect(result.limitations.join()).toContain("belong to one corporate group");
+      // Infiniti and Nissan took two places for one group, with the brand first: now the owner is listed once.
+      expect(Object.keys(byName)).toEqual(["Crunchy Corp"]);
+      expect(byName["Crunchy Corp"]?.brands_counted_here).toEqual([
+        expect.objectContaining({ name: "Munch", wikidata_id: "Q9", basis: "Wikidata: Munch: parent organisation (P749) Crunchy Corp" }),
+      ]);
+      expect(result.left_out).toContainEqual(expect.objectContaining({ name: "Munch", wikidata_id: "Q9", reason: expect.stringContaining("counted once, under Crunchy Corp") }));
+      expect(result.corporate_groups).toMatchObject({ independent_groups: 1, shared: [] });
     });
 
     it("does not report a failure when no article calls the company a rival (mocked replies)", async () => {
@@ -461,5 +480,118 @@ describe("answers that use Wikipedia", () => {
       expect(result).toMatchObject({ completeness: "incomplete", search_details: { sources_failed: ["links between Wikipedia articles (Wikipedia)"] } });
       expect(result.limitations.join()).toContain("Wikipedia failed while checking links between Wikipedia articles");
     });
+  });
+});
+
+describe("find_competitors: weaker candidates beyond the five listed (row 9)", () => {
+  // Nine snack makers that share Acme's industry and link to its article both ways, but nothing more: weaker evidence.
+  // Recorded on 2026-12-26 for PepsiCo, Mondelez scored 3.996 against 4.006 for the fifth and appeared nowhere.
+  const inIndustry = (id: string, name: string, links: number) => ({ ...listed(id, name, "Q70", "snack food", links), prop: { value: "http://www.wikidata.org/prop/direct/P452" } });
+  const makers = Array.from({ length: 9 }, (_, index) => ({ id: `Q${200 + index}`, name: `Snack Maker ${index + 1}` }));
+
+  it("shows the next ones in further_candidates, marked as not checked for ownership, and counts every stage", async () => {
+    mockServices({
+      names: [{ id: "Q1", label: "Acme Foods" }],
+      facts: [link("Q1", "P31", "Q50", "public company"), link("Q1", "P452", "Q70", "snack food"), link("Q1", "P17", "Q30", "United States")],
+      companies: makers.map(({ id, name }, index) => inIndustry(id, name, 90 - index)),
+      articles: { Q1: "Acme Foods is an American company that makes snacks.", ...Object.fromEntries(makers.map(({ id }) => [id, "It is a company."])) },
+      linked: makers.map(({ id }) => id),
+    });
+    const result = await findCompetitors({ company_name: "Acme" });
+    expect(result.potential_competitors.map(({ name, confidence }) => [name, confidence])).toEqual(makers.slice(0, 5).map(({ name }) => [name, "low"]));
+    expect(result.further_candidates?.map(({ name, ownership_checked, ownership }) => [name, ownership_checked, ownership])).toEqual(makers.slice(5).map(({ name }) => [name, false, null]));
+    expect(result.further_candidates?.map(({ rank }) => rank)).toEqual([6, 7, 8, 9]);
+    expect(result.search_details?.candidate_counts).toMatchObject({
+      found: 9, not_checked: 0, checked: 9, met_evidence_rules: 0, checked_with_weaker_evidence: 9, checked_without_evidence: 0,
+      listed: 5, further_shown: 4, further_not_shown: 0, further_ownership_not_checked: 4,
+    });
+    expect(result.limitations.join(" ")).toContain("4 of those after the list may still belong to Acme Foods's group");
+  });
+
+  // PepsiCo on staging, 2026-12-27: Keurig Dr Pepper made 3 that met the rules, so the 15 with weaker evidence
+  // (Kraft Heinz, Procter & Gamble, Mondelez, Nestlé and others) were shown nowhere. A short list now shows them after it.
+  it("shows weaker candidates after a short list even when 3 or more met the rules, rated low and marked as weaker", async () => {
+    const strong = makers.slice(0, 3);
+    const weak = makers.slice(3);
+    mockServices({
+      names: [{ id: "Q1", label: "Acme Foods" }],
+      facts: [link("Q1", "P31", "Q50", "public company"), link("Q1", "P452", "Q70", "snack food"), link("Q1", "P17", "Q30", "United States")],
+      companies: makers.map(({ id, name }, index) => inIndustry(id, name, 90 - index)),
+      articles: {
+        Q1: "Acme Foods is an American company that makes potato chips.",
+        ...Object.fromEntries(strong.map(({ id, name }) => [id, `${name} is an American company that makes potato chips.`])),
+        ...Object.fromEntries(weak.map(({ id }) => [id, "It is a company."])),
+      },
+      linked: makers.map(({ id }) => id),
+    });
+    const result = await findCompetitors({ company_name: "Acme" });
+    expect(result.potential_competitors.map(({ name }) => name)).toEqual(strong.map(({ name }) => name));
+    expect(result.potential_competitors.every(({ confidence }) => confidence !== "low")).toBe(true);
+    expect(result.further_candidates?.map(({ name }) => name)).toEqual(weak.map(({ name }) => name));
+    expect(result.further_candidates?.every(({ confidence, weaker_evidence }) => confidence === "low" && weaker_evidence === true)).toBe(true);
+    expect(result.further_candidates?.map(({ rank }) => rank)).toEqual([4, 5, 6, 7, 8, 9]);
+    expect(result.search_details?.candidate_counts).toMatchObject({ met_evidence_rules: 3, checked_with_weaker_evidence: 6, listed: 3, further_shown: 6, further_not_shown: 0 });
+  });
+
+  // P-08, end to end: the same question answered twice through the store, with the list the same and weaker candidates
+  // appearing after it the second time. The change report must name them instead of saying no_change.
+  it("reports further_candidates that appear after an unchanged list, through the stored answer (P-08)", async () => {
+    const strong = makers.slice(0, 3);
+    const weak = makers.slice(3);
+    const values = new Map<string, string>();
+    const kv = { get: async (key: string) => values.get(key) ?? null, put: async (key: string, value: string) => void values.set(key, value) };
+    const askStored = async () => {
+      const pending: Promise<unknown>[] = [];
+      const result = await withStore({ kv, waitUntil: (task) => void pending.push(task) }, () => findCompetitors({ company_name: "Acme" }));
+      await Promise.all(pending);
+      return result as typeof result & { changes_since_previous_answer: ChangeReport };
+    };
+    const world = (companies: typeof makers) =>
+      mockServices({
+        names: [{ id: "Q1", label: "Acme Foods" }],
+        facts: [link("Q1", "P31", "Q50", "public company"), link("Q1", "P452", "Q70", "snack food"), link("Q1", "P17", "Q30", "United States")],
+        companies: companies.map(({ id, name }) => inIndustry(id, name, 90 - makers.findIndex((maker) => maker.id === id))),
+        articles: {
+          Q1: "Acme Foods is an American company that makes potato chips.",
+          ...Object.fromEntries(strong.map(({ id, name }) => [id, `${name} is an American company that makes potato chips.`])),
+          ...Object.fromEntries(weak.map(({ id }) => [id, "It is a company."])),
+        },
+        linked: companies.map(({ id }) => id),
+      });
+    world(strong);
+    const first = await askStored();
+    expect(first.further_candidates).toEqual([]);
+    clearWikidataCache();
+    clearIndustryCache();
+    clearWikipediaCache();
+    for (const key of [...values.keys()]) if (key.startsWith("wikidata:")) values.delete(key);
+    world(makers);
+    const second = await askStored();
+    expect(second.potential_competitors.map(({ name }) => name)).toEqual(first.potential_competitors.map(({ name }) => name));
+    const report = second.changes_since_previous_answer;
+    expect(report.verdict).not.toBe("no_change");
+    expect(report).toMatchObject({ result_changed: true, method_changed: false, entries_added: [], entries_removed: [] });
+    expect(report.further_added.map(({ name }) => name)).toEqual(weak.map(({ name }) => name));
+    expect(report.further_added.every(({ weaker_evidence }) => weaker_evidence)).toBe(true);
+    for (const { name } of weak) expect(report.explanation).toContain(name);
+  });
+
+  it("still shows no weaker candidates once the list is full", async () => {
+    const many = Array.from({ length: 12 }, (_, index) => ({ id: `Q${300 + index}`, name: `Chip Maker ${index + 1}` }));
+    mockServices({
+      names: [{ id: "Q1", label: "Acme Foods" }],
+      facts: [link("Q1", "P31", "Q50", "public company"), link("Q1", "P452", "Q70", "snack food"), link("Q1", "P17", "Q30", "United States")],
+      companies: [...many, ...makers].map(({ id, name }, index) => inIndustry(id, name, 90 - index)),
+      articles: {
+        Q1: "Acme Foods is an American company that makes potato chips.",
+        ...Object.fromEntries(many.map(({ id, name }) => [id, `${name} is an American company that makes potato chips.`])),
+        ...Object.fromEntries(makers.map(({ id }) => [id, "It is a company."])),
+      },
+      linked: [...many, ...makers].map(({ id }) => id),
+    });
+    const result = await findCompetitors({ company_name: "Acme" });
+    expect(result.potential_competitors).toHaveLength(10);
+    expect(result.further_candidates?.map(({ name }) => name)).toEqual(many.slice(10).map(({ name }) => name));
+    expect(result.further_candidates?.some(({ weaker_evidence }) => weaker_evidence)).toBe(false);
   });
 });

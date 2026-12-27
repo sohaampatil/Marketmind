@@ -1,0 +1,167 @@
+{
+ "summary": {
+  "run_at": "2026-12-21T09:01:50.222Z",
+  "url": "https://marketmind-mcp-staging.marketmind-mcp.workers.dev/mcp",
+  "questions": 1,
+  "first": {
+   "median_ms": 17464,
+   "p95_ms": 17464,
+   "max_ms": 17464,
+   "states": {
+    "COMPLETE": 1
+   },
+   "errors": 0
+  },
+  "repeat": {
+   "median_ms": 254,
+   "p95_ms": 254,
+   "max_ms": 254,
+   "states": {
+    "COMPLETE": 1
+   },
+   "errors": 0
+  },
+  "flags": [],
+  "failed_operations": [],
+  "recovered_operations": [
+   "rivals-unilever first: Wikidata: company facts (SPARQL) -> Wikidata entity API (www.wikidata.org)",
+   "rivals-unilever first: Wikidata: company traits (SPARQL) -> Wikidata search index (www.wikidata.org; it keeps statements of every rank)",
+   "rivals-unilever first: Wikidata: company descriptions (SPARQL) -> Wikidata search index (www.wikidata.org; it keeps statements of every rank)"
+  ],
+  "overlap_with_benchmark": []
+ },
+ "records": [
+  {
+   "id": "rivals-unilever",
+   "category": "competitors",
+   "pass": "first",
+   "tool": "find_competitors",
+   "query": {
+    "company_name": "Unilever"
+   },
+   "country": "GB",
+   "industry": "consumer goods",
+   "started_at": "2026-12-21T09:01:25.484Z",
+   "ms": 17464,
+   "http": 200,
+   "is_error": false,
+   "error": null,
+   "state": "COMPLETE",
+   "status": "found",
+   "failed": [],
+   "recovered": [
+    "Wikidata: company facts (SPARQL) -> Wikidata entity API (www.wikidata.org)",
+    "Wikidata: company traits (SPARQL) -> Wikidata search index (www.wikidata.org; it keeps statements of every rank)",
+    "Wikidata: company descriptions (SPARQL) -> Wikidata search index (www.wikidata.org; it keeps statements of every rank)"
+   ],
+   "stale": [],
+   "freshness": [
+    "Wikidata: live_and_reused",
+    "Wikipedia: live_and_reused"
+   ],
+   "sources": [
+    "Wikidata",
+    "Wikipedia"
+   ],
+   "citation_count": 26,
+   "citation_urls": 16,
+   "claims": 0,
+   "claims_with_source": 0,
+   "list": [
+    "Nestlé",
+    "Procter & Gamble",
+    "Eat Just",
+    "Kraft Heinz",
+    "Birds Eye",
+    "Reckitt",
+    "McCormick & Company"
+   ],
+   "list_ids": [
+    "Q160746",
+    "Q212405",
+    "Q16994745",
+    "Q19681433",
+    "Q4916058",
+    "Q1190881",
+    "Q1915049"
+   ],
+   "left_out": [
+    "Ben & Jerry's: Wikidata lists it as a subsidiary (P355) of Unilever.",
+    "Hindustan Unilever: Wikidata lists it as a subsidiary (P355) of Unilever.",
+    "Unilever Israel: Its name begins with Unilever's name, so it is taken to be part of the same company.",
+    "Unilever Pakistan: Wikidata lists it as a subsidiary (P355) of Unilever.",
+    "Unilever Philippines: Wikidata lists it as a subsidiary (P355) of Unilever.",
+    "Lipton: Wikidata lists it as a subsidiary (P355) of Unilever.",
+    "The Magnum Ice Cream Company: Wikipedia says it belongs to the same group as Unilever.",
+    "Dean Foods: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed.",
+    "Kwality Wall's: It belongs to Unilever: Kwality Wall's → Unilever (Wikidata: Kwality Wall's: parent organisation (P749) Unilever)."
+   ],
+   "change": "no_change",
+   "flags": []
+  },
+  {
+   "id": "rivals-unilever",
+   "category": "competitors",
+   "pass": "repeat",
+   "tool": "find_competitors",
+   "query": {
+    "company_name": "Unilever"
+   },
+   "country": "GB",
+   "industry": "consumer goods",
+   "started_at": "2026-12-21T09:01:44.960Z",
+   "ms": 254,
+   "http": 200,
+   "is_error": false,
+   "error": null,
+   "state": "COMPLETE",
+   "status": "found",
+   "failed": [],
+   "recovered": [],
+   "stale": [],
+   "freshness": [
+    "Wikidata: reused_from_memory",
+    "Wikipedia: reused_from_memory"
+   ],
+   "sources": [
+    "Wikidata",
+    "Wikipedia"
+   ],
+   "citation_count": 26,
+   "citation_urls": 16,
+   "claims": 0,
+   "claims_with_source": 0,
+   "list": [
+    "Nestlé",
+    "Procter & Gamble",
+    "Eat Just",
+    "Kraft Heinz",
+    "Birds Eye",
+    "Reckitt",
+    "McCormick & Company"
+   ],
+   "list_ids": [
+    "Q160746",
+    "Q212405",
+    "Q16994745",
+    "Q19681433",
+    "Q4916058",
+    "Q1190881",
+    "Q1915049"
+   ],
+   "left_out": [
+    "Ben & Jerry's: Wikidata lists it as a subsidiary (P355) of Unilever.",
+    "Hindustan Unilever: Wikidata lists it as a subsidiary (P355) of Unilever.",
+    "Unilever Israel: Its name begins with Unilever's name, so it is taken to be part of the same company.",
+    "Unilever Pakistan: Wikidata lists it as a subsidiary (P355) of Unilever.",
+    "Unilever Philippines: Wikidata lists it as a subsidiary (P355) of Unilever.",
+    "Lipton: Wikidata lists it as a subsidiary (P355) of Unilever.",
+    "The Magnum Ice Cream Company: Wikipedia says it belongs to the same group as Unilever.",
+    "Dean Foods: Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed.",
+    "Kwality Wall's: It belongs to Unilever: Kwality Wall's → Unilever (Wikidata: Kwality Wall's: parent organisation (P749) Unilever)."
+   ],
+   "change": "no_change",
+   "flags": []
+  }
+ ]
+}

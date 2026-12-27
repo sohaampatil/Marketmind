@@ -22,3 +22,7 @@ coverage/
 .vscode/
 .DS_Store
 Thumbs.db
+
+# Staging validation: full answers stay on this computer; summaries and the log are committed
+benchmark/validation/runs/*/raw/
+benchmark/validation/my-questions/*.json

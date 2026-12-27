@@ -1,0 +1,157 @@
+{
+ "summary": {
+  "run_at": "2026-12-21T09:02:22.239Z",
+  "url": "https://marketmind-mcp-staging.marketmind-mcp.workers.dev/mcp",
+  "questions": 1,
+  "first": {
+   "median_ms": 1897,
+   "p95_ms": 1897,
+   "max_ms": 1897,
+   "states": {
+    "COMPLETE": 1
+   },
+   "errors": 0
+  },
+  "repeat": {
+   "median_ms": 175,
+   "p95_ms": 175,
+   "max_ms": 175,
+   "states": {
+    "COMPLETE": 1
+   },
+   "errors": 0
+  },
+  "flags": [],
+  "failed_operations": [],
+  "recovered_operations": [],
+  "overlap_with_benchmark": []
+ },
+ "records": [
+  {
+   "id": "market-airline-ae",
+   "category": "market",
+   "pass": "first",
+   "tool": "analyse_market",
+   "query": {
+    "industry": "airline",
+    "country": "AE"
+   },
+   "country": "AE",
+   "industry": "airline",
+   "started_at": "2026-12-21T09:02:13.152Z",
+   "ms": 1897,
+   "http": 200,
+   "is_error": false,
+   "error": null,
+   "state": "COMPLETE",
+   "status": null,
+   "failed": [],
+   "recovered": [],
+   "stale": [],
+   "freshness": [
+    "Wikidata: live_and_reused",
+    "Wikipedia: live_and_reused",
+    "World Bank: live"
+   ],
+   "sources": [
+    "World Bank Open Data",
+    "Wikidata",
+    "Wikipedia"
+   ],
+   "citation_count": 26,
+   "citation_urls": 26,
+   "claims": 0,
+   "claims_with_source": 0,
+   "list": [
+    "Emirates",
+    "Etihad Airways",
+    "flydubai",
+    "Air Arabia",
+    "Emirates SkyCargo",
+    "Rotana Jet",
+    "Presidential Flight (UAE)",
+    "Aerovista",
+    "Dubai Royal Air Wing",
+    "Maximus Air Cargo"
+   ],
+   "list_ids": [
+    "Q180432",
+    "Q212304",
+    "Q1048495",
+    "Q406798",
+    "Q1317487",
+    "Q4845484",
+    "Q4670122",
+    "Q247886",
+    "Q5310603",
+    "Q1530024"
+   ],
+   "left_out": [],
+   "change": null,
+   "flags": []
+  },
+  {
+   "id": "market-airline-ae",
+   "category": "market",
+   "pass": "repeat",
+   "tool": "analyse_market",
+   "query": {
+    "industry": "airline",
+    "country": "AE"
+   },
+   "country": "AE",
+   "industry": "airline",
+   "started_at": "2026-12-21T09:02:17.059Z",
+   "ms": 175,
+   "http": 200,
+   "is_error": false,
+   "error": null,
+   "state": "COMPLETE",
+   "status": null,
+   "failed": [],
+   "recovered": [],
+   "stale": [],
+   "freshness": [
+    "Wikidata: reused_from_memory",
+    "Wikipedia: reused_from_memory",
+    "World Bank: reused_from_memory"
+   ],
+   "sources": [
+    "World Bank Open Data",
+    "Wikidata",
+    "Wikipedia"
+   ],
+   "citation_count": 26,
+   "citation_urls": 26,
+   "claims": 0,
+   "claims_with_source": 0,
+   "list": [
+    "Emirates",
+    "Etihad Airways",
+    "flydubai",
+    "Air Arabia",
+    "Emirates SkyCargo",
+    "Rotana Jet",
+    "Presidential Flight (UAE)",
+    "Aerovista",
+    "Dubai Royal Air Wing",
+    "Maximus Air Cargo"
+   ],
+   "list_ids": [
+    "Q180432",
+    "Q212304",
+    "Q1048495",
+    "Q406798",
+    "Q1317487",
+    "Q4845484",
+    "Q4670122",
+    "Q247886",
+    "Q5310603",
+    "Q1530024"
+   ],
+   "left_out": [],
+   "change": null,
+   "flags": []
+  }
+ ]
+}

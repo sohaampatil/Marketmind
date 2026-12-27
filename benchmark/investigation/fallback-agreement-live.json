@@ -1,0 +1,738 @@
+{
+  "run_at": "2026-12-20T12:32:37.669Z",
+  "results": {
+    "traits Emirates": {
+      "entries": 49,
+      "identical": 47,
+      "differences": [
+        {
+          "id": "Q193439",
+          "field": "typeLabels",
+          "query": [
+            "airbase",
+            "airbase",
+            "commercial traffic aerodrome",
+            "commercial traffic aerodrome",
+            "international airport"
+          ],
+          "fallback": [
+            "airbase",
+            "commercial traffic aerodrome",
+            "international airport"
+          ]
+        },
+        {
+          "id": "Q3074361",
+          "field": "typeIds",
+          "query": [
+            "Q13406463"
+          ],
+          "fallback": [
+            "Q13406463",
+            "Q20136634"
+          ]
+        },
+        {
+          "id": "Q3074361",
+          "field": "typeLabels",
+          "query": [
+            "Wikimedia list article"
+          ],
+          "fallback": [
+            "Wikimedia list article",
+            "Wikipedia overview article"
+          ]
+        }
+      ],
+      "recovered": [
+        "company traits (SPARQL) -> Wikidata search index (www.wikidata.org; it keeps statements of every rank)"
+      ]
+    },
+    "traits PepsiCo": {
+      "entries": 48,
+      "identical": 46,
+      "differences": [
+        {
+          "id": "Q147538",
+          "field": "typeIds",
+          "query": [
+            "Q116861721"
+          ],
+          "fallback": [
+            "Q19861951",
+            "Q116861721"
+          ]
+        },
+        {
+          "id": "Q147538",
+          "field": "typeLabels",
+          "query": [
+            "type of drink"
+          ],
+          "fallback": [
+            "type of drink",
+            "type of food or dish"
+          ]
+        },
+        {
+          "id": "Q3295867",
+          "field": "typeLabels",
+          "query": [
+            "business",
+            "food manufacturer",
+            "holding company",
+            "holding company"
+          ],
+          "fallback": [
+            "business",
+            "food manufacturer",
+            "holding company"
+          ]
+        }
+      ],
+      "recovered": [
+        "company traits (SPARQL) -> Wikidata search index (www.wikidata.org; it keeps statements of every rank)"
+      ]
+    },
+    "traits Maersk": {
+      "entries": 49,
+      "identical": 48,
+      "differences": [
+        {
+          "id": "Q41463",
+          "field": "ownerIds",
+          "query": [
+            "Q154037"
+          ],
+          "fallback": [
+            "Q18224",
+            "Q154037"
+          ]
+        }
+      ],
+      "recovered": [
+        "company traits (SPARQL) -> Wikidata search index (www.wikidata.org; it keeps statements of every rank)"
+      ]
+    },
+    "traits Zomato": {
+      "entries": 47,
+      "identical": 46,
+      "differences": [
+        {
+          "id": "Q20873932",
+          "field": "typeIds",
+          "query": [
+            "Q27973",
+            "Q4830453",
+            "Q10932402",
+            "Q18388277",
+            "Q108273448"
+          ],
+          "fallback": [
+            "Q7397",
+            "Q27973",
+            "Q4830453",
+            "Q10932402",
+            "Q18388277",
+            "Q108273448"
+          ]
+        },
+        {
+          "id": "Q20873932",
+          "field": "typeLabels",
+          "query": [
+            "business",
+            "food delivery",
+            "ridesharing company",
+            "super-app",
+            "technology company"
+          ],
+          "fallback": [
+            "business",
+            "food delivery",
+            "ridesharing company",
+            "software",
+            "super-app",
+            "technology company"
+          ]
+        }
+      ],
+      "recovered": [
+        "company traits (SPARQL) -> Wikidata search index (www.wikidata.org; it keeps statements of every rank)"
+      ]
+    },
+    "traits Vodafone": {
+      "entries": 50,
+      "identical": 40,
+      "differences": [
+        {
+          "id": "Q10711016",
+          "field": "ownerIds",
+          "query": [
+            "Q25245404"
+          ],
+          "fallback": [
+            "Q144617",
+            "Q2553238",
+            "Q3943952",
+            "Q25245404",
+            "Q109247512"
+          ]
+        },
+        {
+          "id": "Q160229",
+          "field": "ownerIds",
+          "query": [
+            "Q1436777",
+            "Q85874752"
+          ],
+          "fallback": [
+            "Q219635",
+            "Q806189",
+            "Q847225",
+            "Q1436777",
+            "Q12220298",
+            "Q85874752"
+          ]
+        },
+        {
+          "id": "Q201653",
+          "field": "typeLabels",
+          "query": [
+            "business",
+            "holding company",
+            "holding company",
+            "public company"
+          ],
+          "fallback": [
+            "business",
+            "holding company",
+            "public company"
+          ]
+        },
+        {
+          "id": "Q201653",
+          "field": "ownerIds",
+          "query": [
+            "Q192314",
+            "Q717038",
+            "Q2412772",
+            "Q104711449"
+          ],
+          "fallback": [
+            "Q192314",
+            "Q717038",
+            "Q2412772",
+            "Q6157881",
+            "Q104711449"
+          ]
+        },
+        {
+          "id": "Q2405791",
+          "field": "ownerIds",
+          "query": [
+            "Q1979720",
+            "Q113468961"
+          ],
+          "fallback": [
+            "Q1979720",
+            "Q60711632",
+            "Q60711731",
+            "Q60712521",
+            "Q83410199",
+            "Q113468961"
+          ]
+        },
+        {
+          "id": "Q4015982",
+          "field": "ownerIds",
+          "query": [
+            "Q499342",
+            "Q644324"
+          ],
+          "fallback": [
+            "Q122141",
+            "Q499342",
+            "Q644324",
+            "Q27963467"
+          ]
+        },
+        {
+          "id": "Q407009",
+          "field": "ownerIds",
+          "query": [
+            "Q19548352"
+          ],
+          "fallback": [
+            "Q15805",
+            "Q709535",
+            "Q19548352"
+          ]
+        },
+        {
+          "id": "Q4352110",
+          "field": "ownerIds",
+          "query": [
+            "Q16733607",
+            "Q69960217"
+          ],
+          "fallback": [
+            "Q122141",
+            "Q1640639",
+            "Q16733607",
+            "Q69960217"
+          ]
+        },
+        {
+          "id": "Q7667818",
+          "field": "ownerIds",
+          "query": [
+            "Q9396"
+          ],
+          "fallback": [
+            "Q9396",
+            "Q5015620",
+            "Q6805409",
+            "Q6818605"
+          ]
+        },
+        {
+          "id": "Q7939295",
+          "field": "ownerIds",
+          "query": [
+            "Q115167465"
+          ],
+          "fallback": [
+            "Q122141",
+            "Q27963467",
+            "Q115167465"
+          ]
+        },
+        {
+          "id": "Q96381927",
+          "field": "ownerIds",
+          "query": [
+            "Q357600",
+            "Q1656673"
+          ],
+          "fallback": [
+            "Q357600",
+            "Q792500",
+            "Q1656673",
+            "Q2113908"
+          ]
+        }
+      ],
+      "recovered": [
+        "company traits (SPARQL) -> Wikidata search index (www.wikidata.org; it keeps statements of every rank)"
+      ]
+    },
+    "traits total": {
+      "entries": 243,
+      "identical": 227
+    },
+    "category food delivery IN": {
+      "query_service_down": {
+        "query_entries": 2,
+        "fallback_entries": 2,
+        "identical": 2,
+        "top_10_same_order": true,
+        "total_listed": [
+          2,
+          2
+        ],
+        "partially_ranked": [
+          false,
+          false
+        ],
+        "differences": [],
+        "recovered": [
+          "company descriptions (SPARQL) -> Wikidata search index (www.wikidata.org; it keeps statements of every rank)"
+        ]
+      },
+      "search_servers_down": {
+        "query_entries": 2,
+        "fallback_entries": 2,
+        "identical": 2,
+        "top_10_same_order": true,
+        "total_listed": [
+          2,
+          2
+        ],
+        "partially_ranked": [
+          false,
+          false
+        ],
+        "differences": [],
+        "recovered": [
+          "category search -> MarketMind's copy of Wikidata's country codes (taken 2026-12-20)",
+          "company descriptions (SPARQL) -> Wikidata search index (www.wikidata.org; it keeps statements of every rank)"
+        ]
+      }
+    },
+    "category telecommunications GB": {
+      "query_service_down": {
+        "query_entries": 100,
+        "fallback_entries": 100,
+        "identical": 100,
+        "top_10_same_order": true,
+        "total_listed": [
+          137,
+          137
+        ],
+        "partially_ranked": [
+          false,
+          false
+        ],
+        "differences": [],
+        "recovered": [
+          "company descriptions (SPARQL) -> Wikidata search index (www.wikidata.org; it keeps statements of every rank)"
+        ]
+      },
+      "search_servers_down": {
+        "query_entries": 100,
+        "fallback_entries": 100,
+        "identical": 95,
+        "top_10_same_order": false,
+        "total_listed": [
+          137,
+          138
+        ],
+        "partially_ranked": [
+          false,
+          false
+        ],
+        "differences": [
+          {
+            "id": "Q105547187",
+            "only_in": "query"
+          },
+          {
+            "id": "Q105547189",
+            "only_in": "query"
+          },
+          {
+            "id": "Q105547190",
+            "only_in": "query"
+          },
+          {
+            "id": "Q105547191",
+            "only_in": "query"
+          },
+          {
+            "id": "Q105547216",
+            "only_in": "query"
+          },
+          {
+            "id": "Q105547220",
+            "only_in": "fallback"
+          },
+          {
+            "id": "Q105547222",
+            "only_in": "fallback"
+          },
+          {
+            "id": "Q106782555",
+            "only_in": "fallback"
+          },
+          {
+            "id": "Q106798065",
+            "only_in": "fallback"
+          },
+          {
+            "id": "Q118046",
+            "only_in": "fallback"
+          }
+        ],
+        "recovered": [
+          "category search -> MarketMind's copy of Wikidata's country codes (taken 2026-12-20)",
+          "company descriptions (SPARQL) -> Wikidata search index (www.wikidata.org; it keeps statements of every rank)"
+        ]
+      }
+    },
+    "details": {
+      "companies": 6,
+      "identical": 6,
+      "each": {
+        "Emirates": {
+          "identical": true,
+          "query": {
+            "operatingAreas": [],
+            "employees": {
+              "value": 100000,
+              "unit": null,
+              "year": 2018
+            },
+            "revenue": {
+              "value": 107356000000,
+              "unit": "United Arab Emirates dirham",
+              "year": 2023
+            }
+          },
+          "fallback": {
+            "operatingAreas": [],
+            "employees": {
+              "value": 100000,
+              "unit": null,
+              "year": 2018
+            },
+            "revenue": {
+              "value": 107356000000,
+              "unit": "United Arab Emirates dirham",
+              "year": 2023
+            }
+          },
+          "recovered": [
+            "company details (SPARQL) -> Wikidata entity API (www.wikidata.org)"
+          ]
+        },
+        "PepsiCo": {
+          "identical": true,
+          "query": {
+            "operatingAreas": [],
+            "employees": {
+              "value": 309000,
+              "unit": null,
+              "year": 2021
+            },
+            "revenue": {
+              "value": 91854000000,
+              "unit": "United States dollar",
+              "year": 2024
+            }
+          },
+          "fallback": {
+            "operatingAreas": [],
+            "employees": {
+              "value": 309000,
+              "unit": null,
+              "year": 2021
+            },
+            "revenue": {
+              "value": 91854000000,
+              "unit": "United States dollar",
+              "year": 2024
+            }
+          },
+          "recovered": [
+            "company details (SPARQL) -> Wikidata entity API (www.wikidata.org)"
+          ]
+        },
+        "Maersk": {
+          "identical": true,
+          "query": {
+            "operatingAreas": [],
+            "employees": {
+              "value": 80220,
+              "unit": null,
+              "year": 2018
+            },
+            "revenue": {
+              "value": 53988000000,
+              "unit": "United States dollar",
+              "year": 2025
+            }
+          },
+          "fallback": {
+            "operatingAreas": [],
+            "employees": {
+              "value": 80220,
+              "unit": null,
+              "year": 2018
+            },
+            "revenue": {
+              "value": 53988000000,
+              "unit": "United States dollar",
+              "year": 2025
+            }
+          },
+          "recovered": [
+            "company details (SPARQL) -> Wikidata entity API (www.wikidata.org)"
+          ]
+        },
+        "Infosys": {
+          "identical": true,
+          "query": {
+            "operatingAreas": [],
+            "employees": {
+              "value": 328594,
+              "unit": null,
+              "year": 2026
+            },
+            "revenue": null
+          },
+          "fallback": {
+            "operatingAreas": [],
+            "employees": {
+              "value": 328594,
+              "unit": null,
+              "year": 2026
+            },
+            "revenue": null
+          },
+          "recovered": [
+            "company details (SPARQL) -> Wikidata entity API (www.wikidata.org)"
+          ]
+        },
+        "Carrefour": {
+          "identical": true,
+          "query": {
+            "operatingAreas": [],
+            "employees": null,
+            "revenue": null
+          },
+          "fallback": {
+            "operatingAreas": [],
+            "employees": null,
+            "revenue": null
+          },
+          "recovered": [
+            "company details (SPARQL) -> Wikidata entity API (www.wikidata.org)"
+          ]
+        },
+        "Ryanair": {
+          "identical": true,
+          "query": {
+            "operatingAreas": [],
+            "employees": {
+              "value": 27000,
+              "unit": null,
+              "year": 2024
+            },
+            "revenue": {
+              "value": 10775200000,
+              "unit": "euro",
+              "year": 2022
+            }
+          },
+          "fallback": {
+            "operatingAreas": [],
+            "employees": {
+              "value": 27000,
+              "unit": null,
+              "year": 2024
+            },
+            "revenue": {
+              "value": 10775200000,
+              "unit": "euro",
+              "year": 2022
+            }
+          },
+          "recovered": [
+            "company details (SPARQL) -> Wikidata entity API (www.wikidata.org)"
+          ]
+        }
+      }
+    },
+    "country lookup": {
+      "AE": {
+        "search": [
+          "Q878"
+        ],
+        "copy": [
+          "Q878"
+        ],
+        "first_same": true
+      },
+      "IN": {
+        "search": [
+          "Q668"
+        ],
+        "copy": [
+          "Q668"
+        ],
+        "first_same": true
+      },
+      "GB": {
+        "search": [
+          "Q145"
+        ],
+        "copy": [
+          "Q145"
+        ],
+        "first_same": true
+      },
+      "US": {
+        "search": [
+          "Q30"
+        ],
+        "copy": [
+          "Q30"
+        ],
+        "first_same": true
+      },
+      "DE": {
+        "search": [
+          "Q183"
+        ],
+        "copy": [
+          "Q183"
+        ],
+        "first_same": true
+      },
+      "FR": {
+        "search": [
+          "Q142"
+        ],
+        "copy": [
+          "Q142"
+        ],
+        "first_same": true
+      },
+      "JP": {
+        "search": [
+          "Q17"
+        ],
+        "copy": [
+          "Q17"
+        ],
+        "first_same": true
+      },
+      "BR": {
+        "search": [
+          "Q155"
+        ],
+        "copy": [
+          "Q155"
+        ],
+        "first_same": true
+      },
+      "NG": {
+        "search": [
+          "Q1033"
+        ],
+        "copy": [
+          "Q1033"
+        ],
+        "first_same": true
+      },
+      "TR": {
+        "search": [
+          "Q43"
+        ],
+        "copy": [
+          "Q43"
+        ],
+        "first_same": true
+      },
+      "PT": {
+        "search": [
+          "Q45"
+        ],
+        "copy": [
+          "Q45"
+        ],
+        "first_same": true
+      },
+      "IS": {
+        "search": [
+          "Q189"
+        ],
+        "copy": [
+          "Q189"
+        ],
+        "first_same": true
+      }
+    }
+  }
+}

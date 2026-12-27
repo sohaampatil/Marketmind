@@ -28,6 +28,39 @@ export function clearHealth(): void {
   health.clear();
   nextAllowedAt.clear();
   hostFailures.clear();
+  openUntil.clear();
+}
+
+/**
+ * A circuit breaker for the Wikidata query service, which has no cache and sometimes stops answering for minutes.
+ * Once one of its requests has failed for good, its other requests skip it for a minute and use their fallback route
+ * straight away, instead of each waiting out its own timeout. After the minute, the next request tries it again.
+ * Only hosts listed here are skipped: a source without a second route has nothing better to offer than trying.
+ */
+export const BREAKER_HOSTS = new Set(["query.wikidata.org"]);
+export const BREAKER_OPEN_MS = 60_000;
+const openUntil = new Map<string, { until: number; failure: string; at: string }>();
+
+/** Notes that a request to this host failed for good, so the host is skipped for a minute. */
+export function tripBreaker(host: string, failure: string, now = Date.now()): void {
+  if (!BREAKER_HOSTS.has(host)) return;
+  openUntil.set(host, { until: now + BREAKER_OPEN_MS, failure, at: new Date(now).toISOString() });
+}
+
+/** Closes the breaker after a request to the host succeeded. */
+export function resetBreaker(host: string): void {
+  openUntil.delete(host);
+}
+
+/** The failure that opened the breaker, and when, if the host is being skipped now. */
+export function openBreaker(host: string, now = Date.now()): { failure: string; at: string } | null {
+  const entry = openUntil.get(host);
+  if (!entry) return null;
+  if (now >= entry.until) {
+    openUntil.delete(host);
+    return null;
+  }
+  return { failure: entry.failure, at: entry.at };
 }
 
 /** Remembers how a request went. The memory is short, because Cloudflare can clear it at any time. */

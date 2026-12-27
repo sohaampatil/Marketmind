@@ -6,6 +6,10 @@ import { fetchJson } from "../utils/http";
 import { parseReply } from "../utils/parse-reply";
 import { retrievalTime } from "../utils/request-scope";
 import { cleanText } from "../utils/validation";
+import { ProviderError } from "../utils/errors";
+import { fetchDetailsFromEntities, fetchFactsFromEntities } from "./wikidata-entities";
+import { checkLiveIsoCode, CORRECTIONS_KEY, CORRECTIONS_TTL_S, isoCorrections } from "./wikidata-iso-codes";
+import { keepValue } from "../utils/store";
 import { findBusinessArticles } from "./wikipedia";
 
 const PROVIDER = "Wikidata";
@@ -50,6 +54,11 @@ export interface WikidataEntity {
   linkedPages: number;
   /** Another name for it that the search matched, such as UPS for United Parcel Service. */
   alias?: string;
+  /**
+   * The share (P1107, 0 to 1) recorded on an owner (P127) or subsidiary (P355) statement, by the linked entry's id.
+   * Only statements that give a share are here: an id that is missing means Wikidata does not say how much is held.
+   */
+  shares?: Partial<Record<"owners" | "subsidiaries", Record<string, number[]>>>;
 }
 
 export const COMPANY_TYPE =
@@ -88,7 +97,7 @@ const cell = z.object({ value: z.string() });
 const factsSchema = z.object({
   results: z.object({
     bindings: z.array(
-      z.object({ item: cell, prop: cell, value: cell, valueLabel: cell, iso: cell.optional(), pages: cell.optional() }),
+      z.object({ item: cell, prop: cell, value: cell, valueLabel: cell, iso: cell.optional(), pages: cell.optional(), share: cell.optional(), shareUnit: cell.optional() }),
     ),
   }),
 });
@@ -121,7 +130,18 @@ export async function searchWikidata(name: string): Promise<WikidataSearch> {
     formatversion: "2",
   }).toString();
 
-  const { search } = parseReply(PROVIDER, searchSchema, await fetchJson(searchUrl, { provider: PROVIDER }), "name search");
+  // If Wikidata's name search fails, Wikipedia's article search can still find the company's Wikidata id, from the
+  // link that each article keeps to its Wikidata entry. It finds only articles about businesses with the same name, so
+  // a person or place of that name is missed; finding nothing proves nothing, so that counts as a failure.
+  const fallback = {
+    name: "Wikipedia article search (en.wikipedia.org), which links each article to its Wikidata entry",
+    run: async () => {
+      const articles = await findBusinessArticles(name);
+      if (articles.length === 0) throw new ProviderError(PROVIDER, "unavailable", "Wikipedia's search found no business with this name either.");
+      return { search: articles.map(({ id, name: title, description }) => ({ id, label: title, ...(description ? { description } : {}) })) };
+    },
+  };
+  const { search } = parseReply(PROVIDER, searchSchema, await fetchJson(searchUrl, { provider: PROVIDER, fallback }), "name search");
   const entities = new Map<string, WikidataEntity>();
   for (const { id, label, description, match } of search) {
     entities.set(id, {
@@ -189,9 +209,8 @@ export async function loadFacts(entries: Pick<WikidataEntity, "id" | "name" | "d
 /** Leaves out facts that Wikidata marks as over (P582), such as a past stock exchange listing. */
 const NOT_ENDED = "FILTER NOT EXISTS { ?statement pq:P582 ?end . FILTER(?end < NOW()) }";
 
-/** The ids were already checked against /^Q\d+$/, so user text never enters this query. */
-async function fetchFacts(ids: string[]): Promise<FactRow[]> {
-  const query = `SELECT ?item ?prop ?value ?valueLabel ?iso ?pages WHERE {
+/** The facts query for some entries. The ids were already checked against /^Q\d+$/, so user text never enters it. */
+export const factsQuery = (ids: string[]) => `SELECT ?item ?prop ?value ?valueLabel ?iso ?pages ?share ?shareUnit WHERE {
   VALUES ?item { ${sortedIds(ids).map((id) => `wd:${id}`).join(" ")} }
   VALUES ?property { ${Object.keys(PROPERTIES).map((id) => `wd:${id}`).join(" ")} }
   ?property wikibase:directClaim ?prop ; wikibase:claim ?claim ; wikibase:statementProperty ?main .
@@ -199,10 +218,34 @@ async function fetchFacts(ids: string[]): Promise<FactRow[]> {
   ?statement ?main ?value ; a wikibase:BestRank .
   ${NOT_ENDED}
   OPTIONAL { ?value wdt:P297 ?iso }
+  OPTIONAL { FILTER(?prop IN (wdt:P127, wdt:P355)) ?statement pqv:P1107 [ wikibase:quantityAmount ?share ; wikibase:quantityUnit ?shareUnit ] }
   SERVICE wikibase:label { bd:serviceParam wikibase:language "en,mul" }
 } LIMIT ${MAX_ROWS}`;
 
-  return (await runQuery(factsSchema, query, "company facts (SPARQL)")).sort(byFact);
+/** The property ids that the facts query asks for, so the entity-API route can ask for the same. */
+export const FACT_PROPERTIES = Object.keys(PROPERTIES);
+
+async function fetchFacts(ids: string[]): Promise<FactRow[]> {
+  const query = factsQuery(ids);
+  // If the query service fails, the same facts are fetched from Wikidata's entity API, and the answer lists the
+  // query as recovered. Only if that fails too is a stored copy up to 7 days old used, labelled stale.
+  let viaFallback = false;
+  const fallback = { name: "Wikidata entity API (www.wikidata.org)", run: () => ((viaFallback = true), fetchFactsFromEntities(ids, FACT_PROPERTIES)) };
+  const rows = (await runQuery(factsSchema, query, "company facts (SPARQL)", fallback)).sort(byFact);
+  if (!viaFallback) checkIsoCodes(rows);
+  return rows;
+}
+
+/** Checks the country codes the query gave against MarketMind's copy, and keeps any difference for the fallback. */
+function checkIsoCodes(rows: FactRow[]): void {
+  const seen = new Map<string, string | null>();
+  for (const row of rows) {
+    const id = row.value.value.match(/\/entity\/(Q\d+)$/)?.[1];
+    if (id && (row.iso || !seen.has(id))) seen.set(id, row.iso?.value ?? seen.get(id) ?? null);
+  }
+  let changed = false;
+  for (const [id, code] of seen) changed = checkLiveIsoCode(id, code) || changed;
+  if (changed) keepValue(CORRECTIONS_KEY, Object.fromEntries(isoCorrections()), CORRECTIONS_TTL_S);
 }
 
 /**
@@ -219,10 +262,16 @@ function byFact(a: FactRow, b: FactRow): number {
   return compare(id(a.item), id(b.item)) || compare(id(a.prop), id(b.prop)) || compare(id(a.value), id(b.value)) || a.valueLabel.value.localeCompare(b.valueLabel.value);
 }
 
-async function runQuery<T>(schema: z.ZodType<{ results: { bindings: T[] } }>, query: string, operation: string): Promise<T[]> {
+async function runQuery<T>(
+  schema: z.ZodType<{ results: { bindings: T[] } }>,
+  query: string,
+  operation: string,
+  fallback?: { name: string; run: () => Promise<unknown> },
+): Promise<T[]> {
   const data = await fetchJson(new URL(QUERY_URL), {
     provider: PROVIDER,
     operation,
+    ...(fallback ? { fallback } : {}),
     init: {
       method: "POST",
       headers: {
@@ -292,6 +341,7 @@ export async function getCompanyDetails(id: string): Promise<CompanyDetails> {
   SERVICE wikibase:label { bd:serviceParam wikibase:language "en,mul" }
 } LIMIT ${MAX_ROWS}`,
     "company details (SPARQL)",
+    { name: "Wikidata entity API (www.wikidata.org)", run: () => fetchDetailsFromEntities(id) },
   );
 
   const latest = (kind: string): DatedFigure | null => {
@@ -343,6 +393,18 @@ function addFact(entities: Map<string, WikidataEntity>, row: FactRow): void {
   if (linkedId) {
     const links = (entity.links[fact] ??= []);
     if (!links.some(({ id }) => id === linkedId)) links.push({ id: linkedId, label: value });
+  }
+  // How much of it is held: 20% is a shareholding, not ownership, so the share is kept with the link. Wikidata records
+  // it as a fraction (0.20, unit "one") or in percent (4.94, unit Q11229). A share in any other unit, or outside 0 to
+  // 100%, is not used: the link then counts as having no share stated.
+  const amount = row.share ? Number(row.share.value) : Number.NaN;
+  const unit = row.shareUnit?.value.split("/").pop();
+  // Rounded, so that 4.94% is 0.0494 and not 0.049400000000000006.
+  const share = Math.round((unit === "Q11229" ? amount / 100 : unit === "Q199" ? amount : Number.NaN) * 1e6) / 1e6;
+  if (linkedId && (fact === "owners" || fact === "subsidiaries") && Number.isFinite(share) && share >= 0 && share <= 1) {
+    const byId = ((entity.shares ??= {})[fact] ??= {});
+    const held = (byId[linkedId] ??= []);
+    if (!held.includes(share)) held.push(share);
   }
   if (fact === "countries" && row.iso && !entity.countryCodes.includes(row.iso.value)) {
     entity.countryCodes.push(row.iso.value);

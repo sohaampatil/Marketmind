@@ -1,0 +1,53 @@
+{
+ "checked_at": "2026-12-21T09:36:09.670Z",
+ "finding": "With the D1 fix, owner values from traits no longer exclude candidates. The company's own brands then entered the 45-candidate shortlist and pushed real competitors out of it. Talabat: foodpanda, Yemeksepeti and Instashop (Delivery Hero brands) entered; Bolt Food (score 2.4 before link counts) fell to place 46, so it was never checked and never listed, with no left_out entry. PepsiCo: 11 of 50 similar articles name PepsiCo as owner.",
+ "trace_before_early_check": "shortlist ended at Shudder 2.421; Bolt Food 2.4 outside",
+ "trace_with_early_check": {
+  "suspects": [
+   "Instashop",
+   "Yemeksepeti"
+  ],
+  "confirmed_same_group": "both (same_group_affiliate)",
+  "bolt_food": "in shortlist, competing score 7.4, listed 4th",
+  "list": [
+   "Lezzoo",
+   "Uber Eats",
+   "Just Eat Takeaway",
+   "Bolt Food",
+   "Deliveroo",
+   "Grab",
+   "Swvl"
+  ],
+  "left_out": [
+   {
+    "name": "Delivery Hero",
+    "reason": "Wikidata lists it as a parent organisation (P749) of Talabat."
+   },
+   {
+    "name": "Instashop",
+    "reason": "It belongs to Delivery Hero, which also owns Talabat: Instashop → Delivery Hero (Wikidata: Instashop: parent organisation (P749) Delivery Hero); and Talabat → Delivery Hero (Wikidata: Talabat: parent organisation (P749) Delivery Hero)."
+   },
+   {
+    "name": "Yemeksepeti",
+    "reason": "It belongs to Delivery Hero, which also owns Talabat: Yemeksepeti → Delivery Hero (Wikidata: Yemeksepeti: parent organisation (P749) Delivery Hero); and Talabat → Delivery Hero (Wikidata: Talabat: parent organisation (P749) Delivery Hero)."
+   },
+   {
+    "name": "Foodora",
+    "reason": "Wikipedia says it belongs to the same group as Talabat."
+   },
+   {
+    "name": "HBO Go",
+    "reason": "Wikipedia describes it in the past tense, so it has probably closed, merged or been renamed."
+   },
+   {
+    "name": "foodpanda",
+    "reason": "It belongs to Delivery Hero, which also owns Talabat: foodpanda → Delivery Hero (Wikidata: foodpanda: parent organisation (P749) Delivery Hero); and Talabat → Delivery Hero (Wikidata: Talabat: parent organisation (P749) Delivery Hero)."
+   }
+  ]
+ },
+ "requests_alternating_runs": [
+  "Toyota old 30, new 30, old 41, new 38",
+  "Talabat old 34, new 30, old 34, new 30"
+ ],
+ "caveat": "The candidate set changes with the Wikidata route used (query service or entity API and search index), so Bolt Food and Swvl, at the edge of the window, are not listed in every run, with either code."
+}

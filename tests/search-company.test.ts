@@ -130,25 +130,34 @@ describe("failures", () => {
     await expect(failure()).rejects.toMatchObject({ kind: "rate_limited", message: expect.stringContaining("30 seconds") });
   });
 
-  it("reports API errors, redirects, lost connections and timeouts", async () => {
+  // The name search has a fallback through Wikipedia's article search, which is tried after the Wikidata search fails
+  // for good. The retry counts below are for Wikidata's own host; the fallback's tries are checked separately.
+  const callsTo = (host: string) => fetchMock.mock.calls.filter(([url]) => new URL(String(url)).hostname === host).length;
+
+  // Each route waits between its tries, and two routes are now tried, so this takes several seconds.
+  it("reports API errors, redirects, lost connections and timeouts", { timeout: 20_000 }, async () => {
     // A server error is brief more often than not, so it is tried three times in all before it is reported.
     fetchMock.mockImplementation(async () => new Response("", { status: 503 }));
     await expect(failure()).rejects.toMatchObject({ kind: "unavailable" });
-    expect(fetchMock).toHaveBeenCalledTimes(3);
+    expect(callsTo("www.wikidata.org")).toBe(3);
+    // The fallback failed the same way, three tries in all, so the failure stands.
+    expect(callsTo("en.wikipedia.org")).toBe(3);
     fetchMock.mockReset();
     // A redirect is never followed, because it could lead to another host, and it is not tried again.
     fetchMock.mockResolvedValueOnce(new Response("", { status: 302, headers: { Location: "http://127.0.0.1" } }));
     await expect(failure()).rejects.toMatchObject({ kind: "unavailable" });
-    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(callsTo("www.wikidata.org")).toBe(1);
     fetchMock.mockReset();
     fetchMock.mockRejectedValue(new TypeError("network"));
     await expect(failure()).rejects.toMatchObject({ kind: "unavailable" });
-    expect(fetchMock).toHaveBeenCalledTimes(3);
+    expect(callsTo("www.wikidata.org")).toBe(3);
+    expect(callsTo("en.wikipedia.org")).toBe(3);
     fetchMock.mockReset();
     // A lookup that timed out has already waited, so it is tried only twice in all, to keep the answer within time.
     fetchMock.mockRejectedValue(new DOMException("slow", "TimeoutError"));
     await expect(failure()).rejects.toMatchObject({ kind: "timeout" });
-    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(callsTo("www.wikidata.org")).toBe(2);
+    expect(callsTo("en.wikipedia.org")).toBe(2);
   });
 
   it("tries once more after a brief failure or a lookup that hangs, but not after a rate limit", async () => {
@@ -168,7 +177,8 @@ describe("failures", () => {
     fetchMock.mockReset();
     fetchMock.mockImplementation(async () => new Response("", { status: 429 }));
     await expect(failure()).rejects.toThrow();
-    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(callsTo("www.wikidata.org")).toBe(1);
+    expect(callsTo("en.wikipedia.org")).toBe(1);
     // The log must not reveal what was searched for.
     expect(JSON.stringify(vi.mocked(console.warn).mock.calls)).not.toContain("Acme");
   });

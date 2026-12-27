@@ -1,0 +1,611 @@
+{
+ "checked_at": "2026-12-21T12:03:34.045Z",
+ "results": {
+  "AE": [
+   {
+    "source": "World Bank",
+    "what": "country indicators",
+    "figures": 8,
+    "latest_period": "2025",
+    "examples": [
+     "GDP (current US$): 614398363861.427 USD (2025)",
+     "GDP growth (annual %): 6.23429997860796 % (2025)",
+     "GDP per capita (current US$): 53364.9276893252 USD (2025)"
+    ],
+    "error": null
+   },
+   {
+    "source": "IMF WEO",
+    "what": "country indicators",
+    "figures": 140,
+    "latest_period": "2027",
+    "examples": [
+     "Population: 3169222 people (2000)",
+     "Population: 3345839 people (2001)",
+     "Population: 3546001 people (2002)"
+    ],
+    "error": null
+   },
+   {
+    "source": "ILOSTAT",
+    "what": "inflation",
+    "figures": 11,
+    "latest_period": "2025",
+    "examples": [
+     "Inflation, consumer prices (annual %): 1.25 % (2025)",
+     "Inflation, consumer prices (annual %): 1.66 % (2024)",
+     "Inflation, consumer prices (annual %): 1.63 % (2023)"
+    ],
+    "error": null
+   },
+   {
+    "source": "ILOSTAT",
+    "what": "earnings",
+    "figures": 0,
+    "latest_period": null,
+    "examples": [],
+    "error": null
+   },
+   {
+    "source": "ILOSTAT",
+    "what": "employment in Wholesale and retail trade, repair of motor vehicles",
+    "figures": 10,
+    "latest_period": "2025",
+    "examples": [
+     "Employed people: 1300482 people (2025)",
+     "Employed people: 1224125 people (2024)",
+     "Employed people: 1352470 people (2023)"
+    ],
+    "error": null
+   },
+   {
+    "source": "UN Comtrade",
+    "what": "trade in Miscellaneous edible preparations",
+    "figures": 4,
+    "latest_period": "2023",
+    "examples": [
+     "Imports: 1429764659 USD (2023)",
+     "Exports: 1028960060 USD (2023)",
+     "Imports: 1317455772 USD (2022)"
+    ],
+    "error": null
+   },
+   {
+    "source": "Wikidata",
+    "what": "companies listed in telecommunications",
+    "figures": 0,
+    "latest_period": null,
+    "examples": [],
+    "error": "Wikidata could not be reached. Try again later."
+   },
+   {
+    "source": "Wikidata",
+    "what": "companies listed in retail",
+    "figures": 0,
+    "latest_period": null,
+    "examples": [],
+    "error": "Wikidata could not be reached. Try again later."
+   },
+   {
+    "source": "Wikidata",
+    "what": "companies listed in airline",
+    "figures": 0,
+    "latest_period": null,
+    "examples": [],
+    "error": "Wikidata could not be reached. Try again later."
+   }
+  ],
+  "SA": [
+   {
+    "source": "World Bank",
+    "what": "country indicators",
+    "figures": 8,
+    "latest_period": "2025",
+    "examples": [
+     "GDP (current US$): 1273554666666.67 USD (2025)",
+     "GDP growth (annual %): 4.59460456247744 % (2025)",
+     "GDP per capita (current US$): 34445.0152728529 USD (2025)"
+    ],
+    "error": null
+   },
+   {
+    "source": "IMF WEO",
+    "what": "country indicators",
+    "figures": 166,
+    "latest_period": "2027",
+    "examples": [
+     "Population: 18137897 people (2000)",
+     "Population: 18602971 people (2001)",
+     "Population: 19079970 people (2002)"
+    ],
+    "error": null
+   },
+   {
+    "source": "ILOSTAT",
+    "what": "inflation",
+    "figures": 11,
+    "latest_period": "2025",
+    "examples": [
+     "Inflation, consumer prices (annual %): 2.04 % (2025)",
+     "Inflation, consumer prices (annual %): 1.5 % (2024)",
+     "Inflation, consumer prices (annual %): 2.47 % (2023)"
+    ],
+    "error": null
+   },
+   {
+    "source": "ILOSTAT",
+    "what": "earnings",
+    "figures": 7,
+    "latest_period": "2022",
+    "examples": [
+     "Average monthly earnings of employees (US dollars): 1799.467 USD (2022)",
+     "Average monthly earnings of employees (US dollars): 1750.347 USD (2020)",
+     "Average monthly earnings of employees (US dollars): 1683.467 USD (2019)"
+    ],
+    "error": null
+   },
+   {
+    "source": "ILOSTAT",
+    "what": "employment in Wholesale and retail trade, repair of motor vehicles",
+    "figures": 0,
+    "latest_period": null,
+    "examples": [],
+    "error": null
+   },
+   {
+    "source": "UN Comtrade",
+    "what": "trade in Miscellaneous edible preparations",
+    "figures": 4,
+    "latest_period": "2025",
+    "examples": [
+     "Imports: 2062069163 USD (2025)",
+     "Exports: 178548269 USD (2025)",
+     "Imports: 1930395285 USD (2024)"
+    ],
+    "error": null
+   },
+   {
+    "source": "Wikidata",
+    "what": "companies listed in telecommunications",
+    "figures": 7,
+    "latest_period": "current",
+    "examples": [
+     "Arab Satellite Communications Organization: 19 linked pages (current)",
+     "Saudi Telecom Company: 17 linked pages (current)",
+     "Fibre-Optic Link Around the Globe: 7 linked pages (current)"
+    ],
+    "error": null
+   },
+   {
+    "source": "Wikidata",
+    "what": "companies listed in retail",
+    "figures": 11,
+    "latest_period": "current",
+    "examples": [
+     "Savola Group: 7 linked pages (current)",
+     "Abdullah AlOthaim Markets: 4 linked pages (current)",
+     "Jarir Bookstore: 3 linked pages (current)"
+    ],
+    "error": null
+   },
+   {
+    "source": "Wikidata",
+    "what": "companies listed in airline",
+    "figures": 14,
+    "latest_period": "current",
+    "examples": [
+     "Saudia: 45 linked pages (current)",
+     "Flynas: 26 linked pages (current)",
+     "flyadeal: 19 linked pages (current)"
+    ],
+    "error": null
+   }
+  ],
+  "QA": [
+   {
+    "source": "World Bank",
+    "what": "country indicators",
+    "figures": 8,
+    "latest_period": "2025",
+    "examples": [
+     "GDP (current US$): 215559590919.661 USD (2025)",
+     "GDP growth (annual %): 1.86780938974356 % (2025)",
+     "GDP per capita (current US$): 75018.9726110839 USD (2025)"
+    ],
+    "error": null
+   },
+   {
+    "source": "IMF WEO",
+    "what": "country indicators",
+    "figures": 140,
+    "latest_period": "2027",
+    "examples": [
+     "Population: 593693 people (2000)",
+     "Population: 611808 people (2001)",
+     "Population: 629745 people (2002)"
+    ],
+    "error": null
+   },
+   {
+    "source": "ILOSTAT",
+    "what": "inflation",
+    "figures": 10,
+    "latest_period": "2024",
+    "examples": [
+     "Inflation, consumer prices (annual %): 1.27 % (2024)",
+     "Inflation, consumer prices (annual %): 3.03 % (2023)",
+     "Inflation, consumer prices (annual %): 5 % (2022)"
+    ],
+    "error": null
+   },
+   {
+    "source": "ILOSTAT",
+    "what": "earnings",
+    "figures": 7,
+    "latest_period": "2022",
+    "examples": [
+     "Average monthly earnings of employees (US dollars): 3286.538 USD (2022)",
+     "Average monthly earnings of employees (US dollars): 3174.176 USD (2020)",
+     "Average monthly earnings of employees (US dollars): 3106.593 USD (2019)"
+    ],
+    "error": null
+   },
+   {
+    "source": "ILOSTAT",
+    "what": "employment in Wholesale and retail trade, repair of motor vehicles",
+    "figures": 9,
+    "latest_period": "2024",
+    "examples": [
+     "Employed people: 256600 people (2024)",
+     "Employed people: 242948 people (2022)",
+     "Employed people: 240242 people (2021)"
+    ],
+    "error": null
+   },
+   {
+    "source": "UN Comtrade",
+    "what": "trade in Miscellaneous edible preparations",
+    "figures": 0,
+    "latest_period": null,
+    "examples": [],
+    "error": "UN Comtrade is limiting requests. Try again later."
+   },
+   {
+    "source": "Wikidata",
+    "what": "companies listed in telecommunications",
+    "figures": 1,
+    "latest_period": "current",
+    "examples": [
+     "Es'hailSat: 4 linked pages (current)"
+    ],
+    "error": null
+   },
+   {
+    "source": "Wikidata",
+    "what": "companies listed in retail",
+    "figures": 2,
+    "latest_period": "current",
+    "examples": [
+     "Qatar Distribution Company: 0 linked pages (current)",
+     "Tyreplus: 0 linked pages (current)"
+    ],
+    "error": null
+   },
+   {
+    "source": "Wikidata",
+    "what": "companies listed in airline",
+    "figures": 3,
+    "latest_period": "current",
+    "examples": [
+     "Qatar Airways: 66 linked pages (current)",
+     "Qatar Amiri Flight: 10 linked pages (current)",
+     "Qatar Executive: 6 linked pages (current)"
+    ],
+    "error": null
+   }
+  ],
+  "KW": [
+   {
+    "source": "World Bank",
+    "what": "country indicators",
+    "figures": 8,
+    "latest_period": "2025",
+    "examples": [
+     "GDP (current US$): 157209026926.418 USD (2025)",
+     "GDP growth (annual %): 2.731825804492 % (2025)",
+     "GDP per capita (current US$): 32312.3119953634 USD (2025)"
+    ],
+    "error": null
+   },
+   {
+    "source": "IMF WEO",
+    "what": "country indicators",
+    "figures": 126,
+    "latest_period": "2027",
+    "examples": [
+     "Population: 2138115 people (2000)",
+     "Population: 2182609 people (2001)",
+     "Population: 2261956 people (2002)"
+    ],
+    "error": null
+   },
+   {
+    "source": "ILOSTAT",
+    "what": "inflation",
+    "figures": 11,
+    "latest_period": "2025",
+    "examples": [
+     "Inflation, consumer prices (annual %): 2.36 % (2025)",
+     "Inflation, consumer prices (annual %): 2.9 % (2024)",
+     "Inflation, consumer prices (annual %): 3.64 % (2023)"
+    ],
+    "error": null
+   },
+   {
+    "source": "ILOSTAT",
+    "what": "earnings",
+    "figures": 2,
+    "latest_period": "2016",
+    "examples": [
+     "Average monthly earnings of employees (US dollars): 1168.342 USD (2016)",
+     "Average monthly earnings of employees (US dollars): 1179.982 USD (2015)"
+    ],
+    "error": null
+   },
+   {
+    "source": "ILOSTAT",
+    "what": "employment in Wholesale and retail trade, repair of motor vehicles",
+    "figures": 1,
+    "latest_period": "2016",
+    "examples": [
+     "Employed people: 194161 people (2016)"
+    ],
+    "error": null
+   },
+   {
+    "source": "UN Comtrade",
+    "what": "trade in Miscellaneous edible preparations",
+    "figures": 0,
+    "latest_period": null,
+    "examples": [],
+    "error": "UN Comtrade could not be reached. Try again later."
+   },
+   {
+    "source": "Wikidata",
+    "what": "companies listed in telecommunications",
+    "figures": 3,
+    "latest_period": "current",
+    "examples": [
+     "Zain Group: 10 linked pages (current)",
+     "Ooredoo Kuwait: 5 linked pages (current)",
+     "stc Kuwait: 1 linked pages (current)"
+    ],
+    "error": null
+   },
+   {
+    "source": "Wikidata",
+    "what": "companies listed in retail",
+    "figures": 5,
+    "latest_period": "current",
+    "examples": [
+     "M.H. Alshaya Co.: 4 linked pages (current)",
+     "Petzone: 4 linked pages (current)",
+     "Jarir Bookstore: 3 linked pages (current)"
+    ],
+    "error": null
+   },
+   {
+    "source": "Wikidata",
+    "what": "companies listed in airline",
+    "figures": 4,
+    "latest_period": "current",
+    "examples": [
+     "Kuwait Airways: 40 linked pages (current)",
+     "Jazeera Airways: 31 linked pages (current)",
+     "Wataniya Airways: 14 linked pages (current)"
+    ],
+    "error": null
+   }
+  ],
+  "BH": [
+   {
+    "source": "World Bank",
+    "what": "country indicators",
+    "figures": 8,
+    "latest_period": "2025",
+    "examples": [
+     "GDP (current US$): 48965725531.9149 USD (2025)",
+     "GDP growth (annual %): 3.48137573668635 % (2025)",
+     "GDP per capita (current US$): 30541.3504558929 USD (2025)"
+    ],
+    "error": null
+   },
+   {
+    "source": "IMF WEO",
+    "what": "country indicators",
+    "figures": 159,
+    "latest_period": "2027",
+    "examples": [
+     "Population: 637582 people (2000)",
+     "Population: 661316 people (2001)",
+     "Population: 710553 people (2002)"
+    ],
+    "error": null
+   },
+   {
+    "source": "ILOSTAT",
+    "what": "inflation",
+    "figures": 11,
+    "latest_period": "2025",
+    "examples": [
+     "Inflation, consumer prices (annual %): -0.14 % (2025)",
+     "Inflation, consumer prices (annual %): 0.92 % (2024)",
+     "Inflation, consumer prices (annual %): 0.07 % (2023)"
+    ],
+    "error": null
+   },
+   {
+    "source": "ILOSTAT",
+    "what": "earnings",
+    "figures": 6,
+    "latest_period": "2020",
+    "examples": [
+     "Average monthly earnings of employees (US dollars): 938.83 USD (2020)",
+     "Average monthly earnings of employees (US dollars): 876.577 USD (2019)",
+     "Average monthly earnings of employees (US dollars): 2268.617 USD (2018)"
+    ],
+    "error": null
+   },
+   {
+    "source": "ILOSTAT",
+    "what": "employment in Wholesale and retail trade, repair of motor vehicles",
+    "figures": 0,
+    "latest_period": null,
+    "examples": [],
+    "error": null
+   },
+   {
+    "source": "UN Comtrade",
+    "what": "trade in Miscellaneous edible preparations",
+    "figures": 2,
+    "latest_period": "2024",
+    "examples": [
+     "Imports: 161422719 USD (2024)",
+     "Exports: 104272662 USD (2024)"
+    ],
+    "error": null
+   },
+   {
+    "source": "Wikidata",
+    "what": "companies listed in telecommunications",
+    "figures": 2,
+    "latest_period": "current",
+    "examples": [
+     "Batelco: 8 linked pages (current)",
+     "Stc Bahrain: 2 linked pages (current)"
+    ],
+    "error": null
+   },
+   {
+    "source": "Wikidata",
+    "what": "companies listed in retail",
+    "figures": 4,
+    "latest_period": "current",
+    "examples": [
+     "Al Muntazah: 4 linked pages (current)",
+     "GymNation: 2 linked pages (current)",
+     "Al Helli Supermarket: 0 linked pages (current)"
+    ],
+    "error": null
+   },
+   {
+    "source": "Wikidata",
+    "what": "companies listed in airline",
+    "figures": 4,
+    "latest_period": "current",
+    "examples": [
+     "Gulf Air: 40 linked pages (current)",
+     "Bahrain Air: 16 linked pages (current)",
+     "DHL International Aviation ME: 13 linked pages (current)"
+    ],
+    "error": null
+   }
+  ],
+  "OM": [
+   {
+    "source": "World Bank",
+    "what": "country indicators",
+    "figures": 8,
+    "latest_period": "2025",
+    "examples": [
+     "GDP (current US$): 109726984321.35 USD (2025)",
+     "GDP growth (annual %): 2.31567708450471 % (2025)",
+     "GDP per capita (current US$): 19969.6369316036 USD (2025)"
+    ],
+    "error": null
+   },
+   {
+    "source": "IMF WEO",
+    "what": "country indicators",
+    "figures": 140,
+    "latest_period": "2027",
+    "examples": [
+     "Population: 2402184 people (2000)",
+     "Population: 2443347 people (2001)",
+     "Population: 2484085 people (2002)"
+    ],
+    "error": null
+   },
+   {
+    "source": "ILOSTAT",
+    "what": "inflation",
+    "figures": 11,
+    "latest_period": "2025",
+    "examples": [
+     "Inflation, consumer prices (annual %): 0.97 % (2025)",
+     "Inflation, consumer prices (annual %): 0.59 % (2024)",
+     "Inflation, consumer prices (annual %): 0.95 % (2023)"
+    ],
+    "error": null
+   },
+   {
+    "source": "ILOSTAT",
+    "what": "earnings",
+    "figures": 0,
+    "latest_period": null,
+    "examples": [],
+    "error": null
+   },
+   {
+    "source": "ILOSTAT",
+    "what": "employment in Wholesale and retail trade, repair of motor vehicles",
+    "figures": 0,
+    "latest_period": null,
+    "examples": [],
+    "error": null
+   },
+   {
+    "source": "UN Comtrade",
+    "what": "trade in Miscellaneous edible preparations",
+    "figures": 0,
+    "latest_period": null,
+    "examples": [],
+    "error": "UN Comtrade could not be reached. Try again later."
+   },
+   {
+    "source": "Wikidata",
+    "what": "companies listed in telecommunications",
+    "figures": 5,
+    "latest_period": "current",
+    "examples": [
+     "Omantel: 13 linked pages (current)",
+     "Ooredoo Oman: 4 linked pages (current)",
+     "Nawras: 2 linked pages (current)"
+    ],
+    "error": null
+   },
+   {
+    "source": "Wikidata",
+    "what": "companies listed in retail",
+    "figures": 1,
+    "latest_period": "current",
+    "examples": [
+     "Tyreplus: 0 linked pages (current)"
+    ],
+    "error": null
+   },
+   {
+    "source": "Wikidata",
+    "what": "companies listed in airline",
+    "figures": 3,
+    "latest_period": "current",
+    "examples": [
+     "Oman Air: 42 linked pages (current)",
+     "SalamAir: 21 linked pages (current)",
+     "Royal Flight of Oman: 4 linked pages (current)"
+    ],
+    "error": null
+   }
+  ]
+ }
+}

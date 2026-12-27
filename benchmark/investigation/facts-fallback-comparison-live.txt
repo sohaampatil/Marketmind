@@ -1,0 +1,18 @@
+Live comparison, 20 Dec 2026 (tests/wikidata-fallback.live.ts): company facts from the Wikidata query service (SPARQL)
+against the same facts from the Wikidata entity API fallback, for the 10 name-search candidates of each company.
+{"name":"Emirates","sparql_rows":53,"entity_rows":53,"only_sparql":[],"only_entity_api":[]}
+{"name":"FedEx","sparql_rows":61,"entity_rows":61,"only_sparql":[],"only_entity_api":[]}
+{"name":"Vodafone","sparql_rows":141,"entity_rows":141,"only_sparql":[],"only_entity_api":[]}
+{"name":"Ryanair","sparql_rows":43,"entity_rows":43,"only_sparql":[],"only_entity_api":[]}
+{"name":"BMW","sparql_rows":63,"entity_rows":63,"only_sparql":[],"only_entity_api":[]}
+{"name":"Zomato","sparql_rows":25,"entity_rows":25,"only_sparql":[],"only_entity_api":[]}
+{"name":"Netflix","sparql_rows":71,"entity_rows":71,"only_sparql":[],"only_entity_api":[]}
+{"name":"Carrefour","sparql_rows":44,"entity_rows":44,"only_sparql":[],"only_entity_api":[]}
+Tests  8 passed (8)
+
+Earlier runs the same day:
+- First run: 6 of 8 identical. Vodafone and Netflix each differed in one row: Q55 (Netherlands, the constituent country)
+  was given the code NL from a name table, while Wikidata gives Q55 no ISO code. Fixed by using a dated copy of
+  Wikidata's own list of entries with ISO codes (src/providers/wikidata-iso-codes.ts). Second run: 8 of 8 identical.
+- A third run: 5 of 8 comparisons finished, all identical; BMW, Netflix and Carrefour did not finish and printed no
+  comparison. The comparison needs both routes to answer, so these are not evidence either way.

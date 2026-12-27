@@ -4,6 +4,9 @@
   "description": "MCP server for business research using free public data sources",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": ">=26.15.0 <27"
+  },
   "scripts": {
     "dev": "wrangler dev --env= --var MARKETMIND_ENVIRONMENT:local",
     "typecheck": "wrangler types --env= && tsc --noEmit",
@@ -22,6 +25,7 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
+    "esbuild": "0.28.2",
     "typescript": "7.0.2",
     "vitest": "5.1.2",
     "wrangler": "4.173.1"

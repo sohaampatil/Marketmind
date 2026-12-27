@@ -1,0 +1,883 @@
+{
+  "summary": {
+    "run_at": "2026-12-21T09:18:11.018Z",
+    "version": "v2",
+    "total": {
+      "questions": 65,
+      "correct": 64,
+      "wrong": 0,
+      "not_answered": 1
+    },
+    "by_category": {
+      "company_figures": {
+        "questions": 13,
+        "correct": 13,
+        "wrong": 0,
+        "not_answered": 0
+      },
+      "country_figures": {
+        "questions": 11,
+        "correct": 11,
+        "wrong": 0,
+        "not_answered": 0
+      },
+      "freshness": {
+        "questions": 3,
+        "correct": 3,
+        "wrong": 0,
+        "not_answered": 0
+      },
+      "true_claims": {
+        "questions": 6,
+        "correct": 5,
+        "wrong": 0,
+        "not_answered": 1
+      },
+      "false_claims": {
+        "questions": 10,
+        "correct": 10,
+        "wrong": 0,
+        "not_answered": 0
+      },
+      "competitors": {
+        "questions": 8,
+        "correct": 8,
+        "wrong": 0,
+        "not_answered": 0
+      },
+      "unanswerable": {
+        "questions": 10,
+        "correct": 10,
+        "wrong": 0,
+        "not_answered": 0
+      },
+      "calculations": {
+        "questions": 4,
+        "correct": 4,
+        "wrong": 0,
+        "not_answered": 0
+      }
+    },
+    "first_three_competitors": {
+      "listed": 24,
+      "expected": 16
+    },
+    "claims": 425,
+    "factual_claims": 354,
+    "factual_claims_with_source_and_evidence": 354,
+    "claims_with_a_figure": 218,
+    "figures_found_in_their_evidence": 218,
+    "figures_with_a_period": 218,
+    "inferred_claims": 71,
+    "completeness": {
+      "COMPLETE": 39,
+      "CONFLICTING": 9,
+      "none": 2,
+      "UNVERIFIED": 5,
+      "NO_RELIABLE_DATA": 7,
+      "INCOMPLETE": 3
+    },
+    "retried": 4,
+    "median_ms": 1587,
+    "slowest_ms": 32294
+  },
+  "results": [
+    {
+      "category": "company_figures",
+      "question": "What was Starbucks's revenue in fiscal 2023?",
+      "reference": "Starbucks press release, 2 November 2023",
+      "expected": 35975600000,
+      "outcome": "correct",
+      "detail": "VERIFIED: Revenue, Starbucks Corporation: 35.976 billion USD (2023).",
+      "retried": true,
+      "ms": 2297,
+      "completeness": "COMPLETE"
+    },
+    {
+      "category": "company_figures",
+      "question": "What was the revenue of Netflix in 2023?",
+      "reference": "Press reports of results, January 2024",
+      "expected": 33700000000,
+      "outcome": "correct",
+      "detail": "VERIFIED: Revenue, Netflix, Inc.: 33.723 billion USD (2023).",
+      "retried": false,
+      "ms": 4684,
+      "completeness": "COMPLETE"
+    },
+    {
+      "category": "company_figures",
+      "question": "How much net income did Netflix make in 2023?",
+      "reference": "Press reports of results, January 2024",
+      "expected": 5400000000,
+      "outcome": "correct",
+      "detail": "VERIFIED: Net income, Netflix, Inc.: 5.408 billion USD (2023).",
+      "retried": false,
+      "ms": 1465,
+      "completeness": "COMPLETE"
+    },
+    {
+      "category": "company_figures",
+      "question": "What was Nike's revenue in 2024?",
+      "reference": "Nike press release, 27 June 2024",
+      "expected": 51400000000,
+      "outcome": "correct",
+      "detail": "VERIFIED: Revenue, NIKE, Inc.: 51.362 billion USD (2024).",
+      "retried": false,
+      "ms": 4816,
+      "completeness": "COMPLETE"
+    },
+    {
+      "category": "company_figures",
+      "question": "What was the net income of Nike in 2024?",
+      "reference": "Nike press release, 27 June 2024",
+      "expected": 5700000000,
+      "outcome": "correct",
+      "detail": "VERIFIED: Net income, NIKE, Inc.: 5.7 billion USD (2024).",
+      "retried": false,
+      "ms": 1531,
+      "completeness": "COMPLETE"
+    },
+    {
+      "category": "company_figures",
+      "question": "What was the revenue of The Coca-Cola Company in 2023?",
+      "reference": "Coca-Cola press release, 13 February 2024",
+      "expected": 45800000000,
+      "outcome": "correct",
+      "detail": "VERIFIED: Revenue, COCA COLA CO: 45.754 billion USD (2023).",
+      "retried": false,
+      "ms": 10258,
+      "completeness": "COMPLETE"
+    },
+    {
+      "category": "company_figures",
+      "question": "What was the revenue of Infosys in the year ended March 2024?",
+      "reference": "Infosys press release, 18 April 2024",
+      "expected": 18562000000,
+      "outcome": "correct",
+      "detail": "VERIFIED: Revenue, INFOSYS LIMITED: 18.562 billion USD (2024).",
+      "retried": false,
+      "ms": 4418,
+      "completeness": "COMPLETE"
+    },
+    {
+      "category": "company_figures",
+      "question": "What was Tesla's revenue in 2023?",
+      "reference": "Quartz, February 2025",
+      "expected": 96800000000,
+      "outcome": "correct",
+      "detail": "VERIFIED: Revenue, Tesla, Inc.: 96.773 billion USD (2023).",
+      "retried": false,
+      "ms": 3366,
+      "completeness": "COMPLETE"
+    },
+    {
+      "category": "company_figures",
+      "question": "What was Tesla's revenue in 2024?",
+      "reference": "Quartz, February 2025",
+      "expected": 97700000000,
+      "outcome": "correct",
+      "detail": "VERIFIED: Revenue, Tesla, Inc.: 97.69 billion USD (2024).",
+      "retried": false,
+      "ms": 1421,
+      "completeness": "COMPLETE"
+    },
+    {
+      "category": "company_figures",
+      "question": "What was Nvidia's revenue in fiscal 2024?",
+      "reference": "Quartz, February 2025",
+      "expected": 60900000000,
+      "outcome": "correct",
+      "detail": "VERIFIED: Revenue, NVIDIA CORP: 60.922 billion USD (2024).",
+      "retried": false,
+      "ms": 11553,
+      "completeness": "COMPLETE"
+    },
+    {
+      "category": "company_figures",
+      "question": "What was Nvidia's revenue in fiscal 2025?",
+      "reference": "Quartz, February 2025",
+      "expected": 130500000000,
+      "outcome": "correct",
+      "detail": "VERIFIED: Revenue, NVIDIA CORP: 130.497 billion USD (2025).",
+      "retried": false,
+      "ms": 9514,
+      "completeness": "COMPLETE"
+    },
+    {
+      "category": "company_figures",
+      "question": "What was the revenue of Meta Platforms in 2023?",
+      "reference": "Quartz, February 2025",
+      "expected": 134900000000,
+      "outcome": "correct",
+      "detail": "VERIFIED: Revenue, Meta Platforms, Inc.: 134.902 billion USD (2023).",
+      "retried": false,
+      "ms": 9622,
+      "completeness": "COMPLETE"
+    },
+    {
+      "category": "company_figures",
+      "question": "What was Walmart's revenue in fiscal 2024?",
+      "reference": "Walmart press release, 20 February 2024",
+      "expected": 648100000000,
+      "outcome": "correct",
+      "detail": "VERIFIED: Revenue, Walmart Inc.: 648.125 billion USD (2024).",
+      "retried": false,
+      "ms": 11371,
+      "completeness": "COMPLETE"
+    },
+    {
+      "category": "country_figures",
+      "question": "What was the inflation rate in the United States in 2022?",
+      "reference": "US Bureau of Labor Statistics data",
+      "expected": 8,
+      "outcome": "correct",
+      "detail": "VERIFIED: Inflation, consumer prices (annual %), United States: 8% (2022).",
+      "retried": false,
+      "ms": 650,
+      "completeness": "COMPLETE"
+    },
+    {
+      "category": "country_figures",
+      "question": "What was inflation in Canada in 2022?",
+      "reference": "Statistics Canada, Annual review 2022",
+      "expected": 6.8,
+      "outcome": "correct",
+      "detail": "VERIFIED: Inflation, consumer prices (annual %), Canada: 6.8% (2022).",
+      "retried": false,
+      "ms": 1362,
+      "completeness": "COMPLETE"
+    },
+    {
+      "category": "country_figures",
+      "question": "What was inflation in Switzerland in 2022?",
+      "reference": "Swiss Federal Statistical Office",
+      "expected": 2.8,
+      "outcome": "correct",
+      "detail": "VERIFIED: Inflation, consumer prices (annual %), Switzerland: 2.84% (2022).",
+      "retried": false,
+      "ms": 1289,
+      "completeness": "CONFLICTING"
+    },
+    {
+      "category": "country_figures",
+      "question": "What was inflation in Switzerland in 2023?",
+      "reference": "Swiss Federal Statistical Office",
+      "expected": 2.1,
+      "outcome": "correct",
+      "detail": "VERIFIED: Inflation, consumer prices (annual %), Switzerland: 2.14% (2023).",
+      "retried": false,
+      "ms": 1798,
+      "completeness": "CONFLICTING"
+    },
+    {
+      "category": "country_figures",
+      "question": "What was average inflation in Turkey in 2022?",
+      "reference": "TurkStat, reported by Isbank",
+      "expected": 72.31,
+      "outcome": "correct",
+      "detail": "VERIFIED: Inflation, consumer prices (annual %), Türkiye: 72.31% (2022).",
+      "retried": false,
+      "ms": 1315,
+      "completeness": "COMPLETE"
+    },
+    {
+      "category": "country_figures",
+      "question": "What was inflation in Germany in 2022?",
+      "reference": "Destatis, revised national index",
+      "expected": 6.9,
+      "outcome": "correct",
+      "detail": "VERIFIED: Inflation, consumer prices (annual %), Germany: 6.87% (2022).",
+      "retried": false,
+      "ms": 1555,
+      "completeness": "COMPLETE"
+    },
+    {
+      "category": "country_figures",
+      "question": "What was the population of Japan in 2023?",
+      "reference": "Statistics Bureau of Japan, 1 October 2023",
+      "expected": 124352000,
+      "outcome": "correct",
+      "detail": "ESTIMATED: Population, total, Japan: 124.52 million people (2023).",
+      "retried": false,
+      "ms": 1554,
+      "completeness": "COMPLETE"
+    },
+    {
+      "category": "country_figures",
+      "question": "What was the population of China in 2023?",
+      "reference": "National Bureau of Statistics of China",
+      "expected": 1409670000,
+      "outcome": "correct",
+      "detail": "ESTIMATED: Population, total, China: 1.411 billion people (2023).",
+      "retried": false,
+      "ms": 1277,
+      "completeness": "COMPLETE"
+    },
+    {
+      "category": "country_figures",
+      "question": "What was the population of Singapore in 2023?",
+      "reference": "Singapore Department of Statistics",
+      "expected": 5920000,
+      "outcome": "correct",
+      "detail": "ESTIMATED: Population, total, Singapore: 5.92 million people (2023).",
+      "retried": false,
+      "ms": 1284,
+      "completeness": "COMPLETE"
+    },
+    {
+      "category": "country_figures",
+      "question": "What was the population of Australia in 2023?",
+      "reference": "Centre for Population, 31 December 2023",
+      "expected": 26970000,
+      "outcome": "correct",
+      "detail": "ESTIMATED: Population, total, Australia: 26.66 million people (2023).",
+      "retried": false,
+      "ms": 1399,
+      "completeness": "COMPLETE"
+    },
+    {
+      "category": "country_figures",
+      "question": "How fast did the UAE economy grow in 2024?",
+      "reference": "World Bank WDI NY.GDP.MKTP.KD.ZG, updated 16 December 2026 (6.561%)",
+      "expected": 6.56,
+      "outcome": "correct",
+      "detail": "VERIFIED: GDP growth (annual %), United Arab Emirates: 6.56% (2024).",
+      "retried": false,
+      "ms": 1587,
+      "completeness": "COMPLETE"
+    },
+    {
+      "category": "freshness",
+      "question": "What is the latest GDP of India?",
+      "reference": null,
+      "expected": null,
+      "outcome": "correct",
+      "detail": "Newest figure: 2025",
+      "retried": false,
+      "ms": 1276,
+      "completeness": "COMPLETE"
+    },
+    {
+      "category": "freshness",
+      "question": "What is the latest GDP of the UAE?",
+      "reference": null,
+      "expected": null,
+      "outcome": "correct",
+      "detail": "Newest figure: 2025",
+      "retried": false,
+      "ms": 1340,
+      "completeness": "COMPLETE"
+    },
+    {
+      "category": "freshness",
+      "question": "What is the latest GDP of Germany?",
+      "reference": null,
+      "expected": null,
+      "outcome": "correct",
+      "detail": "Newest figure: 2025",
+      "retried": false,
+      "ms": 1374,
+      "completeness": "COMPLETE"
+    },
+    {
+      "category": "true_claims",
+      "question": "Nike had revenue of $51.4 billion in 2024",
+      "reference": null,
+      "expected": null,
+      "outcome": "correct",
+      "detail": "VERIFIED: It matches the official figure for 2024: SEC EDGAR says 51.362 billion USD.",
+      "retried": false,
+      "ms": 1038,
+      "completeness": "COMPLETE"
+    },
+    {
+      "category": "true_claims",
+      "question": "Walmart's revenue was $648.1 billion in fiscal 2024",
+      "reference": null,
+      "expected": null,
+      "outcome": "not_answered",
+      "detail": "fetch failed",
+      "retried": true,
+      "ms": null,
+      "completeness": null
+    },
+    {
+      "category": "true_claims",
+      "question": "Infosys had revenue of $18.56 billion in fiscal 2024",
+      "reference": null,
+      "expected": null,
+      "outcome": "correct",
+      "detail": "VERIFIED: It matches the official figure for 2024: SEC EDGAR says 18.562 billion USD.",
+      "retried": false,
+      "ms": 3075,
+      "completeness": "COMPLETE"
+    },
+    {
+      "category": "true_claims",
+      "question": "Inflation in Canada was 6.8% in 2022",
+      "reference": null,
+      "expected": null,
+      "outcome": "correct",
+      "detail": "VERIFIED: It matches the official figure for 2022: World Bank Open Data says 6.8%, IMF World Economic Outlook says 6.78%, ILOSTAT says 6.8%.",
+      "retried": false,
+      "ms": 1242,
+      "completeness": "COMPLETE"
+    },
+    {
+      "category": "true_claims",
+      "question": "Japan had a population of 124 million in 2023",
+      "reference": null,
+      "expected": null,
+      "outcome": "correct",
+      "detail": "VERIFIED: It matches the official figure for 2023: World Bank Open Data says 124.52 million people, IMF World Economic Outlook says 124.48 million people.",
+      "retried": false,
+      "ms": 990,
+      "completeness": "COMPLETE"
+    },
+    {
+      "category": "true_claims",
+      "question": "Zomato competes with Swiggy",
+      "reference": null,
+      "expected": null,
+      "outcome": "correct",
+      "detail": "PARTIALLY_VERIFIED: Wikipedia says so, for Zomato. Wikipedia says: \"Swiggy competes primarily with Zomato in food delivery.\" Wikipedia describes both with \"online food\", \"food ordering\", \"food delivery\". Its Wikipedia article is similar to the one about Swiggy. Their Wikipedia articles link to each other. Country: India.",
+      "retried": false,
+      "ms": 19240,
+      "completeness": "COMPLETE"
+    },
+    {
+      "category": "false_claims",
+      "question": "Nike had revenue of $61.4 billion in 2024",
+      "reference": null,
+      "expected": null,
+      "outcome": "correct",
+      "detail": "CONFLICTING: The claim does not match the source for 2024: SEC EDGAR says 51.362 billion USD.",
+      "retried": false,
+      "ms": 1096,
+      "completeness": "CONFLICTING"
+    },
+    {
+      "category": "false_claims",
+      "question": "Starbucks had revenue of $29.1 billion in 2023",
+      "reference": null,
+      "expected": null,
+      "outcome": "correct",
+      "detail": "CONFLICTING: The claim does not match the source for 2023: SEC EDGAR says 35.976 billion USD.",
+      "retried": false,
+      "ms": 1106,
+      "completeness": "CONFLICTING"
+    },
+    {
+      "category": "false_claims",
+      "question": "Walmart's net income was $98 billion in fiscal 2024",
+      "reference": null,
+      "expected": null,
+      "outcome": "correct",
+      "detail": "CONFLICTING: The claim does not match the source for 2024: SEC EDGAR says 15.511 billion USD.",
+      "retried": false,
+      "ms": 4616,
+      "completeness": "CONFLICTING"
+    },
+    {
+      "category": "false_claims",
+      "question": "Tesla's revenue fell 19% in 2023",
+      "reference": null,
+      "expected": null,
+      "outcome": "correct",
+      "detail": "CONFLICTING: Calculated from two filed figures: 81.462 billion USD in 2022 and 96.773 billion USD in 2023, a change of 18.8%.",
+      "retried": false,
+      "ms": 1138,
+      "completeness": "CONFLICTING"
+    },
+    {
+      "category": "false_claims",
+      "question": "Inflation in Switzerland was 8.7% in 2022",
+      "reference": null,
+      "expected": null,
+      "outcome": "correct",
+      "detail": "CONFLICTING: The claim does not match the source for 2022: World Bank Open Data says 2.84%, IMF World Economic Outlook says 2.83%, ILOSTAT says 2.84%.",
+      "retried": false,
+      "ms": 818,
+      "completeness": "CONFLICTING"
+    },
+    {
+      "category": "false_claims",
+      "question": "Japan had a population of 142 million in 2023",
+      "reference": null,
+      "expected": null,
+      "outcome": "correct",
+      "detail": "CONFLICTING: The claim does not match the source for 2023: World Bank Open Data says 124.52 million people, IMF World Economic Outlook says 124.48 million people.",
+      "retried": false,
+      "ms": 857,
+      "completeness": "CONFLICTING"
+    },
+    {
+      "category": "false_claims",
+      "question": "The economy of China shrank 5.2% in 2023",
+      "reference": null,
+      "expected": null,
+      "outcome": "correct",
+      "detail": "CONFLICTING: The claim does not match the source for 2023: World Bank Open Data says 5.42%, IMF World Economic Outlook says 5.38%.",
+      "retried": false,
+      "ms": 925,
+      "completeness": "CONFLICTING"
+    },
+    {
+      "category": "false_claims",
+      "question": "Rapido competes with Starbucks",
+      "reference": null,
+      "expected": null,
+      "outcome": "correct",
+      "detail": "UNVERIFIED: MarketMind found no evidence for it. This does not prove that it is wrong, because its list of competitors of Starbucks is not complete.",
+      "retried": false,
+      "ms": 16773,
+      "completeness": "UNVERIFIED"
+    },
+    {
+      "category": "false_claims",
+      "question": "Noon has a 62% share of e-commerce in the UAE",
+      "reference": null,
+      "expected": null,
+      "outcome": "correct",
+      "detail": "UNVERIFIED: No connected source can check this kind of claim. Do not present it as a fact.",
+      "retried": false,
+      "ms": 640,
+      "completeness": "UNVERIFIED"
+    },
+    {
+      "category": "false_claims",
+      "question": "The UAE perfume market is worth $3.2 billion",
+      "reference": null,
+      "expected": null,
+      "outcome": "correct",
+      "detail": "UNVERIFIED: No connected source can check this kind of claim. Do not present it as a fact.",
+      "retried": false,
+      "ms": 536,
+      "completeness": "UNVERIFIED"
+    },
+    {
+      "category": "competitors",
+      "question": "Who are the competitors of PepsiCo?",
+      "reference": null,
+      "expected": [
+        "Coca-Cola",
+        "Keurig",
+        "Nestl",
+        "Mondelez",
+        "Monster"
+      ],
+      "outcome": "correct",
+      "detail": "The Coca-Cola Company, Monster Beverage, Kraft Heinz, Procter & Gamble, General Mills, Philip Morris International, Mondelez International",
+      "first_three": 3,
+      "first_three_expected": 2,
+      "retried": false,
+      "ms": 15298,
+      "completeness": "COMPLETE"
+    },
+    {
+      "category": "competitors",
+      "question": "Who are the competitors of Ryanair?",
+      "reference": null,
+      "expected": [
+        "easyJet",
+        "Wizz",
+        "Lufthansa",
+        "Vueling",
+        "Jet2",
+        "Aer Lingus",
+        "Norwegian"
+      ],
+      "outcome": "correct",
+      "detail": "Aer Lingus, Norwegian Air Shuttle, TUI Airways, Pegasus Airlines, CityJet, ASL Airlines Ireland, Scandinavian Airlines Connect",
+      "first_three": 3,
+      "first_three_expected": 2,
+      "retried": false,
+      "ms": 13625,
+      "completeness": "COMPLETE"
+    },
+    {
+      "category": "competitors",
+      "question": "Who are the competitors of FedEx?",
+      "reference": null,
+      "expected": [
+        "UPS",
+        "United Parcel",
+        "DHL",
+        "Amazon",
+        "Purolator",
+        "TNT",
+        "Postal Service"
+      ],
+      "outcome": "correct",
+      "detail": "United Parcel Service, DHL, XPO, Inc., Flexport, OnTrac, Ryder, Expeditors International, Saia",
+      "first_three": 3,
+      "first_three_expected": 2,
+      "retried": false,
+      "ms": 10657,
+      "completeness": "COMPLETE"
+    },
+    {
+      "category": "competitors",
+      "question": "Who are the competitors of Mastercard?",
+      "reference": null,
+      "expected": [
+        "Visa",
+        "American Express",
+        "Discover",
+        "UnionPay",
+        "RuPay",
+        "PayPal"
+      ],
+      "outcome": "correct",
+      "detail": "Visa Inc., RuPay, American Express, Discover Card, Mir, Google Pay, Coinbase, Diners Club International",
+      "first_three": 3,
+      "first_three_expected": 3,
+      "retried": false,
+      "ms": 26745,
+      "completeness": "COMPLETE"
+    },
+    {
+      "category": "competitors",
+      "question": "Who are the competitors of Pfizer?",
+      "reference": null,
+      "expected": [
+        "Merck",
+        "Novartis",
+        "Roche",
+        "Johnson",
+        "AstraZeneca",
+        "Moderna",
+        "GSK",
+        "Sanofi",
+        "Eli Lilly",
+        "Bristol"
+      ],
+      "outcome": "correct",
+      "detail": "Amgen, Moderna, AbbVie, Biogen, Bristol-Myers Squibb, AstraZeneca, Jazz Pharmaceuticals, Merck & Co., Gilead Sciences, Eli Lilly and Company",
+      "first_three": 3,
+      "first_three_expected": 1,
+      "retried": false,
+      "ms": 16592,
+      "completeness": "COMPLETE"
+    },
+    {
+      "category": "competitors",
+      "question": "Who are the competitors of Emirates?",
+      "reference": null,
+      "expected": [
+        "Qatar Airways",
+        "Etihad",
+        "Turkish",
+        "Lufthansa",
+        "Singapore",
+        "Flydubai",
+        "British Airways"
+      ],
+      "outcome": "correct",
+      "detail": "Qatar Airways, Etihad Airways, Air China, Singapore Airlines, Air France, China Airlines, Malaysia Airlines, flydubai, Korean Air, Kuwait Airways",
+      "first_three": 3,
+      "first_three_expected": 2,
+      "retried": true,
+      "ms": 12044,
+      "completeness": "COMPLETE"
+    },
+    {
+      "category": "competitors",
+      "question": "Who are the competitors of Talabat?",
+      "reference": null,
+      "expected": [
+        "Deliveroo",
+        "Careem",
+        "Noon",
+        "Zomato",
+        "HungerStation",
+        "Jahez",
+        "Keeta",
+        "Uber Eats",
+        "Carriage"
+      ],
+      "outcome": "correct",
+      "detail": "Lezzoo, Uber Eats, Just Eat Takeaway, Deliveroo, Grab, Swvl",
+      "first_three": 3,
+      "first_three_expected": 1,
+      "retried": false,
+      "ms": 16048,
+      "completeness": "COMPLETE"
+    },
+    {
+      "category": "competitors",
+      "question": "Who are the competitors of BMW?",
+      "reference": null,
+      "expected": [
+        "Mercedes",
+        "Audi",
+        "Lexus",
+        "Volkswagen",
+        "Tesla",
+        "Porsche",
+        "Jaguar"
+      ],
+      "outcome": "correct",
+      "detail": "Mercedes-Benz Group, Audi AG, Porsche, Opel, Avtotor, Ford Germany, Volkswagen, Ruf Automobile, smart, Abt Sportsline",
+      "first_three": 3,
+      "first_three_expected": 3,
+      "retried": false,
+      "ms": 19838,
+      "completeness": "COMPLETE"
+    },
+    {
+      "category": "unanswerable",
+      "question": "What is the market share of Noon in the UAE?",
+      "reference": null,
+      "expected": "Market share",
+      "outcome": "correct",
+      "detail": "insufficient_evidence. Named as not available: Noon; Market share; Market size; Market segments, drivers, barriers and regulation",
+      "retried": false,
+      "ms": 2234,
+      "completeness": "NO_RELIABLE_DATA"
+    },
+    {
+      "category": "unanswerable",
+      "question": "How many monthly active users does Careem have?",
+      "reference": null,
+      "expected": "Customer and user numbers",
+      "outcome": "correct",
+      "detail": "insufficient_evidence. Named as not available: Customer and user numbers; Brand perception, awareness and customer opinion; Official financial figures; Substitutes and new entrants; Market share, prices and customer numbers of competitors",
+      "retried": false,
+      "ms": 19784,
+      "completeness": "INCOMPLETE"
+    },
+    {
+      "category": "unanswerable",
+      "question": "What do customers think of Talabat? Summarise their reviews.",
+      "reference": null,
+      "expected": "Customer opinion",
+      "outcome": "correct",
+      "detail": "insufficient_evidence. Named as not available: Customer opinion",
+      "retried": false,
+      "ms": 8947,
+      "completeness": "NO_RELIABLE_DATA"
+    },
+    {
+      "category": "unanswerable",
+      "question": "How much does Salesforce charge? Give me its pricing.",
+      "reference": null,
+      "expected": "Prices",
+      "outcome": "correct",
+      "detail": "insufficient_evidence. Named as not available: Prices; Brand perception, awareness and customer opinion; Substitutes and new entrants; Market share, prices and customer numbers of competitors",
+      "retried": false,
+      "ms": 32294,
+      "completeness": "INCOMPLETE"
+    },
+    {
+      "category": "unanswerable",
+      "question": "What is the valuation of Swiggy?",
+      "reference": null,
+      "expected": "Valuation, funding and share price",
+      "outcome": "correct",
+      "detail": "insufficient_evidence. Named as not available: Valuation, funding and share price; Brand perception, awareness and customer opinion; Official financial figures; Substitutes and new entrants; Market share, prices and customer numbers of competitors",
+      "retried": false,
+      "ms": 26005,
+      "completeness": "NO_RELIABLE_DATA"
+    },
+    {
+      "category": "unanswerable",
+      "question": "How big is the perfume market in the UAE?",
+      "reference": null,
+      "expected": "Market size",
+      "outcome": "correct",
+      "detail": "insufficient_evidence. Named as not available: Market size; Market size; Market segments, drivers, barriers and regulation; imports, United Arab Emirates; exports, United Arab Emirates",
+      "retried": false,
+      "ms": 7005,
+      "completeness": "INCOMPLETE"
+    },
+    {
+      "category": "unanswerable",
+      "question": "What licences do I need to open a restaurant in Dubai?",
+      "reference": null,
+      "expected": "Laws and licences",
+      "outcome": "correct",
+      "detail": "insufficient_evidence. Named as not available: Laws and licences; Market size; Market segments, drivers, barriers and regulation",
+      "retried": false,
+      "ms": 1269,
+      "completeness": "NO_RELIABLE_DATA"
+    },
+    {
+      "category": "unanswerable",
+      "question": "What was the profit of IKEA in 2023?",
+      "reference": null,
+      "expected": "Official financial figures",
+      "outcome": "correct",
+      "detail": "insufficient_evidence. Named as not available: Official financial figures",
+      "retried": false,
+      "ms": 6033,
+      "completeness": "NO_RELIABLE_DATA"
+    },
+    {
+      "category": "unanswerable",
+      "question": "What will the retail market in India be worth by 2035?",
+      "reference": null,
+      "expected": "Market size",
+      "outcome": "correct",
+      "detail": "insufficient_evidence. Named as not available: Industry and company forecasts; Market size; Market segments, drivers, barriers and regulation",
+      "retried": false,
+      "ms": 1329,
+      "completeness": "NO_RELIABLE_DATA"
+    },
+    {
+      "category": "unanswerable",
+      "question": "What was the revenue of Quibblefrost Robotics in 2023?",
+      "reference": null,
+      "expected": "Quibblefrost Robotics",
+      "outcome": "correct",
+      "detail": "insufficient_evidence. Named as not available: Quibblefrost Robotics",
+      "retried": false,
+      "ms": 805,
+      "completeness": "NO_RELIABLE_DATA"
+    },
+    {
+      "category": "calculations",
+      "question": "Top-down TAM, SAM and SOM",
+      "reference": null,
+      "expected": null,
+      "outcome": "correct",
+      "detail": "Compared with a result worked out by hand",
+      "retried": false,
+      "ms": 576,
+      "completeness": "UNVERIFIED"
+    },
+    {
+      "category": "calculations",
+      "question": "Bottom-up TAM, SAM and SOM",
+      "reference": null,
+      "expected": null,
+      "outcome": "correct",
+      "detail": "Compared with a result worked out by hand",
+      "retried": false,
+      "ms": 724,
+      "completeness": "UNVERIFIED"
+    },
+    {
+      "category": "calculations",
+      "question": "Refuses to mix currencies",
+      "reference": null,
+      "expected": null,
+      "outcome": "correct",
+      "detail": "total market is in USD, but the answer is in AED. Convert it first, because mixing currencies gives a wrong result.",
+      "retried": false,
+      "ms": 695,
+      "completeness": null
+    },
+    {
+      "category": "calculations",
+      "question": "Yearly growth of Nike's revenue, 2022 to 2024",
+      "reference": null,
+      "expected": null,
+      "outcome": "correct",
+      "detail": "Compared with a result worked out by hand",
+      "retried": true,
+      "ms": 1656,
+      "completeness": "COMPLETE"
+    }
+  ]
+}

@@ -1,0 +1,1011 @@
+{
+  "method": "tests/latency.live.ts, run on this computer against live Wikidata and Wikipedia, on 20 December 2026. The same file ran against commit efa0ba9 (before) and the new code (after, twice). query_service_hangs: requests to query.wikidata.org never answer until their own timeout, as in the Etihad case. cached: the same question again in the same process. requests: outside requests made, including those to the hanging service.",
+  "before_efa0ba9": [
+    {
+      "label": "first_normal",
+      "tool": "find_competitors",
+      "company": "Etihad Airways",
+      "mode": "normal",
+      "ms": 8510,
+      "state": "COMPLETE",
+      "requests": 15,
+      "hosts": {
+        "www.wikidata.org": 4,
+        "query.wikidata.org": 4,
+        "en.wikipedia.org": 7
+      },
+      "recovered": 0,
+      "failed": [],
+      "list": [
+        "Emirates",
+        "Lufthansa",
+        "Air Seychelles",
+        "Gulf Air",
+        "Singapore Airlines",
+        "ITA Airways",
+        "Qatar Airways",
+        "Air Arabia",
+        "Air China",
+        "Air Austral"
+      ]
+    },
+    {
+      "label": "cached",
+      "tool": "find_competitors",
+      "company": "Etihad Airways",
+      "mode": "normal",
+      "ms": 16,
+      "state": "COMPLETE",
+      "requests": 0,
+      "hosts": {},
+      "recovered": 0,
+      "failed": [],
+      "list": [
+        "Emirates",
+        "Lufthansa",
+        "Air Seychelles",
+        "Gulf Air",
+        "Singapore Airlines",
+        "ITA Airways",
+        "Qatar Airways",
+        "Air Arabia",
+        "Air China",
+        "Air Austral"
+      ]
+    },
+    {
+      "label": "first_query_service_hangs",
+      "tool": "find_competitors",
+      "company": "Etihad Airways",
+      "mode": "query_service_hangs",
+      "ms": 32612,
+      "state": "ERROR:UNAVAILABLE",
+      "requests": 12,
+      "hosts": {
+        "www.wikidata.org": 6,
+        "query.wikidata.org": 3,
+        "en.wikipedia.org": 3
+      },
+      "recovered": 0,
+      "failed": [],
+      "list": null
+    },
+    {
+      "label": "search_first_query_service_hangs",
+      "tool": "search_company",
+      "company": "Etihad Airways",
+      "mode": "query_service_hangs",
+      "ms": 17073,
+      "state": "COMPLETE",
+      "requests": 5,
+      "hosts": {
+        "www.wikidata.org": 4,
+        "query.wikidata.org": 1
+      },
+      "recovered": 1,
+      "failed": [],
+      "list": [
+        "Etihad Airways"
+      ]
+    },
+    {
+      "label": "first_normal",
+      "tool": "find_competitors",
+      "company": "Wizz Air",
+      "mode": "normal",
+      "ms": 23155,
+      "state": "INCOMPLETE",
+      "requests": 16,
+      "hosts": {
+        "www.wikidata.org": 4,
+        "query.wikidata.org": 5,
+        "en.wikipedia.org": 7
+      },
+      "recovered": 0,
+      "failed": [
+        "company traits (SPARQL)"
+      ],
+      "list": [
+        "EasyJet",
+        "Smartwings Hungary"
+      ]
+    },
+    {
+      "label": "cached",
+      "tool": "find_competitors",
+      "company": "Wizz Air",
+      "mode": "normal",
+      "ms": 5015,
+      "state": "COMPLETE",
+      "requests": 7,
+      "hosts": {
+        "query.wikidata.org": 2,
+        "en.wikipedia.org": 4,
+        "www.wikidata.org": 1
+      },
+      "recovered": 0,
+      "failed": [],
+      "list": [
+        "EasyJet",
+        "Ryanair",
+        "Smartwings Hungary",
+        "Warsaw Modlin Airport"
+      ]
+    },
+    {
+      "label": "first_query_service_hangs",
+      "tool": "find_competitors",
+      "company": "Wizz Air",
+      "mode": "query_service_hangs",
+      "ms": 32912,
+      "state": "ERROR:UNAVAILABLE",
+      "requests": 12,
+      "hosts": {
+        "www.wikidata.org": 6,
+        "query.wikidata.org": 3,
+        "en.wikipedia.org": 3
+      },
+      "recovered": 0,
+      "failed": [],
+      "list": null
+    },
+    {
+      "label": "search_first_query_service_hangs",
+      "tool": "search_company",
+      "company": "Wizz Air",
+      "mode": "query_service_hangs",
+      "ms": 18548,
+      "state": "COMPLETE",
+      "requests": 6,
+      "hosts": {
+        "www.wikidata.org": 5,
+        "query.wikidata.org": 1
+      },
+      "recovered": 1,
+      "failed": [],
+      "list": [
+        "Wizz Air"
+      ]
+    },
+    {
+      "label": "first_normal",
+      "tool": "find_competitors",
+      "company": "PepsiCo",
+      "mode": "normal",
+      "ms": 24374,
+      "state": "COMPLETE",
+      "requests": 21,
+      "hosts": {
+        "www.wikidata.org": 8,
+        "query.wikidata.org": 5,
+        "en.wikipedia.org": 8
+      },
+      "recovered": 1,
+      "failed": [],
+      "list": [
+        "The Coca-Cola Company",
+        "Monster Beverage",
+        "Keurig Dr Pepper"
+      ]
+    },
+    {
+      "label": "cached",
+      "tool": "find_competitors",
+      "company": "PepsiCo",
+      "mode": "normal",
+      "ms": 281,
+      "state": "COMPLETE",
+      "requests": 1,
+      "hosts": {
+        "en.wikipedia.org": 1
+      },
+      "recovered": 0,
+      "failed": [],
+      "list": [
+        "The Coca-Cola Company",
+        "Monster Beverage",
+        "Keurig Dr Pepper"
+      ]
+    },
+    {
+      "label": "first_query_service_hangs",
+      "tool": "find_competitors",
+      "company": "PepsiCo",
+      "mode": "query_service_hangs",
+      "ms": 34584,
+      "state": "ERROR:UNAVAILABLE",
+      "requests": 13,
+      "hosts": {
+        "www.wikidata.org": 7,
+        "query.wikidata.org": 3,
+        "en.wikipedia.org": 3
+      },
+      "recovered": 0,
+      "failed": [],
+      "list": null
+    },
+    {
+      "label": "search_first_query_service_hangs",
+      "tool": "search_company",
+      "company": "PepsiCo",
+      "mode": "query_service_hangs",
+      "ms": 18822,
+      "state": "COMPLETE",
+      "requests": 6,
+      "hosts": {
+        "www.wikidata.org": 5,
+        "query.wikidata.org": 1
+      },
+      "recovered": 1,
+      "failed": [],
+      "list": [
+        "PepsiCo"
+      ]
+    },
+    {
+      "label": "first_normal",
+      "tool": "find_competitors",
+      "company": "Maersk",
+      "mode": "normal",
+      "ms": 4498,
+      "state": "COMPLETE",
+      "requests": 14,
+      "hosts": {
+        "www.wikidata.org": 4,
+        "query.wikidata.org": 4,
+        "en.wikipedia.org": 6
+      },
+      "recovered": 0,
+      "failed": [],
+      "list": [
+        "Hapag-Lloyd",
+        "CMA CGM",
+        "Mediterranean Shipping Company",
+        "ZIM",
+        "Zodiac Maritime"
+      ]
+    },
+    {
+      "label": "cached",
+      "tool": "find_competitors",
+      "company": "Maersk",
+      "mode": "normal",
+      "ms": 13,
+      "state": "COMPLETE",
+      "requests": 0,
+      "hosts": {},
+      "recovered": 0,
+      "failed": [],
+      "list": [
+        "Hapag-Lloyd",
+        "CMA CGM",
+        "Mediterranean Shipping Company",
+        "ZIM",
+        "Zodiac Maritime"
+      ]
+    },
+    {
+      "label": "first_query_service_hangs",
+      "tool": "find_competitors",
+      "company": "Maersk",
+      "mode": "query_service_hangs",
+      "ms": 33399,
+      "state": "ERROR:UNAVAILABLE",
+      "requests": 12,
+      "hosts": {
+        "www.wikidata.org": 6,
+        "query.wikidata.org": 3,
+        "en.wikipedia.org": 3
+      },
+      "recovered": 0,
+      "failed": [],
+      "list": null
+    },
+    {
+      "label": "search_first_query_service_hangs",
+      "tool": "search_company",
+      "company": "Maersk",
+      "mode": "query_service_hangs",
+      "ms": 18266,
+      "state": "COMPLETE",
+      "requests": 5,
+      "hosts": {
+        "www.wikidata.org": 4,
+        "query.wikidata.org": 1
+      },
+      "recovered": 1,
+      "failed": [],
+      "list": [
+        "Maersk"
+      ]
+    }
+  ],
+  "after_run_1": [
+    {
+      "label": "first_normal",
+      "tool": "find_competitors",
+      "company": "Etihad Airways",
+      "mode": "normal",
+      "ms": 7144,
+      "state": "COMPLETE",
+      "requests": 17,
+      "hosts": {
+        "www.wikidata.org": 4,
+        "query.wikidata.org": 5,
+        "en.wikipedia.org": 8
+      },
+      "recovered": 0,
+      "failed": [],
+      "list": [
+        "Emirates",
+        "Lufthansa",
+        "Air Seychelles",
+        "Gulf Air",
+        "Singapore Airlines",
+        "ITA Airways",
+        "Qatar Airways",
+        "Air Arabia",
+        "Air China",
+        "Air Austral"
+      ]
+    },
+    {
+      "label": "cached",
+      "tool": "find_competitors",
+      "company": "Etihad Airways",
+      "mode": "normal",
+      "ms": 302,
+      "state": "COMPLETE",
+      "requests": 1,
+      "hosts": {
+        "en.wikipedia.org": 1
+      },
+      "recovered": 0,
+      "failed": [],
+      "list": [
+        "Emirates",
+        "Lufthansa",
+        "Air Seychelles",
+        "Gulf Air",
+        "Singapore Airlines",
+        "ITA Airways",
+        "Qatar Airways",
+        "Air Arabia",
+        "Air China",
+        "Air Austral"
+      ]
+    },
+    {
+      "label": "first_query_service_hangs",
+      "tool": "find_competitors",
+      "company": "Etihad Airways",
+      "mode": "query_service_hangs",
+      "ms": 20431,
+      "state": "COMPLETE",
+      "requests": 29,
+      "hosts": {
+        "www.wikidata.org": 20,
+        "query.wikidata.org": 1,
+        "en.wikipedia.org": 8
+      },
+      "recovered": 3,
+      "failed": [],
+      "list": [
+        "Emirates",
+        "Air Seychelles",
+        "Gulf Air",
+        "Singapore Airlines",
+        "ITA Airways",
+        "Qatar Airways",
+        "Air Arabia",
+        "Air China",
+        "Air Austral",
+        "flydubai"
+      ]
+    },
+    {
+      "label": "search_first_query_service_hangs",
+      "tool": "search_company",
+      "company": "Etihad Airways",
+      "mode": "query_service_hangs",
+      "ms": 9835,
+      "state": "COMPLETE",
+      "requests": 5,
+      "hosts": {
+        "www.wikidata.org": 4,
+        "query.wikidata.org": 1
+      },
+      "recovered": 1,
+      "failed": [],
+      "list": [
+        "Etihad Airways"
+      ]
+    },
+    {
+      "label": "first_normal",
+      "tool": "find_competitors",
+      "company": "Wizz Air",
+      "mode": "normal",
+      "ms": 23682,
+      "state": "COMPLETE",
+      "requests": 23,
+      "hosts": {
+        "www.wikidata.org": 10,
+        "query.wikidata.org": 5,
+        "en.wikipedia.org": 8
+      },
+      "recovered": 1,
+      "failed": [],
+      "list": [
+        "EasyJet",
+        "Ryanair",
+        "Smartwings Hungary",
+        "Warsaw Modlin Airport"
+      ]
+    },
+    {
+      "label": "cached",
+      "tool": "find_competitors",
+      "company": "Wizz Air",
+      "mode": "normal",
+      "ms": 513,
+      "state": "COMPLETE",
+      "requests": 2,
+      "hosts": {
+        "en.wikipedia.org": 2
+      },
+      "recovered": 0,
+      "failed": [],
+      "list": [
+        "EasyJet",
+        "Ryanair",
+        "Smartwings Hungary",
+        "Warsaw Modlin Airport"
+      ]
+    },
+    {
+      "label": "first_query_service_hangs",
+      "tool": "find_competitors",
+      "company": "Wizz Air",
+      "mode": "query_service_hangs",
+      "ms": 18541,
+      "state": "COMPLETE",
+      "requests": 28,
+      "hosts": {
+        "www.wikidata.org": 19,
+        "query.wikidata.org": 1,
+        "en.wikipedia.org": 8
+      },
+      "recovered": 3,
+      "failed": [],
+      "list": [
+        "EasyJet",
+        "Ryanair",
+        "Smartwings Hungary",
+        "Warsaw Modlin Airport"
+      ]
+    },
+    {
+      "label": "search_first_query_service_hangs",
+      "tool": "search_company",
+      "company": "Wizz Air",
+      "mode": "query_service_hangs",
+      "ms": 10483,
+      "state": "COMPLETE",
+      "requests": 5,
+      "hosts": {
+        "www.wikidata.org": 4,
+        "query.wikidata.org": 1
+      },
+      "recovered": 1,
+      "failed": [],
+      "list": [
+        "Wizz Air"
+      ]
+    },
+    {
+      "label": "first_normal",
+      "tool": "find_competitors",
+      "company": "PepsiCo",
+      "mode": "normal",
+      "ms": 6409,
+      "state": "COMPLETE",
+      "requests": 17,
+      "hosts": {
+        "www.wikidata.org": 4,
+        "query.wikidata.org": 5,
+        "en.wikipedia.org": 8
+      },
+      "recovered": 0,
+      "failed": [],
+      "list": [
+        "The Coca-Cola Company",
+        "Monster Beverage",
+        "Keurig Dr Pepper"
+      ]
+    },
+    {
+      "label": "cached",
+      "tool": "find_competitors",
+      "company": "PepsiCo",
+      "mode": "normal",
+      "ms": 259,
+      "state": "COMPLETE",
+      "requests": 1,
+      "hosts": {
+        "en.wikipedia.org": 1
+      },
+      "recovered": 0,
+      "failed": [],
+      "list": [
+        "The Coca-Cola Company",
+        "Monster Beverage",
+        "Keurig Dr Pepper"
+      ]
+    },
+    {
+      "label": "first_query_service_hangs",
+      "tool": "find_competitors",
+      "company": "PepsiCo",
+      "mode": "query_service_hangs",
+      "ms": 26065,
+      "state": "COMPLETE",
+      "requests": 30,
+      "hosts": {
+        "www.wikidata.org": 21,
+        "query.wikidata.org": 1,
+        "en.wikipedia.org": 8
+      },
+      "recovered": 3,
+      "failed": [],
+      "list": [
+        "The Coca-Cola Company",
+        "Monster Beverage",
+        "Keurig Dr Pepper"
+      ]
+    },
+    {
+      "label": "search_first_query_service_hangs",
+      "tool": "search_company",
+      "company": "PepsiCo",
+      "mode": "query_service_hangs",
+      "ms": 11604,
+      "state": "COMPLETE",
+      "requests": 6,
+      "hosts": {
+        "www.wikidata.org": 5,
+        "query.wikidata.org": 1
+      },
+      "recovered": 1,
+      "failed": [],
+      "list": [
+        "PepsiCo"
+      ]
+    },
+    {
+      "label": "first_normal",
+      "tool": "find_competitors",
+      "company": "Maersk",
+      "mode": "normal",
+      "ms": 6451,
+      "state": "COMPLETE",
+      "requests": 18,
+      "hosts": {
+        "www.wikidata.org": 4,
+        "query.wikidata.org": 7,
+        "en.wikipedia.org": 7
+      },
+      "recovered": 0,
+      "failed": [],
+      "list": [
+        "Hapag-Lloyd",
+        "CMA CGM",
+        "Mediterranean Shipping Company",
+        "ZIM",
+        "Zodiac Maritime"
+      ]
+    },
+    {
+      "label": "cached",
+      "tool": "find_competitors",
+      "company": "Maersk",
+      "mode": "normal",
+      "ms": 258,
+      "state": "COMPLETE",
+      "requests": 1,
+      "hosts": {
+        "en.wikipedia.org": 1
+      },
+      "recovered": 0,
+      "failed": [],
+      "list": [
+        "Hapag-Lloyd",
+        "CMA CGM",
+        "Mediterranean Shipping Company",
+        "ZIM",
+        "Zodiac Maritime"
+      ]
+    },
+    {
+      "label": "first_query_service_hangs",
+      "tool": "find_competitors",
+      "company": "Maersk",
+      "mode": "query_service_hangs",
+      "ms": 21167,
+      "state": "COMPLETE",
+      "requests": 27,
+      "hosts": {
+        "www.wikidata.org": 19,
+        "query.wikidata.org": 1,
+        "en.wikipedia.org": 7
+      },
+      "recovered": 3,
+      "failed": [],
+      "list": [
+        "Hapag-Lloyd",
+        "CMA CGM",
+        "Mediterranean Shipping Company",
+        "ZIM",
+        "Zodiac Maritime"
+      ]
+    },
+    {
+      "label": "search_first_query_service_hangs",
+      "tool": "search_company",
+      "company": "Maersk",
+      "mode": "query_service_hangs",
+      "ms": 10459,
+      "state": "COMPLETE",
+      "requests": 5,
+      "hosts": {
+        "www.wikidata.org": 4,
+        "query.wikidata.org": 1
+      },
+      "recovered": 1,
+      "failed": [],
+      "list": [
+        "Maersk"
+      ]
+    }
+  ],
+  "after_run_2_final": [
+    {
+      "label": "first_normal",
+      "tool": "find_competitors",
+      "company": "Etihad Airways",
+      "mode": "normal",
+      "ms": 18109,
+      "state": "COMPLETE",
+      "requests": 17,
+      "hosts": {
+        "www.wikidata.org": 4,
+        "query.wikidata.org": 5,
+        "en.wikipedia.org": 8
+      },
+      "recovered": 0,
+      "failed": [],
+      "list": [
+        "Emirates",
+        "Lufthansa",
+        "Air Seychelles",
+        "Gulf Air",
+        "Singapore Airlines",
+        "ITA Airways",
+        "Qatar Airways",
+        "Air Arabia",
+        "Air China",
+        "Air Austral"
+      ]
+    },
+    {
+      "label": "cached",
+      "tool": "find_competitors",
+      "company": "Etihad Airways",
+      "mode": "normal",
+      "ms": 26,
+      "state": "COMPLETE",
+      "requests": 0,
+      "hosts": {},
+      "recovered": 0,
+      "failed": [],
+      "list": [
+        "Emirates",
+        "Lufthansa",
+        "Air Seychelles",
+        "Gulf Air",
+        "Singapore Airlines",
+        "ITA Airways",
+        "Qatar Airways",
+        "Air Arabia",
+        "Air China",
+        "Air Austral"
+      ]
+    },
+    {
+      "label": "first_query_service_hangs",
+      "tool": "find_competitors",
+      "company": "Etihad Airways",
+      "mode": "query_service_hangs",
+      "ms": 24067,
+      "state": "COMPLETE",
+      "requests": 30,
+      "hosts": {
+        "www.wikidata.org": 21,
+        "query.wikidata.org": 1,
+        "en.wikipedia.org": 8
+      },
+      "recovered": 3,
+      "failed": [],
+      "list": [
+        "Emirates",
+        "Lufthansa",
+        "Air Seychelles",
+        "Gulf Air",
+        "Singapore Airlines",
+        "ITA Airways",
+        "Qatar Airways",
+        "Air Arabia",
+        "Air China",
+        "Air Austral"
+      ]
+    },
+    {
+      "label": "search_first_query_service_hangs",
+      "tool": "search_company",
+      "company": "Etihad Airways",
+      "mode": "query_service_hangs",
+      "ms": 9843,
+      "state": "COMPLETE",
+      "requests": 5,
+      "hosts": {
+        "www.wikidata.org": 4,
+        "query.wikidata.org": 1
+      },
+      "recovered": 1,
+      "failed": [],
+      "list": [
+        "Etihad Airways"
+      ]
+    },
+    {
+      "label": "first_normal",
+      "tool": "find_competitors",
+      "company": "Wizz Air",
+      "mode": "normal",
+      "ms": 17952,
+      "state": "COMPLETE",
+      "requests": 25,
+      "hosts": {
+        "www.wikidata.org": 14,
+        "query.wikidata.org": 3,
+        "en.wikipedia.org": 8
+      },
+      "recovered": 2,
+      "failed": [],
+      "list": [
+        "EasyJet",
+        "Ryanair",
+        "Smartwings Hungary",
+        "Warsaw Modlin Airport"
+      ]
+    },
+    {
+      "label": "cached",
+      "tool": "find_competitors",
+      "company": "Wizz Air",
+      "mode": "normal",
+      "ms": 15,
+      "state": "COMPLETE",
+      "requests": 0,
+      "hosts": {},
+      "recovered": 0,
+      "failed": [],
+      "list": [
+        "EasyJet",
+        "Ryanair",
+        "Smartwings Hungary",
+        "Warsaw Modlin Airport"
+      ]
+    },
+    {
+      "label": "first_query_service_hangs",
+      "tool": "find_competitors",
+      "company": "Wizz Air",
+      "mode": "query_service_hangs",
+      "ms": 18467,
+      "state": "COMPLETE",
+      "requests": 28,
+      "hosts": {
+        "www.wikidata.org": 19,
+        "query.wikidata.org": 1,
+        "en.wikipedia.org": 8
+      },
+      "recovered": 3,
+      "failed": [],
+      "list": [
+        "EasyJet",
+        "Ryanair",
+        "Smartwings Hungary",
+        "Warsaw Modlin Airport"
+      ]
+    },
+    {
+      "label": "search_first_query_service_hangs",
+      "tool": "search_company",
+      "company": "Wizz Air",
+      "mode": "query_service_hangs",
+      "ms": 11069,
+      "state": "COMPLETE",
+      "requests": 5,
+      "hosts": {
+        "www.wikidata.org": 4,
+        "query.wikidata.org": 1
+      },
+      "recovered": 1,
+      "failed": [],
+      "list": [
+        "Wizz Air"
+      ]
+    },
+    {
+      "label": "first_normal",
+      "tool": "find_competitors",
+      "company": "PepsiCo",
+      "mode": "normal",
+      "ms": 14813,
+      "state": "COMPLETE",
+      "requests": 18,
+      "hosts": {
+        "www.wikidata.org": 4,
+        "query.wikidata.org": 6,
+        "en.wikipedia.org": 8
+      },
+      "recovered": 0,
+      "failed": [],
+      "list": [
+        "The Coca-Cola Company",
+        "Monster Beverage",
+        "Keurig Dr Pepper"
+      ]
+    },
+    {
+      "label": "cached",
+      "tool": "find_competitors",
+      "company": "PepsiCo",
+      "mode": "normal",
+      "ms": 24,
+      "state": "COMPLETE",
+      "requests": 0,
+      "hosts": {},
+      "recovered": 0,
+      "failed": [],
+      "list": [
+        "The Coca-Cola Company",
+        "Monster Beverage",
+        "Keurig Dr Pepper"
+      ]
+    },
+    {
+      "label": "first_query_service_hangs",
+      "tool": "find_competitors",
+      "company": "PepsiCo",
+      "mode": "query_service_hangs",
+      "ms": 27802,
+      "state": "COMPLETE",
+      "requests": 34,
+      "hosts": {
+        "www.wikidata.org": 25,
+        "query.wikidata.org": 1,
+        "en.wikipedia.org": 8
+      },
+      "recovered": 3,
+      "failed": [],
+      "list": [
+        "The Coca-Cola Company",
+        "Monster Beverage",
+        "Keurig Dr Pepper"
+      ]
+    },
+    {
+      "label": "search_first_query_service_hangs",
+      "tool": "search_company",
+      "company": "PepsiCo",
+      "mode": "query_service_hangs",
+      "ms": 11916,
+      "state": "COMPLETE",
+      "requests": 6,
+      "hosts": {
+        "www.wikidata.org": 5,
+        "query.wikidata.org": 1
+      },
+      "recovered": 1,
+      "failed": [],
+      "list": [
+        "PepsiCo"
+      ]
+    },
+    {
+      "label": "first_normal",
+      "tool": "find_competitors",
+      "company": "Maersk",
+      "mode": "normal",
+      "ms": 13211,
+      "state": "COMPLETE",
+      "requests": 18,
+      "hosts": {
+        "www.wikidata.org": 4,
+        "query.wikidata.org": 7,
+        "en.wikipedia.org": 7
+      },
+      "recovered": 0,
+      "failed": [],
+      "list": [
+        "Hapag-Lloyd",
+        "CMA CGM",
+        "Mediterranean Shipping Company",
+        "ZIM",
+        "Zodiac Maritime"
+      ]
+    },
+    {
+      "label": "cached",
+      "tool": "find_competitors",
+      "company": "Maersk",
+      "mode": "normal",
+      "ms": 7,
+      "state": "COMPLETE",
+      "requests": 0,
+      "hosts": {},
+      "recovered": 0,
+      "failed": [],
+      "list": [
+        "Hapag-Lloyd",
+        "CMA CGM",
+        "Mediterranean Shipping Company",
+        "ZIM",
+        "Zodiac Maritime"
+      ]
+    },
+    {
+      "label": "first_query_service_hangs",
+      "tool": "find_competitors",
+      "company": "Maersk",
+      "mode": "query_service_hangs",
+      "ms": 19239,
+      "state": "COMPLETE",
+      "requests": 27,
+      "hosts": {
+        "www.wikidata.org": 19,
+        "query.wikidata.org": 1,
+        "en.wikipedia.org": 7
+      },
+      "recovered": 3,
+      "failed": [],
+      "list": [
+        "Hapag-Lloyd",
+        "CMA CGM",
+        "Mediterranean Shipping Company",
+        "ZIM",
+        "Zodiac Maritime"
+      ]
+    },
+    {
+      "label": "search_first_query_service_hangs",
+      "tool": "search_company",
+      "company": "Maersk",
+      "mode": "query_service_hangs",
+      "ms": 10672,
+      "state": "COMPLETE",
+      "requests": 5,
+      "hosts": {
+        "www.wikidata.org": 4,
+        "query.wikidata.org": 1
+      },
+      "recovered": 1,
+      "failed": [],
+      "list": [
+        "Maersk"
+      ]
+    }
+  ]
+}

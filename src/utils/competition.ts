@@ -107,14 +107,37 @@ function findRivals(text: string): Map<string, string> {
 }
 
 /**
+ * A headline in a list of references, such as `(September 28, 2017). "Robocar Startup Drive.ai Gets Backing From Uber
+ * Rival Grab". Forbes.` It reports what a publication wrote, often about other companies, so it is not the article
+ * saying who competes. A search snippet can also start inside such a headline, with its opening quote cut off.
+ */
+const REFERENCE_TITLES = [
+  /\d{4}\s*\)\s*\.?\s*"[^"]*"?/gu,
+  /"[^"]{3,300}"\s*\.\s*(?=\p{Lu}[\p{L}\p{N}&'’. -]{1,60}\.)/gu,
+  /^[^"]{0,300}"\s*\.\s*(?=\p{Lu}[\p{L}\p{N}&'’. -]{1,60}\.)/u,
+];
+export const withoutReferences = (text: string): string =>
+  REFERENCE_TITLES.reduce((rest, pattern) => rest.replace(pattern, " . "), text);
+
+/** "Uber rival Grab" and "Uber's rivals Grab and Gojek": the name before the word "rival" is whose rival it is. */
+const RIVAL_OF = /(\p{Lu}[\p{L}\p{N}.&-]*)(?:['’]s)? (?:main |chief |closest |biggest |largest )?[Rr]ivals?,? (?:the )?$/u;
+/** Words that can start a sentence before "rival" without naming whose rival it is. */
+const NOT_A_HOLDER = new Set(["its", "their", "the", "a", "an", "his", "her", "main", "chief", "key", "major", "biggest", "largest", "closest", "local", "fellow", "former", "longtime"]);
+
+/**
  * Checks if these words, from an article about one company, say that it competes with another. "Walmart uses these robots
  * to compete with Amazon" comes from an article about a robot maker, so the same sentence has to
  * name the company itself to be "clear". If both are in the list of rivals, they are rivals of somebody else.
  */
-export function saysItCompetes(words: string, subject: string, other: string): "clear" | "likely" | null {
+export function saysItCompetes(text: string, subject: string, other: string): "clear" | "likely" | null {
+  const words = withoutReferences(text);
   const rivals = namedRivals(words);
-  const sentence = [...rivals].find(([name]) => name === other || mentionsName(name, other))?.[1];
-  if (!sentence || [...rivals.keys()].some((name) => mentionsName(name, subject))) return null;
+  const found = [...rivals].find(([name]) => name === other || mentionsName(name, other));
+  if (!found || [...rivals.keys()].some((name) => mentionsName(name, subject))) return null;
+  const [name, sentence] = found;
+  // "Uber rival Grab" says that Grab is Uber's rival, not that it is the rival of the article's subject.
+  const holder = RIVAL_OF.exec(sentence.slice(0, Math.max(0, sentence.indexOf(name))))?.[1];
+  if (holder && !NOT_A_HOLDER.has(holder.toLowerCase()) && !mentionsName(holder, subject)) return null;
   if (mentionsName(sentence, subject) || /\b(?:its|alongside) (?:\p{Ll}+ )?competitors?\b/u.test(sentence)) return "clear";
   return mentionsName(words, subject) ? "likely" : null;
 }
@@ -129,9 +152,28 @@ const EMPTY_WORDS = new Set(
     "known called named formerly currently largest biggest leading major large small new public private publicly traded listed independent " +
     "provides provider offers offering sells selling makes making designs develops produces manufactures serves primarily mainly specializes " +
     "country countries city cities state region area world market markets customers users people employees million billion year years " +
-    "services service products product solutions platform platforms number revenue share shares stock"
+    "services service products product solutions platform platforms number revenue share shares stock " +
+    // Membership, rank and traffic say how a company stands, not what it does: "founding member" of an alliance is
+    // shared by partners, and "passengers carried" by every airline.
+    "member members founding founder alliance alliances partner partners carried flown handled ranked ranking busiest oldest"
   ).split(" "),
 );
+
+/** "second-largest" or "third-busiest": a rank, not an activity. */
+const RANK_WORD = /-(?:largest|biggest|oldest|busiest|smallest|ranked)$/;
+
+/**
+ * What a phrase means, for comparing two companies' activities: each word cut to its first six letters, so that
+ * "automobile manufacturing" and "automotive manufacturer" are the same activity. Each part of a joined word is cut on
+ * its own, so "quick-commerce" and "quick-service" stay apart.
+ */
+export const activityKey = (phrase: string): string => phrase.replace(/\p{L}+/gu, (word) => word.slice(0, 6));
+
+/** The phrases in `theirs` that name one of the activities in `own`, in `theirs`'s words. */
+export function sharedActivities(theirs: Iterable<string>, own: Iterable<string>): string[] {
+  const keys = new Set([...own].map(activityKey));
+  return [...theirs].filter((activity) => keys.has(activityKey(activity)));
+}
 
 /** Two-word phrases for what a company does, such as "food delivery", and joined words such as "quick-commerce". */
 export function activities(text: string): Set<string> {
@@ -140,7 +182,7 @@ export function activities(text: string): Set<string> {
   for (const [token] of text.matchAll(/[\p{L}\p{N}][\p{L}\p{N}'’-]*|[.,;:()]/gu)) {
     const word = token.length > 4 ? token.replace(/(?<!s)s$/, "") : token;
     // Words with a capital are names. Punctuation and empty words end a phrase.
-    if (!/^\p{Ll}{2}/u.test(token) || (word.length > 5 && word.endsWith("ly") && word !== "supply") || EMPTY_WORDS.has(token) || EMPTY_WORDS.has(word)) {
+    if (!/^\p{Ll}{2}/u.test(token) || (word.length > 5 && word.endsWith("ly") && word !== "supply") || EMPTY_WORDS.has(token) || EMPTY_WORDS.has(word) || RANK_WORD.test(word)) {
       previous = null;
       continue;
     }

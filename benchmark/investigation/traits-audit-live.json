@@ -1,0 +1,1338 @@
+{
+  "run_at": [
+    "2026-12-20T19:36:08.324Z",
+    "2026-12-20T20:00:10.556Z",
+    "2026-12-20T21:17:30.541Z"
+  ],
+  "method": "Breaker switched off in this test only; no stored copies; memory cleared before each run. Run in three parts, because the computer went into standby during the first attempts: part 1 (8 companies), part 2 (Lufthansa, Tesco), part 3 (Toyota, Walkers). Toyota and Walkers from part 2 were interrupted by standby and were not used.",
+  "totals": {
+    "companies": 12,
+    "entries": 600,
+    "identical": 556,
+    "only_in_index": 25,
+    "only_in_query": 1,
+    "only_index:deprecated": 21,
+    "only_index:lower_rank_beside_preferred": 15
+  },
+  "lists": {
+    "Emirates": {
+      "same_entries": true,
+      "same_order": true,
+      "added": [],
+      "removed": [],
+      "states": [
+        "COMPLETE",
+        "INCOMPLETE"
+      ],
+      "duplicates": [
+        0,
+        0
+      ],
+      "conflicting_descriptions": 0,
+      "same_group_listed": [
+        [],
+        []
+      ]
+    },
+    "PepsiCo": {
+      "same_entries": true,
+      "same_order": true,
+      "added": [],
+      "removed": [],
+      "states": [
+        "COMPLETE",
+        "COMPLETE"
+      ],
+      "duplicates": [
+        0,
+        0
+      ],
+      "conflicting_descriptions": 0,
+      "same_group_listed": [
+        [],
+        []
+      ]
+    },
+    "Maersk": {
+      "same_entries": true,
+      "same_order": true,
+      "added": [],
+      "removed": [],
+      "states": [
+        "COMPLETE",
+        "COMPLETE"
+      ],
+      "duplicates": [
+        0,
+        0
+      ],
+      "conflicting_descriptions": 0,
+      "same_group_listed": [
+        [],
+        []
+      ]
+    },
+    "Zomato": {
+      "same_entries": true,
+      "same_order": true,
+      "added": [],
+      "removed": [],
+      "states": [
+        "COMPLETE",
+        "INCOMPLETE"
+      ],
+      "duplicates": [
+        0,
+        0
+      ],
+      "conflicting_descriptions": 0,
+      "same_group_listed": [
+        [],
+        []
+      ]
+    },
+    "Vodafone": {
+      "same_entries": false,
+      "same_order": false,
+      "added": [
+        "Orange Group"
+      ],
+      "removed": [
+        "Millicom"
+      ],
+      "states": [
+        "COMPLETE",
+        "INCOMPLETE"
+      ],
+      "duplicates": [
+        0,
+        0
+      ],
+      "conflicting_descriptions": 0,
+      "same_group_listed": [
+        [],
+        []
+      ]
+    },
+    "Spotify": {
+      "same_entries": true,
+      "same_order": true,
+      "added": [],
+      "removed": [],
+      "states": [
+        "COMPLETE",
+        "INCOMPLETE"
+      ],
+      "duplicates": [
+        0,
+        0
+      ],
+      "conflicting_descriptions": 0,
+      "same_group_listed": [
+        [],
+        []
+      ]
+    },
+    "Heineken": {
+      "same_entries": true,
+      "same_order": true,
+      "added": [],
+      "removed": [],
+      "states": [
+        "COMPLETE",
+        "COMPLETE"
+      ],
+      "duplicates": [
+        0,
+        0
+      ],
+      "conflicting_descriptions": 0,
+      "same_group_listed": [
+        [],
+        []
+      ]
+    },
+    "Careem": {
+      "same_entries": true,
+      "same_order": true,
+      "added": [],
+      "removed": [],
+      "states": [
+        "COMPLETE",
+        "COMPLETE"
+      ],
+      "duplicates": [
+        0,
+        0
+      ],
+      "conflicting_descriptions": 0,
+      "same_group_listed": [
+        [],
+        []
+      ]
+    },
+    "Lufthansa": {
+      "same_entries": false,
+      "same_order": false,
+      "added": [
+        "Azerbaijan Airlines",
+        "TUI fly Deutschland"
+      ],
+      "removed": [
+        "Condor",
+        "Thai Airways International"
+      ],
+      "states": [
+        "COMPLETE",
+        "INCOMPLETE"
+      ],
+      "duplicates": [
+        0,
+        0
+      ],
+      "conflicting_descriptions": 0,
+      "same_group_listed": [
+        [],
+        []
+      ]
+    },
+    "Tesco": {
+      "same_entries": true,
+      "same_order": true,
+      "added": [],
+      "removed": [],
+      "states": [
+        "COMPLETE",
+        "INCOMPLETE"
+      ],
+      "duplicates": [
+        0,
+        0
+      ],
+      "conflicting_descriptions": 0,
+      "same_group_listed": [
+        [],
+        []
+      ]
+    },
+    "Toyota": {
+      "same_entries": true,
+      "same_order": false,
+      "added": [],
+      "removed": [],
+      "states": [
+        "COMPLETE",
+        "INCOMPLETE"
+      ],
+      "duplicates": [
+        0,
+        0
+      ],
+      "conflicting_descriptions": 1,
+      "same_group_listed": [
+        [],
+        []
+      ]
+    },
+    "Walkers": {
+      "same_entries": true,
+      "same_order": true,
+      "added": [],
+      "removed": [],
+      "states": [
+        "COMPLETE",
+        "INCOMPLETE"
+      ],
+      "duplicates": [
+        0,
+        0
+      ],
+      "conflicting_descriptions": 0,
+      "same_group_listed": [
+        [],
+        []
+      ]
+    }
+  },
+  "confirmation_lufthansa": {
+    "ran_at": "2026-12-21",
+    "note": "Separate run with only the traits query failing: Condor (Q312517) is in the normal list and missing from the traits-down list, and is not in left_out. Its index traits add owner Lufthansa (Q9325) from a normal-rank P127 statement beside a preferred one. find-competitors.ts lines 379 and 407 drop a candidate whose traits list the company as an owner."
+  },
+  "evidence": {
+    "Emirates": {
+      "id": "Q180432",
+      "entries": 50,
+      "identical": 48,
+      "differences": [
+        {
+          "id": "Q125315009",
+          "only_in": "index"
+        },
+        {
+          "id": "Q3074361",
+          "field": "typeIds",
+          "value": "Q20136634",
+          "side": "only_index",
+          "kind": "deprecated",
+          "reasons": [
+            "P31: deprecated statement"
+          ]
+        }
+      ],
+      "effect": {
+        "state": [
+          "COMPLETE",
+          "INCOMPLETE"
+        ],
+        "recovered_in_traits_down_run": [
+          "company facts (SPARQL)",
+          "company traits (SPARQL)"
+        ],
+        "normal": [
+          "Qatar Airways",
+          "Etihad Airways",
+          "Air China",
+          "Singapore Airlines",
+          "China Airlines",
+          "Air France",
+          "Malaysia Airlines",
+          "flydubai",
+          "Korean Air",
+          "Philippine Airlines"
+        ],
+        "traits_down": [
+          "Qatar Airways",
+          "Etihad Airways",
+          "Air China",
+          "Singapore Airlines",
+          "China Airlines",
+          "Air France",
+          "Malaysia Airlines",
+          "flydubai",
+          "Korean Air",
+          "Philippine Airlines"
+        ],
+        "same_entries": true,
+        "same_order": true,
+        "added": [],
+        "removed": [],
+        "duplicates": [
+          0,
+          0
+        ],
+        "same_group_listed": [
+          [],
+          []
+        ],
+        "conflicting_descriptions": []
+      }
+    },
+    "PepsiCo": {
+      "id": "Q334800",
+      "entries": 50,
+      "identical": 48,
+      "differences": [
+        {
+          "id": "Q2183588",
+          "only_in": "index"
+        },
+        {
+          "id": "Q134041",
+          "only_in": "index"
+        }
+      ],
+      "effect": {
+        "state": [
+          "COMPLETE",
+          "COMPLETE"
+        ],
+        "recovered_in_traits_down_run": [
+          "company facts (SPARQL)",
+          "company traits (SPARQL)",
+          "company descriptions (SPARQL)"
+        ],
+        "normal": [
+          "The Coca-Cola Company",
+          "Monster Beverage",
+          "Keurig Dr Pepper"
+        ],
+        "traits_down": [
+          "The Coca-Cola Company",
+          "Monster Beverage",
+          "Keurig Dr Pepper"
+        ],
+        "same_entries": true,
+        "same_order": true,
+        "added": [],
+        "removed": [],
+        "duplicates": [
+          0,
+          0
+        ],
+        "same_group_listed": [
+          [],
+          []
+        ],
+        "conflicting_descriptions": []
+      }
+    },
+    "Maersk": {
+      "id": "Q18224",
+      "entries": 50,
+      "identical": 47,
+      "differences": [
+        {
+          "id": "Q41463",
+          "field": "ownerIds",
+          "value": "Q18224",
+          "side": "only_index",
+          "kind": "lower_rank_beside_preferred",
+          "reasons": [
+            "P749: normal rank beside a preferred statement"
+          ]
+        },
+        {
+          "id": "Q1957634",
+          "only_in": "index"
+        },
+        {
+          "id": "Q111012213",
+          "only_in": "query"
+        }
+      ],
+      "effect": {
+        "state": [
+          "COMPLETE",
+          "COMPLETE"
+        ],
+        "recovered_in_traits_down_run": [
+          "company facts (SPARQL)",
+          "company traits (SPARQL)",
+          "company descriptions (SPARQL)"
+        ],
+        "normal": [
+          "Hapag-Lloyd",
+          "CMA CGM",
+          "Mediterranean Shipping Company",
+          "ZIM",
+          "Zodiac Maritime"
+        ],
+        "traits_down": [
+          "Hapag-Lloyd",
+          "CMA CGM",
+          "Mediterranean Shipping Company",
+          "ZIM",
+          "Zodiac Maritime"
+        ],
+        "same_entries": true,
+        "same_order": true,
+        "added": [],
+        "removed": [],
+        "duplicates": [
+          0,
+          0
+        ],
+        "same_group_listed": [
+          [],
+          []
+        ],
+        "conflicting_descriptions": []
+      }
+    },
+    "Zomato": {
+      "id": "Q8073715",
+      "entries": 50,
+      "identical": 46,
+      "differences": [
+        {
+          "id": "Q10932402",
+          "only_in": "index"
+        },
+        {
+          "id": "Q20873932",
+          "field": "typeIds",
+          "value": "Q7397",
+          "side": "only_index",
+          "kind": "deprecated",
+          "reasons": [
+            "P31: deprecated statement"
+          ]
+        },
+        {
+          "id": "Q106652211",
+          "only_in": "index"
+        },
+        {
+          "id": "Q3181044",
+          "only_in": "index"
+        }
+      ],
+      "effect": {
+        "state": [
+          "COMPLETE",
+          "INCOMPLETE"
+        ],
+        "recovered_in_traits_down_run": [
+          "company facts (SPARQL)",
+          "company traits (SPARQL)"
+        ],
+        "normal": [
+          "Swiggy",
+          "Yelp",
+          "Foursquare",
+          "Uber Eats",
+          "Delivery Hero",
+          "Just Eat Takeaway",
+          "Foodpanda",
+          "Deliveroo",
+          "Yemeksepeti",
+          "Grab Holdings"
+        ],
+        "traits_down": [
+          "Swiggy",
+          "Yelp",
+          "Foursquare",
+          "Uber Eats",
+          "Delivery Hero",
+          "Just Eat Takeaway",
+          "Foodpanda",
+          "Deliveroo",
+          "Yemeksepeti",
+          "Grab Holdings"
+        ],
+        "same_entries": true,
+        "same_order": true,
+        "added": [],
+        "removed": [],
+        "duplicates": [
+          0,
+          0
+        ],
+        "same_group_listed": [
+          [],
+          []
+        ],
+        "conflicting_descriptions": []
+      }
+    },
+    "Vodafone": {
+      "id": "Q122141",
+      "entries": 50,
+      "identical": 39,
+      "differences": [
+        {
+          "id": "Q4015982",
+          "field": "ownerIds",
+          "value": "Q122141",
+          "side": "only_index",
+          "kind": "deprecated",
+          "reasons": [
+            "P749: deprecated statement"
+          ]
+        },
+        {
+          "id": "Q4015982",
+          "field": "ownerIds",
+          "value": "Q27963467",
+          "side": "only_index",
+          "kind": "deprecated",
+          "reasons": [
+            "P127: deprecated statement"
+          ]
+        },
+        {
+          "id": "Q407009",
+          "field": "ownerIds",
+          "value": "Q15805",
+          "side": "only_index",
+          "kind": "deprecated",
+          "reasons": [
+            "P127: deprecated statement"
+          ]
+        },
+        {
+          "id": "Q407009",
+          "field": "ownerIds",
+          "value": "Q709535",
+          "side": "only_index",
+          "kind": "deprecated",
+          "reasons": [
+            "P749: deprecated statement"
+          ]
+        },
+        {
+          "id": "Q4352110",
+          "field": "ownerIds",
+          "value": "Q122141",
+          "side": "only_index",
+          "kind": "deprecated",
+          "reasons": [
+            "P749: deprecated statement",
+            "P127: deprecated statement"
+          ]
+        },
+        {
+          "id": "Q4352110",
+          "field": "ownerIds",
+          "value": "Q1640639",
+          "side": "only_index",
+          "kind": "deprecated",
+          "reasons": [
+            "P749: deprecated statement",
+            "P127: deprecated statement"
+          ]
+        },
+        {
+          "id": "Q7939295",
+          "field": "ownerIds",
+          "value": "Q122141",
+          "side": "only_index",
+          "kind": "deprecated",
+          "reasons": [
+            "P127: deprecated statement"
+          ]
+        },
+        {
+          "id": "Q7939295",
+          "field": "ownerIds",
+          "value": "Q27963467",
+          "side": "only_index",
+          "kind": "deprecated",
+          "reasons": [
+            "P749: deprecated statement"
+          ]
+        },
+        {
+          "id": "Q160229",
+          "field": "ownerIds",
+          "value": "Q219635",
+          "side": "only_index",
+          "kind": "lower_rank_beside_preferred",
+          "reasons": [
+            "P127: normal rank beside a preferred statement"
+          ]
+        },
+        {
+          "id": "Q160229",
+          "field": "ownerIds",
+          "value": "Q806189",
+          "side": "only_index",
+          "kind": "lower_rank_beside_preferred",
+          "reasons": [
+            "P127: normal rank beside a preferred statement",
+            "P127: normal rank beside a preferred statement"
+          ]
+        },
+        {
+          "id": "Q160229",
+          "field": "ownerIds",
+          "value": "Q847225",
+          "side": "only_index",
+          "kind": "lower_rank_beside_preferred",
+          "reasons": [
+            "P127: normal rank beside a preferred statement",
+            "P127: normal rank beside a preferred statement"
+          ]
+        },
+        {
+          "id": "Q160229",
+          "field": "ownerIds",
+          "value": "Q12220298",
+          "side": "only_index",
+          "kind": "lower_rank_beside_preferred",
+          "reasons": [
+            "P127: normal rank beside a preferred statement"
+          ]
+        },
+        {
+          "id": "Q96381927",
+          "field": "ownerIds",
+          "value": "Q792500",
+          "side": "only_index",
+          "kind": "lower_rank_beside_preferred",
+          "reasons": [
+            "P127: normal rank beside a preferred statement"
+          ]
+        },
+        {
+          "id": "Q96381927",
+          "field": "ownerIds",
+          "value": "Q2113908",
+          "side": "only_index",
+          "kind": "lower_rank_beside_preferred",
+          "reasons": [
+            "P127: normal rank beside a preferred statement"
+          ]
+        },
+        {
+          "id": "Q201653",
+          "field": "ownerIds",
+          "value": "Q6157881",
+          "side": "only_index",
+          "kind": "lower_rank_beside_preferred",
+          "reasons": [
+            "P127: normal rank beside a preferred statement"
+          ]
+        },
+        {
+          "id": "Q10711016",
+          "field": "ownerIds",
+          "value": "Q144617",
+          "side": "only_index",
+          "kind": "deprecated",
+          "reasons": [
+            "P749: deprecated statement",
+            "P127: deprecated statement"
+          ]
+        },
+        {
+          "id": "Q10711016",
+          "field": "ownerIds",
+          "value": "Q2553238",
+          "side": "only_index",
+          "kind": "deprecated",
+          "reasons": [
+            "P749: deprecated statement",
+            "P127: deprecated statement"
+          ]
+        },
+        {
+          "id": "Q10711016",
+          "field": "ownerIds",
+          "value": "Q3943952",
+          "side": "only_index",
+          "kind": "deprecated",
+          "reasons": [
+            "P749: deprecated statement",
+            "P127: deprecated statement"
+          ]
+        },
+        {
+          "id": "Q10711016",
+          "field": "ownerIds",
+          "value": "Q109247512",
+          "side": "only_index",
+          "kind": "deprecated",
+          "reasons": [
+            "P749: deprecated statement",
+            "P127: deprecated statement"
+          ]
+        },
+        {
+          "id": "Q2405791",
+          "field": "ownerIds",
+          "value": "Q60711632",
+          "side": "only_index",
+          "kind": "lower_rank_beside_preferred",
+          "reasons": [
+            "P127: normal rank beside a preferred statement",
+            "P127: normal rank beside a preferred statement",
+            "P127: normal rank beside a preferred statement"
+          ]
+        },
+        {
+          "id": "Q2405791",
+          "field": "ownerIds",
+          "value": "Q60711731",
+          "side": "only_index",
+          "kind": "lower_rank_beside_preferred",
+          "reasons": [
+            "P127: normal rank beside a preferred statement",
+            "P127: normal rank beside a preferred statement"
+          ]
+        },
+        {
+          "id": "Q2405791",
+          "field": "ownerIds",
+          "value": "Q60712521",
+          "side": "only_index",
+          "kind": "lower_rank_beside_preferred",
+          "reasons": [
+            "P127: normal rank beside a preferred statement"
+          ]
+        },
+        {
+          "id": "Q2405791",
+          "field": "ownerIds",
+          "value": "Q83410199",
+          "side": "only_index",
+          "kind": "lower_rank_beside_preferred",
+          "reasons": [
+            "P127: normal rank beside a preferred statement"
+          ]
+        },
+        {
+          "id": "Q98599338",
+          "field": "ownerIds",
+          "value": "Q15805",
+          "side": "only_index",
+          "kind": "deprecated",
+          "reasons": [
+            "P749: deprecated statement"
+          ]
+        },
+        {
+          "id": "Q98599338",
+          "field": "ownerIds",
+          "value": "Q109627018",
+          "side": "only_index",
+          "kind": "deprecated",
+          "reasons": [
+            "P127: deprecated statement"
+          ]
+        },
+        {
+          "id": "Q7667818",
+          "field": "ownerIds",
+          "value": "Q5015620",
+          "side": "only_index",
+          "kind": "deprecated",
+          "reasons": [
+            "P749: deprecated statement",
+            "P127: deprecated statement"
+          ]
+        },
+        {
+          "id": "Q7667818",
+          "field": "ownerIds",
+          "value": "Q6805409",
+          "side": "only_index",
+          "kind": "deprecated",
+          "reasons": [
+            "P749: deprecated statement",
+            "P127: deprecated statement"
+          ]
+        },
+        {
+          "id": "Q7667818",
+          "field": "ownerIds",
+          "value": "Q6818605",
+          "side": "only_index",
+          "kind": "deprecated",
+          "reasons": [
+            "P749: deprecated statement",
+            "P127: deprecated statement"
+          ]
+        }
+      ],
+      "effect": {
+        "state": [
+          "COMPLETE",
+          "INCOMPLETE"
+        ],
+        "recovered_in_traits_down_run": [
+          "company facts (SPARQL)",
+          "company traits (SPARQL)"
+        ],
+        "normal": [
+          "Eir",
+          "Liberty Global",
+          "O2",
+          "BT Group",
+          "EE",
+          "Monaco Telecom",
+          "TIM Group",
+          "Bharti Airtel",
+          "Lyca Mobile",
+          "Millicom"
+        ],
+        "traits_down": [
+          "Orange Group",
+          "Eir",
+          "Liberty Global",
+          "O2",
+          "BT Group",
+          "EE",
+          "Monaco Telecom",
+          "TIM Group",
+          "Bharti Airtel",
+          "Lyca Mobile"
+        ],
+        "same_entries": false,
+        "same_order": false,
+        "added": [
+          "Orange Group"
+        ],
+        "removed": [
+          "Millicom"
+        ],
+        "duplicates": [
+          0,
+          0
+        ],
+        "same_group_listed": [
+          [],
+          []
+        ],
+        "conflicting_descriptions": []
+      }
+    },
+    "Spotify": {
+      "id": "Q689141",
+      "entries": 50,
+      "identical": 49,
+      "differences": [
+        {
+          "id": "Q15590336",
+          "only_in": "index"
+        }
+      ],
+      "effect": {
+        "state": [
+          "COMPLETE",
+          "INCOMPLETE"
+        ],
+        "recovered_in_traits_down_run": [
+          "company facts (SPARQL)",
+          "company traits (SPARQL)",
+          "company descriptions (SPARQL)"
+        ],
+        "normal": [
+          "Mixcloud",
+          "Apple Music",
+          "SoundCloud",
+          "Deezer",
+          "Tidal",
+          "Anghami",
+          "Gaana"
+        ],
+        "traits_down": [
+          "Mixcloud",
+          "Apple Music",
+          "SoundCloud",
+          "Deezer",
+          "Tidal",
+          "Anghami",
+          "Gaana"
+        ],
+        "same_entries": true,
+        "same_order": true,
+        "added": [],
+        "removed": [],
+        "duplicates": [
+          0,
+          0
+        ],
+        "same_group_listed": [
+          [],
+          []
+        ],
+        "conflicting_descriptions": []
+      }
+    },
+    "Heineken": {
+      "id": "Q180855",
+      "entries": 50,
+      "identical": 50,
+      "differences": [],
+      "effect": {
+        "state": [
+          "COMPLETE",
+          "COMPLETE"
+        ],
+        "recovered_in_traits_down_run": [
+          "company facts (SPARQL)",
+          "company traits (SPARQL)"
+        ],
+        "normal": [
+          "Grolsch",
+          "Royal Swinkels",
+          "FEMSA",
+          "AB InBev"
+        ],
+        "traits_down": [
+          "Grolsch",
+          "Royal Swinkels",
+          "FEMSA",
+          "AB InBev"
+        ],
+        "same_entries": true,
+        "same_order": true,
+        "added": [],
+        "removed": [],
+        "duplicates": [
+          0,
+          0
+        ],
+        "same_group_listed": [
+          [],
+          []
+        ],
+        "conflicting_descriptions": []
+      }
+    },
+    "Careem": {
+      "id": "Q25112257",
+      "entries": 50,
+      "identical": 47,
+      "differences": [
+        {
+          "id": "Q543449",
+          "only_in": "index"
+        },
+        {
+          "id": "Q10932402",
+          "only_in": "index"
+        },
+        {
+          "id": "Q48731087",
+          "only_in": "index"
+        }
+      ],
+      "effect": {
+        "state": [
+          "COMPLETE",
+          "COMPLETE"
+        ],
+        "recovered_in_traits_down_run": [
+          "company facts (SPARQL)",
+          "company traits (SPARQL)",
+          "company descriptions (SPARQL)"
+        ],
+        "normal": [
+          "Bolt",
+          "Grab",
+          "InDrive"
+        ],
+        "traits_down": [
+          "Bolt",
+          "Grab",
+          "InDrive"
+        ],
+        "same_entries": true,
+        "same_order": true,
+        "added": [],
+        "removed": [],
+        "duplicates": [
+          0,
+          0
+        ],
+        "same_group_listed": [
+          [],
+          []
+        ],
+        "conflicting_descriptions": []
+      }
+    },
+    "Lufthansa": {
+      "id": "Q9325",
+      "entries": 50,
+      "identical": 45,
+      "differences": [
+        {
+          "id": "Q312517",
+          "field": "ownerIds",
+          "value": "Q9325",
+          "side": "only_index",
+          "kind": "lower_rank_beside_preferred",
+          "reasons": [
+            "P127: normal rank beside a preferred statement",
+            "P127: normal rank beside a preferred statement"
+          ]
+        },
+        {
+          "id": "Q312517",
+          "field": "ownerIds",
+          "value": "Q2141800",
+          "side": "only_index",
+          "kind": "lower_rank_beside_preferred",
+          "reasons": [
+            "P127: normal rank beside a preferred statement"
+          ]
+        },
+        {
+          "id": "Q406764",
+          "field": "countryIds",
+          "value": "Q142",
+          "side": "only_index",
+          "kind": "lower_rank_beside_preferred",
+          "reasons": [
+            "P17: normal rank beside a preferred statement"
+          ]
+        },
+        {
+          "id": "Q3074361",
+          "field": "typeIds",
+          "value": "Q20136634",
+          "side": "only_index",
+          "kind": "deprecated",
+          "reasons": [
+            "P31: deprecated statement"
+          ]
+        },
+        {
+          "id": "Q19270712",
+          "only_in": "index"
+        },
+        {
+          "id": "Q9688",
+          "field": "typeIds",
+          "value": "Q644371",
+          "side": "only_index",
+          "kind": "deprecated",
+          "reasons": [
+            "P31: deprecated statement"
+          ]
+        }
+      ],
+      "effect": {
+        "state": [
+          "COMPLETE",
+          "INCOMPLETE"
+        ],
+        "recovered_in_traits_down_run": [
+          "company facts (SPARQL)",
+          "company traits (SPARQL)",
+          "company descriptions (SPARQL)"
+        ],
+        "normal": [
+          "Ryanair",
+          "Etihad Airways",
+          "Singapore Airlines",
+          "Luxair",
+          "Condor",
+          "Emirates",
+          "Qatar Airways",
+          "Thai Airways International",
+          "All Nippon Airways",
+          "Air Algérie"
+        ],
+        "traits_down": [
+          "Ryanair",
+          "Etihad Airways",
+          "Singapore Airlines",
+          "Luxair",
+          "Emirates",
+          "Qatar Airways",
+          "All Nippon Airways",
+          "Air Algérie",
+          "Azerbaijan Airlines",
+          "TUI fly Deutschland"
+        ],
+        "same_entries": false,
+        "same_order": false,
+        "added": [
+          "Azerbaijan Airlines",
+          "TUI fly Deutschland"
+        ],
+        "removed": [
+          "Condor",
+          "Thai Airways International"
+        ],
+        "duplicates": [
+          0,
+          0
+        ],
+        "same_group_listed": [
+          [],
+          []
+        ],
+        "conflicting_descriptions": []
+      }
+    },
+    "Tesco": {
+      "id": "Q487494",
+      "entries": 50,
+      "identical": 48,
+      "differences": [
+        {
+          "id": "Q17008525",
+          "only_in": "index"
+        },
+        {
+          "id": "Q1295201",
+          "only_in": "index"
+        }
+      ],
+      "effect": {
+        "state": [
+          "COMPLETE",
+          "INCOMPLETE"
+        ],
+        "recovered_in_traits_down_run": [
+          "company facts (SPARQL)",
+          "company traits (SPARQL)",
+          "company descriptions (SPARQL)"
+        ],
+        "normal": [
+          "Aldi",
+          "Lidl",
+          "7-Eleven",
+          "Dunnes Stores",
+          "Costcutter",
+          "FamilyMart",
+          "Waitrose & Partners",
+          "Sainsbury's",
+          "Morrisons",
+          "Iceland"
+        ],
+        "traits_down": [
+          "Aldi",
+          "Lidl",
+          "7-Eleven",
+          "Dunnes Stores",
+          "Costcutter",
+          "FamilyMart",
+          "Waitrose & Partners",
+          "Sainsbury's",
+          "Morrisons",
+          "Iceland"
+        ],
+        "same_entries": true,
+        "same_order": true,
+        "added": [],
+        "removed": [],
+        "duplicates": [
+          0,
+          0
+        ],
+        "same_group_listed": [
+          [],
+          []
+        ],
+        "conflicting_descriptions": []
+      }
+    },
+    "Toyota": {
+      "id": "Q53268",
+      "entries": 50,
+      "identical": 44,
+      "differences": [
+        {
+          "id": "Q11083590",
+          "only_in": "index"
+        },
+        {
+          "id": "Q5953345",
+          "only_in": "index"
+        },
+        {
+          "id": "Q11321679",
+          "only_in": "index"
+        },
+        {
+          "id": "Q105846730",
+          "only_in": "index"
+        },
+        {
+          "id": "Q1483388",
+          "only_in": "index"
+        },
+        {
+          "id": "Q21620013",
+          "only_in": "index"
+        }
+      ],
+      "effect": {
+        "state": [
+          "COMPLETE",
+          "INCOMPLETE"
+        ],
+        "recovered_in_traits_down_run": [
+          "company facts (SPARQL)",
+          "company traits (SPARQL)"
+        ],
+        "normal": [
+          "Infiniti",
+          "BMW",
+          "Ford Motor Company",
+          "General Motors",
+          "Mercedes-Benz",
+          "Mitsubishi Motors",
+          "Nissan",
+          "Isuzu",
+          "Honda",
+          "Mitsuoka Motor"
+        ],
+        "traits_down": [
+          "Infiniti",
+          "BMW",
+          "Ford Motor Company",
+          "General Motors",
+          "Mercedes-Benz",
+          "Mitsubishi Motors",
+          "Honda",
+          "Nissan",
+          "Isuzu",
+          "Mitsuoka Motor"
+        ],
+        "same_entries": true,
+        "same_order": false,
+        "added": [],
+        "removed": [],
+        "duplicates": [
+          0,
+          0
+        ],
+        "same_group_listed": [
+          [],
+          []
+        ],
+        "conflicting_descriptions": [
+          "Q9584"
+        ]
+      }
+    },
+    "Walkers": {
+      "id": "Q1296097",
+      "entries": 50,
+      "identical": 45,
+      "differences": [
+        {
+          "id": "Q108455600",
+          "only_in": "index"
+        },
+        {
+          "id": "Q142571031",
+          "only_in": "index"
+        },
+        {
+          "id": "Q132398209",
+          "only_in": "index"
+        },
+        {
+          "id": "Q863394",
+          "only_in": "index"
+        },
+        {
+          "id": "Q4843841",
+          "only_in": "index"
+        }
+      ],
+      "effect": {
+        "state": [
+          "COMPLETE",
+          "INCOMPLETE"
+        ],
+        "recovered_in_traits_down_run": [
+          "company facts (SPARQL)",
+          "company traits (SPARQL)"
+        ],
+        "normal": [
+          "Golden Wonder",
+          "Pedigree Petfoods",
+          "Premier Foods"
+        ],
+        "traits_down": [
+          "Golden Wonder",
+          "Pedigree Petfoods",
+          "Premier Foods"
+        ],
+        "same_entries": true,
+        "same_order": true,
+        "added": [],
+        "removed": [],
+        "duplicates": [
+          0,
+          0
+        ],
+        "same_group_listed": [
+          [],
+          []
+        ],
+        "conflicting_descriptions": []
+      }
+    }
+  },
+  "totals_note": "Counted from the 12 companies in evidence only."
+}

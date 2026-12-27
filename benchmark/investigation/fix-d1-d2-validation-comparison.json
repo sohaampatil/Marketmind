@@ -1,0 +1,383 @@
+{
+  "before": {
+    "folders": "2026-12-20T14-17-29-417Z,2026-12-20T15-54-34-019Z",
+    "first": {
+      "questions": 37,
+      "no_answer_from_staging": 0,
+      "error_replies": 0,
+      "states": {
+        "COMPLETE": 28,
+        "PARTIAL": 5,
+        "NO_RELIABLE_DATA": 2,
+        "INCOMPLETE": 1,
+        "CONFLICTING": 1
+      },
+      "median_ms": 11831,
+      "p95_ms": 24563,
+      "max_ms": 25456,
+      "citations": 553,
+      "claims": 39,
+      "claims_with_source": 39,
+      "left_out_entries": 51,
+      "flags": [
+        "market-retail-br: source_failed"
+      ]
+    },
+    "repeat": {
+      "questions": 37,
+      "no_answer_from_staging": 0,
+      "error_replies": 0,
+      "states": {
+        "COMPLETE": 29,
+        "PARTIAL": 5,
+        "NO_RELIABLE_DATA": 2,
+        "CONFLICTING": 1
+      },
+      "median_ms": 204,
+      "p95_ms": 566,
+      "max_ms": 3319,
+      "citations": 554,
+      "claims": 39,
+      "claims_with_source": 39,
+      "left_out_entries": 51,
+      "flags": []
+    }
+  },
+  "after": {
+    "folders": "2026-12-21T08-49-05-257Z,2026-12-21T09-01-25-468Z,2026-12-21T09-02-13-148Z",
+    "first": {
+      "questions": 37,
+      "no_answer_from_staging": 0,
+      "error_replies": 0,
+      "states": {
+        "COMPLETE": 27,
+        "PARTIAL": 6,
+        "NO_RELIABLE_DATA": 2,
+        "CONFLICTING": 1,
+        "INCOMPLETE": 1
+      },
+      "median_ms": 9341,
+      "p95_ms": 25968,
+      "max_ms": 26853,
+      "citations": 641,
+      "claims": 39,
+      "claims_with_source": 39,
+      "left_out_entries": 126,
+      "flags": [
+        "report-ev-norway: source_failed"
+      ]
+    },
+    "repeat": {
+      "questions": 37,
+      "no_answer_from_staging": 0,
+      "error_replies": 0,
+      "states": {
+        "COMPLETE": 28,
+        "PARTIAL": 6,
+        "NO_RELIABLE_DATA": 2,
+        "CONFLICTING": 1
+      },
+      "median_ms": 203,
+      "p95_ms": 580,
+      "max_ms": 12004,
+      "citations": 641,
+      "claims": 39,
+      "claims_with_source": 39,
+      "left_out_entries": 126,
+      "flags": []
+    }
+  },
+  "state_changes_first_ask": [
+    {
+      "id": "rivals-heineken",
+      "before": "COMPLETE",
+      "after": "PARTIAL"
+    },
+    {
+      "id": "market-retail-br",
+      "before": "INCOMPLETE",
+      "after": "COMPLETE"
+    },
+    {
+      "id": "report-ev-norway",
+      "before": "COMPLETE",
+      "after": "INCOMPLETE"
+    }
+  ],
+  "lists_first_ask": [
+    {
+      "id": "rivals-lufthansa",
+      "state": {
+        "before": "COMPLETE",
+        "after": "COMPLETE"
+      },
+      "same_entries": false,
+      "same_order": false,
+      "added": [
+        "Condor Flugdienst"
+      ],
+      "removed": [
+        "TUI fly Deutschland"
+      ],
+      "marked": []
+    },
+    {
+      "id": "rivals-tesco",
+      "state": {
+        "before": "COMPLETE",
+        "after": "COMPLETE"
+      },
+      "same_entries": true,
+      "same_order": true,
+      "added": [],
+      "removed": [],
+      "marked": []
+    },
+    {
+      "id": "rivals-unilever",
+      "state": {
+        "before": "COMPLETE",
+        "after": "COMPLETE"
+      },
+      "same_entries": true,
+      "same_order": true,
+      "added": [],
+      "removed": [],
+      "marked": []
+    },
+    {
+      "id": "rivals-toyota",
+      "state": {
+        "before": "COMPLETE",
+        "after": "COMPLETE"
+      },
+      "same_entries": false,
+      "same_order": false,
+      "added": [
+        "Mazda"
+      ],
+      "removed": [
+        "Mitsuoka Motor"
+      ],
+      "marked": [
+        "Mazda [minority_stake]"
+      ]
+    },
+    {
+      "id": "rivals-spotify",
+      "state": {
+        "before": "COMPLETE",
+        "after": "COMPLETE"
+      },
+      "same_entries": true,
+      "same_order": true,
+      "added": [],
+      "removed": [],
+      "marked": []
+    },
+    {
+      "id": "rivals-grab",
+      "state": {
+        "before": "COMPLETE",
+        "after": "COMPLETE"
+      },
+      "same_entries": true,
+      "same_order": true,
+      "added": [],
+      "removed": [],
+      "marked": []
+    },
+    {
+      "id": "rivals-nestle",
+      "state": {
+        "before": "COMPLETE",
+        "after": "COMPLETE"
+      },
+      "same_entries": true,
+      "same_order": true,
+      "added": [],
+      "removed": [],
+      "marked": []
+    },
+    {
+      "id": "rivals-careem",
+      "state": {
+        "before": "COMPLETE",
+        "after": "COMPLETE"
+      },
+      "same_entries": true,
+      "same_order": true,
+      "added": [],
+      "removed": [],
+      "marked": []
+    },
+    {
+      "id": "rivals-shopify",
+      "state": {
+        "before": "COMPLETE",
+        "after": "COMPLETE"
+      },
+      "same_entries": true,
+      "same_order": true,
+      "added": [],
+      "removed": [],
+      "marked": []
+    },
+    {
+      "id": "rivals-heineken",
+      "state": {
+        "before": "COMPLETE",
+        "after": "PARTIAL"
+      },
+      "same_entries": true,
+      "same_order": true,
+      "added": [],
+      "removed": [],
+      "marked": []
+    },
+    {
+      "id": "rivals-flipkart",
+      "state": {
+        "before": "COMPLETE",
+        "after": "COMPLETE"
+      },
+      "same_entries": true,
+      "same_order": true,
+      "added": [],
+      "removed": [],
+      "marked": []
+    },
+    {
+      "id": "rivals-walkers",
+      "state": {
+        "before": "NO_RELIABLE_DATA",
+        "after": "NO_RELIABLE_DATA"
+      },
+      "same_entries": true,
+      "same_order": true,
+      "added": [],
+      "removed": [],
+      "marked": []
+    },
+    {
+      "id": "rivals-emirates",
+      "state": {
+        "before": "COMPLETE",
+        "after": "COMPLETE"
+      },
+      "same_entries": false,
+      "same_order": false,
+      "added": [
+        "Kuwait Airways"
+      ],
+      "removed": [
+        "Philippine Airlines"
+      ],
+      "marked": []
+    },
+    {
+      "id": "rivals-bmw",
+      "state": {
+        "before": "COMPLETE",
+        "after": "COMPLETE"
+      },
+      "same_entries": true,
+      "same_order": true,
+      "added": [],
+      "removed": [],
+      "marked": []
+    },
+    {
+      "id": "rivals-pepsico",
+      "state": {
+        "before": "COMPLETE",
+        "after": "COMPLETE"
+      },
+      "same_entries": false,
+      "same_order": false,
+      "added": [
+        "Kraft Heinz",
+        "Procter & Gamble",
+        "General Mills",
+        "Philip Morris International",
+        "Mondelez International"
+      ],
+      "removed": [
+        "Keurig Dr Pepper"
+      ],
+      "marked": []
+    },
+    {
+      "id": "rivals-fedex",
+      "state": {
+        "before": "COMPLETE",
+        "after": "COMPLETE"
+      },
+      "same_entries": true,
+      "same_order": true,
+      "added": [],
+      "removed": [],
+      "marked": []
+    },
+    {
+      "id": "market-airline-ae",
+      "state": {
+        "before": "COMPLETE",
+        "after": "COMPLETE"
+      },
+      "same_entries": true,
+      "same_order": true,
+      "added": [],
+      "removed": [],
+      "marked": []
+    },
+    {
+      "id": "market-software-de",
+      "state": {
+        "before": "COMPLETE",
+        "after": "COMPLETE"
+      },
+      "same_entries": true,
+      "same_order": true,
+      "added": [],
+      "removed": [],
+      "marked": []
+    },
+    {
+      "id": "market-food-delivery-in",
+      "state": {
+        "before": "COMPLETE",
+        "after": "COMPLETE"
+      },
+      "same_entries": true,
+      "same_order": true,
+      "added": [],
+      "removed": [],
+      "marked": []
+    },
+    {
+      "id": "market-telecom-gb",
+      "state": {
+        "before": "COMPLETE",
+        "after": "COMPLETE"
+      },
+      "same_entries": true,
+      "same_order": true,
+      "added": [],
+      "removed": [],
+      "marked": []
+    },
+    {
+      "id": "market-retail-br",
+      "state": {
+        "before": "INCOMPLETE",
+        "after": "COMPLETE"
+      },
+      "same_entries": true,
+      "same_order": true,
+      "added": [],
+      "removed": [],
+      "marked": []
+    }
+  ]
+}

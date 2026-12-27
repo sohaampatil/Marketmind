@@ -1,0 +1,243 @@
+{
+ "checked_at": "2026-12-21T09:10:54.059Z",
+ "method": "The same live question asked locally with the code before the fix (commit 0639892) and after it (c3df564), minutes apart, against the same live Wikidata and Wikipedia.",
+ "pepsico": {
+  "before_fix_code": {
+   "list": [
+    [
+     "The Coca-Cola Company",
+     18.235,
+     "high"
+    ],
+    [
+     "Monster Beverage",
+     4.702,
+     "medium"
+    ],
+    [
+     "Kraft Heinz",
+     4.678,
+     "low"
+    ],
+    [
+     "Procter & Gamble",
+     4.103,
+     "low"
+    ],
+    [
+     "General Mills",
+     4.006,
+     "low"
+    ],
+    [
+     "Philip Morris International",
+     4.006,
+     "low"
+    ],
+    [
+     "Mondelez International",
+     3.99,
+     "low"
+    ]
+   ],
+   "kdp_in_similar": -1,
+   "left_out": [
+    "Sabritas",
+    "Kellogg's",
+    "Kraft Foods Group",
+    "Dean Foods",
+    "Coca-Cola Amatil"
+   ]
+  },
+  "after_fix_code": {
+   "list": [
+    [
+     "The Coca-Cola Company",
+     18.235,
+     "high"
+    ],
+    [
+     "Monster Beverage",
+     4.702,
+     "medium"
+    ],
+    [
+     "Kraft Heinz",
+     4.678,
+     "low"
+    ],
+    [
+     "Procter & Gamble",
+     4.103,
+     "low"
+    ],
+    [
+     "General Mills",
+     4.006,
+     "low"
+    ],
+    [
+     "Philip Morris International",
+     4.006,
+     "low"
+    ],
+    [
+     "Mondelez International",
+     3.99,
+     "low"
+    ]
+   ],
+   "kdp_in_similar": -1,
+   "left_out": [
+    "Gatorade",
+    "Quaker Oats Company",
+    "Frito-Lay",
+    "Tropicana Products",
+    "Naked Juice",
+    "Smiths",
+    "Lay's",
+    "Sandora",
+    "Sabritas",
+    "Kellogg's",
+    "Kraft Foods Group",
+    "Dean Foods",
+    "SodaStream"
+   ]
+  },
+  "finding": "Identical lists. Keurig Dr Pepper (Q3116111) is no longer among Wikipedia similar articles for PepsiCo (it was rank 48 on 2026-12-20), so the change is from the data, not the fix."
+ },
+ "emirates": {
+  "before_fix_code": {
+   "list": [
+    [
+     "Qatar Airways",
+     17.6,
+     "high"
+    ],
+    [
+     "Etihad Airways",
+     10.26,
+     "medium"
+    ],
+    [
+     "Air China",
+     8.55,
+     "medium"
+    ],
+    [
+     "Singapore Airlines",
+     7.8,
+     "medium"
+    ],
+    [
+     "Air France",
+     7.55,
+     "medium"
+    ],
+    [
+     "China Airlines",
+     7.4,
+     "medium"
+    ],
+    [
+     "Malaysia Airlines",
+     7.25,
+     "medium"
+    ],
+    [
+     "flydubai",
+     7.086,
+     "medium"
+    ],
+    [
+     "Korean Air",
+     6.9,
+     "medium"
+    ],
+    [
+     "Kuwait Airways",
+     6.85,
+     "medium"
+    ]
+   ],
+   "kdp_in_similar": -1,
+   "left_out": [
+    "Wizz Air Abu Dhabi",
+    "Eastern SkyJets",
+    "SkyLink Arabia",
+    "British Gulf International Airlines",
+    "Al Jaber Aviation",
+    "Click Airways",
+    "Jupiter Airlines",
+    "The Emirates Group"
+   ]
+  },
+  "after_fix_code": {
+   "list": [
+    [
+     "Qatar Airways",
+     17.6,
+     "high"
+    ],
+    [
+     "Etihad Airways",
+     10.26,
+     "medium"
+    ],
+    [
+     "Air China",
+     8.55,
+     "medium"
+    ],
+    [
+     "Singapore Airlines",
+     7.8,
+     "medium"
+    ],
+    [
+     "Air France",
+     7.55,
+     "medium"
+    ],
+    [
+     "China Airlines",
+     7.4,
+     "medium"
+    ],
+    [
+     "Malaysia Airlines",
+     7.25,
+     "medium"
+    ],
+    [
+     "flydubai",
+     7.086,
+     "medium"
+    ],
+    [
+     "Korean Air",
+     6.9,
+     "medium"
+    ],
+    [
+     "Kuwait Airways",
+     6.85,
+     "medium"
+    ]
+   ],
+   "kdp_in_similar": -1,
+   "left_out": [
+    "Emirates SkyCargo",
+    "Wizz Air Abu Dhabi",
+    "Eastern SkyJets",
+    "SkyLink Arabia",
+    "British Gulf International Airlines",
+    "Al Jaber Aviation",
+    "Click Airways",
+    "Jupiter Airlines",
+    "The Emirates Group"
+   ]
+  },
+  "finding": "Identical lists, both including Kuwait Airways. The change is from the data."
+ }
+}
